@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Miro Network Pro</title>
+<style>
+  :root {
+    --bg-app: #070d19;
+    --bg-surface: #0d172c;
+    --bg-card: #12203b;
+    --bg-card-alt: #17294b;
+    --border-color: rgba(212, 175, 55, 0.25);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --text-main: #f3f6fc;
+    --text-muted: #94a3b8;
+    --gold: #d4af37;
+    --gold-soft: rgba(212, 175, 55, 0.14);
+    --gold-hover: #e5c453;
+    --navy-primary: #162b5c;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.15);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --radius: 12px;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --backdrop: none;
+  }
+
+  [data-mode="light"] {
+    --bg-app: #eef2f7;
+    --bg-surface: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-alt: #f3f6fb;
+    --border-color: rgba(22, 43, 92, 0.18);
+    --border-subtle: rgba(15, 23, 42, 0.09);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Concept 2: Cyber Glass Top Ribbon */
+  [data-concept="concept2"] {
+    --bg-app: #040814;
+    --bg-surface: rgba(11, 20, 42, 0.85);
+    --bg-card: rgba(16, 30, 60, 0.65);
+    --bg-card-alt: rgba(24, 43, 82, 0.7);
+    --radius: 10px;
+    --backdrop: blur(12px);
+  }
+  [data-concept="concept2"][data-mode="light"] {
+    --bg-app: #dfe6f0;
+    --bg-surface: rgba(255, 255, 255, 0.85);
+    --bg-card: rgba(255, 255, 255, 0.78);
+    --bg-card-alt: rgba(241, 245, 249, 0.9);
+  }
+
+  /* Concept 3: Modern Modular Bento & Rail */
+  [data-concept="concept3"] {
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { background: #03060c; color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Studio Bar */
+  .studio-bar {
+    background: #09101f; border-bottom: 1px solid rgba(212,175,55,0.3);
+    padding: 9px 16px; display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 200;
+  }
+  .studio-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: #f8fafc; }
+  .studio-badge { background: rgba(212,175,55,0.18); color: #e5c453; border: 1px solid rgba(212,175,55,0.45); padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+  .studio-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ctrl-group { display: flex; background: #131e36; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 3px; gap: 3px; }
+  .ctrl-btn { border: none; background: transparent; color: #94a3b8; padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; transition: 0.2s; }
+  .ctrl-btn.active { background: #d4af37; color: #09101f; }
+  .ctrl-select { background: #131e36; color: #f8fafc; border: 1px solid rgba(212,175,55,0.35); border-radius: 8px; padding: 5px 10px; font-size: 11px; outline: none; cursor: pointer; }
+
+  /* Preview Stage */
+  .stage { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 18px; background: radial-gradient(circle at top, #101d3b 0%, #03060d 72%); overflow-x: auto; }
+
+  .app-frame {
+    background: var(--bg-app); color: var(--text-main); border: 1px solid var(--border-color);
+    box-shadow: 0 24px 65px rgba(0,0,0,0.6); transition: width 0.25s ease;
+    overflow: hidden; display: flex; flex-direction: column; position: relative;
+  }
+  .app-frame[data-platform="windows"] { width: 100%; max-width: 1380px; min-height: 780px; border-radius: 12px; }
+  .app-frame[data-platform="android"] { width: 412px; min-height: 790px; max-height: 840px; border-radius: 34px; border: 6px solid #1e293b; }
+
+  /* Title Bars */
+  .win-titlebar { background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .win-dots { display: flex; gap: 7px; }
+  .win-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--text-muted); opacity: 0.45; }
+  .win-dot.close { background: var(--red); opacity: 0.85; }
+  .android-statusbar { display: none; background: var(--bg-surface); padding: 8px 18px 4px; font-size: 11px; color: var(--text-muted); justify-content: space-between; }
+  .app-frame[data-platform="android"] .win-titlebar { display: none; }
+  .app-frame[data-platform="android"] .android-statusbar { display: flex; }
+
+  /* Structural Differences across 3 Concepts */
+  .app-shell { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+  /* Concept 1 (Sidebar) */
+  .nav-container {
+    width: 242px; background: var(--bg-surface); border-left: 1px solid var(--border-subtle);
+    padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; flex-shrink: 0;
+  }
+  /* Concept 2 (Top Ribbon on Windows) */
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .app-shell { flex-direction: column; }
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .nav-container {
+    width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center;
+    border-left: none; border-bottom: 1px solid var(--border-color); padding: 8px 14px; gap: 6px; overflow-x: auto;
+  }
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .brand { border-bottom: none; margin-bottom: 0; padding: 0 0 0 12px; border-left: 1px solid var(--border-subtle); }
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .nav-section-label,
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .sidebar-footer { display: none; }
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .nav-item { padding: 6px 10px; font-size: 12px; }
+
+  /* Concept 3 (Compact Rail on Windows) */
+  [data-concept="concept3"] .app-frame[data-platform="windows"] .nav-container {
+    width: 196px; background: linear-gradient(180deg, var(--bg-surface), var(--bg-app));
+    margin: 10px 10px 10px 0; border-radius: 20px; border: 1px solid var(--border-subtle);
+  }
+
+  /* Android Navigation across all concepts */
+  .app-frame[data-platform="android"] .app-shell { flex-direction: column; }
+  .app-frame[data-platform="android"] .nav-container {
+    width: 100%; flex-direction: row; order: 2; border-left: none; border-top: 1px solid var(--border-subtle);
+    padding: 6px; gap: 4px; overflow-x: auto; justify-content: flex-start;
+  }
+  .app-frame[data-platform="android"] .brand,
+  .app-frame[data-platform="android"] .nav-section-label,
+  .app-frame[data-platform="android"] .sidebar-footer { display: none; }
+  .app-frame[data-platform="android"] .nav-item {
+    flex-direction: column; font-size: 10px; padding: 6px 10px; gap: 2px; white-space: nowrap; flex-shrink: 0;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 6px; }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--navy-primary), #070d19);
+    border: 1.5px solid var(--gold); display: grid; place-items: center; color: var(--gold); font-weight: 900; font-size: 16px; flex-shrink: 0;
+  }
+  .brand h1 { font-size: 14px; color: var(--text-main); }
+  .brand span { font-size: 10px; color: var(--gold); display: block; }
+  .nav-section-label { font-size: 10px; color: var(--text-muted); padding: 8px 10px 2px; font-weight: 700; text-transform: uppercase; }
+
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--radius);
+    cursor: pointer; color: var(--text-muted); font-size: 12px; font-weight: 600; border: 1px solid transparent; transition: 0.18s;
+  }
+  .nav-item:hover { background: var(--bg-card); color: var(--text-main); }
+  .nav-item.active { background: var(--gold-soft); color: var(--gold); border-color: var(--border-color); }
+  .nav-badge { background: var(--red); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 999px; }
+
+  .sidebar-footer { margin-top: auto; padding: 10px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); font-size: 11px; }
+
+  /* Main Area */
+  .main-area { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 16px 20px; gap: 14px; }
+  .app-frame[data-platform="android"] .main-area { padding: 12px; order: 1; }
+
+  .top-header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .network-pill {
+    display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border-color);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; flex-wrap: wrap;
+  }
+  .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  /* Buttons & Inputs */
+  .btn {
+    border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main);
+    padding: 7px 11px; border-radius: var(--radius); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .btn-gold { background: var(--gold); color: #09101f; border-color: var(--gold); }
+  .btn-gold:hover { background: var(--gold-hover); }
+  .btn-danger { background: var(--red-soft); color: var(--red); border-color: rgba(239,68,68,0.35); }
+  .btn-success { background: var(--green-soft); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .input, .select {
+    background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main);
+    padding: 7px 10px; border-radius: 8px; font-size: 12px; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--gold); }
+
+  /* Grids & Cards */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 12px; }
+  .app-frame[data-platform="android"] .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .app-frame[data-platform="android"] .grid-3,
+  .app-frame[data-platform="android"] .grid-2,
+  .app-frame[data-platform="android"] .grid-cards { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--bg-card); backdrop-filter: var(--backdrop); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+  }
+  [data-concept="concept2"] .card { border-color: rgba(212,175,55,0.28); }
+  .card-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .stat-label { font-size: 11px; color: var(--text-muted); }
+  .stat-value { font-size: 20px; font-weight: 800; margin: 4px 0; }
+  .stat-sub { font-size: 11px; color: var(--gold); }
+
+  /* Badges */
+  .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+  .badge-online { background: var(--green-soft); color: var(--green); }
+  .badge-offline { background: rgba(148,163,184,0.18); color: var(--text-muted); }
+  .badge-blocked { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+  .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-color); }
+
+  /* Device States Visual Differentiation */
+  .device-card { display: flex; flex-direction: column; gap: 9px; border-right: 4px solid var(--green); }
+  .device-card.is-offline { border-right-color: var(--text-muted); border-style: dashed; border-right-style: solid; opacity: 0.76; background: var(--bg-card-alt); }
+  .device-card.is-blocked { border-right-color: var(--red); border-color: rgba(239,68,68,0.5); background: linear-gradient(135deg, var(--red-soft), var(--bg-card)); }
+
+  .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11px; color: var(--text-muted); background: rgba(0,0,0,0.13); padding: 8px; border-radius: 8px; }
+  [data-mode="light"] .meta-row { background: rgba(15,23,42,0.04); }
+
+  /* Table View */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border-subtle); background: var(--bg-card); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+  th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border-subtle); }
+  th { background: var(--bg-surface); color: var(--gold); font-weight: 700; font-size: 11px; }
+  tr:hover td { background: var(--bg-card-alt); }
+
+  /* Filter Chips */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { padding: 5px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-muted); }
+  .chip.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); font-weight: 700; }
+
+  /* Device Multi-Select Box in Website Filtering */
+  .device-picker {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 6px;
+    max-height: 140px; overflow-y: auto; padding: 8px; background: var(--bg-surface);
+    border: 1px solid var(--border-subtle); border-radius: 8px; margin-top: 8px;
+  }
+  .pick-item { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  .pick-item:hover { background: var(--bg-card-alt); }
+
+  .rule-item {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    padding: 12px; background: var(--bg-card-alt); border: 1px solid var(--border-subtle); border-radius: var(--radius); margin-bottom: 8px;
+  }
+
+  .unsupported-overlay { display: none; background: rgba(7,13,25,0.86); border: 1px dashed var(--amber); border-radius: var(--radius); padding: 14px; text-align: center; color: #fef3c7; margin-bottom: 12px; }
+  .unsupported-overlay.show { display: block; }
+  .dimmed-section { opacity: 0.42; pointer-events: none; filter: grayscale(0.45); }
+
+  /* Topology SVG */
+  .topo-node { cursor: pointer; transition: 0.18s; }
+  .topo-node:hover { opacity: 0.85; }
+
+  /* Progress Bar */
+  .prog-track { height: 7px; background: var(--bg-surface); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .prog-fill { height: 100%; background: var(--gold); border-radius: 999px; }
+
+  /* Modal & Lock Screen */
+  .modal-backdrop { position: absolute; inset: 0; background: rgba(3,6,15,0.76); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: var(--bg-surface); border: 1px solid var(--gold); border-radius: var(--radius); padding: 18px; width: 100%; max-width: 440px; box-shadow: var(--shadow); max-height: 90%; overflow-y: auto; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  .lock-overlay {
+    position: absolute; inset: 0; background: linear-gradient(135deg, #060b16, #101e3c);
+    z-index: 120; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center;
+  }
+  .lock-overlay.open { display: flex; }
+
+  .hidden { display: none !important; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12px; }
+[hidden]{display:none!important}body{background:var(--bg-app);font-size:14px}#appFrame{width:100%;height:100dvh;max-height:none;min-height:0;border:none;border-radius:0;max-width:none}.main-area{min-width:0}button,input,select{font:inherit}.btn,.nav-item,.input,.select{min-height:40px;font-size:13px}.nav-item{width:100%;color:var(--text-main);background:transparent;border:none;text-align:right}.nav-item.active{color:var(--gold);background:var(--gold-soft)}.row,.top-header,#filterContent div{flex-wrap:wrap}.row{display:flex;align-items:center;gap:9px}.row>*{min-width:0}.spread{justify-content:space-between}.card{overflow-wrap:anywhere}h2{font-size:19px}small,.muted{color:var(--text-muted);line-height:1.9}strong{overflow-wrap:anywhere}section>*{margin-bottom:14px}#login{width:min(415px,92vw);margin:auto;display:grid;gap:14px;padding:28px;box-shadow:var(--shadow)}#login label{display:grid;gap:6px}#login .input{font-size:16px}#login h1{font-size:23px;color:var(--gold)}.btn:disabled{opacity:.55;cursor:wait}#msg{padding:10px 14px;background:var(--gold-soft);border-radius:8px;line-height:1.6}#msg:empty{display:none}.node{border-right:4px solid var(--border-color);display:grid;gap:12px}.list .node{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}.node .meta-row{display:flex;flex-wrap:wrap;gap:12px;font-size:12px}.node .badge{font-size:12px}dialog{background:var(--bg-surface);color:var(--text-main);padding:22px;border:1px solid var(--border-color);border-radius:16px;margin:auto;width:min(510px,94vw)}dialog::backdrop{background:#010610ba}.bar{height:9px;background:var(--bg-card-alt);border-radius:6px;overflow:hidden}.bar i{display:block;background:var(--gold);height:100%}.map{text-align:center;border-top:2px solid var(--gold);padding-top:12px}.map button{margin:5px}.stat-value{color:var(--gold)}.grid-4>.card{min-width:0}.rule-item{overflow-wrap:anywhere}a{color:var(--gold)}.device-picker{max-height:230px;overflow:auto}.pick-item{min-height:36px;font-size:13px}
+@media(max-width:850px){.main-area{padding:12px}.grid-2,.grid-3,.grid-cards{grid-template-columns:1fr}.grid-4{grid-template-columns:1fr 1fr}.btn,.nav-item{min-height:44px}.top-header{gap:6px}.nav-container{min-height:60px}.stat-value{font-size:21px}.input,.select{max-width:100%}}
+dialog input,dialog select{max-width:100%}.card p{line-height:1.9}.nav-container{min-height:0}#page{min-width:0}.grid-2>*{min-width:0}.device-picker[hidden]{display:none!important}@media(max-width:850px){.nav-container{flex-shrink:0}.grid-4 .stat-value{font-size:18px}.top-header{flex-shrink:0}} body[data-mode=dark][data-concept=concept1]{--bg-app:#080f1c;--bg-surface:#0d1728;--bg-card:#111e32;--bg-card-alt:#16273f;--gold:#e6c27f;--green:#57d6b3;--red:#ff868e;--text-muted:#a3b4cb;--gold-soft:#e6c27f16;--border-color:#e6c27f45;--shadow:0 6px 24px #02070f22}
+body[data-mode=light]{--gold:#865b0b;--green:#087759;--red:#a11e39}
+body:has(#login:not([hidden])){background:radial-gradient(ellipse at 30% 20%,#35578333,transparent 58%),var(--bg-app);padding:24px 0}
+#login{width:min(960px,94vw);padding:0;gap:0;grid-template-columns:1fr 1fr;border:1px solid var(--border-subtle);border-radius:26px;overflow:hidden;background:var(--bg-surface);box-shadow:0 30px 90px #02091333}
+.visual,.credentials{padding:clamp(24px,3.8vw,52px);display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+.visual{order:2;background:radial-gradient(ellipse at center,#1d3858,transparent 72%),linear-gradient(140deg,#172e4b,#081325);justify-content:space-between;color:#f5f7fb}
+.visual p{color:#b4c5db;line-height:1.9;margin-top:8px;font-size:15px}
+.visual b{font-size:21px}.visual em{color:#edce90;font-size:12px;font-style:normal;letter-spacing:2px}
+.visual .brand-logo{color:#edce90;border-color:#edce9077}
+#login h2{font-size:26px;letter-spacing:0}.credentials>p{margin-top:-10px}
+.credentials b,.stat-label .ico{color:var(--gold)}
+#login .input,#login .select{width:100%;height:46px;border-radius:10px;padding:0 14px;min-width:0}
+#login label{font-weight:600;gap:8px}
+#login .reveal,.privacy{display:flex;align-items:center;font-weight:400;gap:8px;color:var(--text-muted);font-size:13px}
+#login .reveal input{accent-color:var(--gold);width:16px;height:16px}
+#login label:has(#ip){position:relative}
+#login label:has(#ip) button{position:absolute;left:0;top:-7px;min-height:32px;background:none;border:0;color:var(--gold);font-size:12px;padding:0}
+#connect{height:48px;font-size:16px;justify-content:center}
+#err{color:var(--red);line-height:1.7}#err:empty{display:none}
+.ico{width:19px;height:19px;flex-shrink:0}
+#appFrame .nav-item{justify-content:flex-start;gap:11px;min-height:42px;border-radius:10px;font-size:14px;flex-shrink:0}
+.nav-item:not(.active){color:var(--text-muted)}.nav-item .nav-badge{margin-inline-start:auto}
+.nav-container,.main-area{scrollbar-width:thin;scrollbar-color:#7989a44a transparent}
+.nav-section-label{font-size:12px;margin:12px 8px 4px;letter-spacing:0}
+.nav-item.active{box-shadow:inset -3px 0 var(--gold)}
+.brand{padding:10px 8px 20px}.brand h1{font-size:16px}
+.card{border-radius:16px;border:1px solid var(--border-subtle);padding:18px}
+.card-title{font-size:15px;gap:8px;flex-wrap:wrap}
+.stat-label{display:flex;align-items:center;gap:8px;font-size:13px}
+.stat-value{font-size:23px;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.stat-sub{line-height:1.65;font-size:12px}
+.btn{border-radius:10px;justify-content:center;font-weight:600;transition:background .15s,box-shadow .15s}
+.btn-gold{background:linear-gradient(110deg,#f3d9a3,#d6ad61);color:#142238;border:none}
+.btn:hover,.deviceLine:hover,.nav-item:hover{background:var(--gold-soft);color:var(--gold)}
+.btn-gold:hover{background:#ffdf9c;color:#101828}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#signal{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-soft);margin-inline:4px 10px}
+#signal.old{background:var(--amber);box-shadow:none}
+#model{font-size:16px}#stamp{font-size:12px}
+#page,#filters{width:100%;max-width:1600px;margin:0 auto}
+.deviceLine{width:100%;border:0;border-top:1px solid var(--border-subtle);background:none;color:var(--text-main);display:grid;grid-template-columns:minmax(0,1.8fr) 1fr 1fr 1fr auto;align-items:center;gap:12px;padding:14px 6px;cursor:pointer;text-align:right}
+.deviceLine strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deviceLine .badge{justify-self:start}
+#liveDevices{margin-top:12px}
+#items .node{border-right-width:3px}.node .meta-row{color:var(--text-muted);direction:ltr;justify-content:end}
+.node .row:last-child{border-top:1px solid var(--border-subtle);padding-top:10px}
+#dashRecentLogs .rule-item{font-size:12px;gap:6px;flex-wrap:wrap}
+#dashRecentLogs strong{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#traffic{display:grid;align-content:center;min-height:190px;background:repeating-linear-gradient(0deg,var(--border-subtle) 0 1px,transparent 1px 42px)}
+#traffic svg{display:block;width:100%}
+#msg{overflow-wrap:anywhere}
+@media(min-width:851px){.main-area{padding:20px clamp(18px,2.2vw,40px);gap:22px}.top-header{padding-bottom:16px;border-bottom:1px solid var(--border-subtle)}[data-concept=concept2] #appFrame .nav-item{width:auto}.grid-2:has(#traffic){grid-template-columns:1.35fr 1fr}}
+@media(max-width:1110px){#appFrame .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){#appFrame .nav-container{padding-bottom:max(8px,env(safe-area-inset-bottom))}#appFrame .nav-item{width:auto;min-width:80px;font-size:12px;gap:5px;position:relative;align-items:center}.nav-item .nav-badge{position:absolute;right:4px;top:3px}.nav-item.active{box-shadow:inset 0 2px var(--gold)}.deviceLine{grid-template-columns:minmax(0,1fr) auto 12px}.deviceLine bdi,.deviceLine small{display:none}.card{padding:14px}.top-header{padding:4px}.stat-label{font-size:12px}.stat-sub{font-size:11px}}
+@media(max-width:750px){#login{display:flex;flex-direction:column;width:min(460px,94vw);border-radius:18px}.visual{order:0;padding:16px 24px}.visual>svg,.visual>div:last-child{display:none}.credentials{padding:22px}.visual b{font-size:18px}body:has(#login:not([hidden])){padding:10px 0}#login h2{font-size:23px}}
+
+.nav-badge{background:#a62944}.badge{font-size:12px}
+#filters h2{margin-bottom:16px}
+#login .credentials .reveal input{flex-shrink:0}
+@media(max-width:480px){.grid-cards,.grid-2{min-width:0}.row #q{flex-basis:100%!important}.deviceLine{font-size:13px}.deviceLine .badge{font-size:11px}}
+
+.meter,.policy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.meter{background:var(--bg-surface);border-radius:11px;padding:12px;line-height:1.75;color:var(--text-muted);font-size:12px;flex:1 1 270px;margin:6px 0}
+.meter bdi{display:block;color:var(--text-main);font-weight:600;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.node .meter,dialog .meter{grid-template-columns:1fr 1fr}
+.usageRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:14px;align-items:center;margin-top:8px}
+.tip{border-inline-start:3px solid var(--gold);line-height:2}.tip a,summary{color:var(--gold);cursor:pointer}
+#filterContent,#filterContent>.card,.policy label{display:grid;gap:16px;min-width:0}
+.policy label{gap:7px}.policy label>*{width:100%;min-width:0}
+#filterDevicePicker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));max-height:270px;gap:8px;padding:8px;background:var(--bg-app)}
+#filterDevicePicker label{border:1px solid var(--border-subtle);padding:10px;border-radius:10px;overflow-wrap:anywhere;display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer}
+#filterDevicePicker label:has(:checked){border-color:var(--gold);background:var(--gold-soft)}
+#filters input{accent-color:var(--gold)}#rulesContainer .rule-item{padding:16px 0;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--border-subtle)}
+@media(max-width:1050px){.policy{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.usageRow,.policy{grid-template-columns:1fr}.usageRow{gap:2px}.meter{grid-template-columns:1fr 1fr}}
+
+body[data-concept=concept1][data-mode=dark]{--gold:#d4af37;--bg-app:#070d19;--bg-surface:#0d172c;--bg-card:#12203b;--bg-card-alt:#17294b;--green:#43d6a5;--border-color:#d4af3740;--gold-soft:#d4af371a;--radius:12px}
+#appFrame .card{border-radius:var(--radius);padding:15px;box-shadow:0 4px 12px #02071116}
+#appFrame .nav-item{min-height:37px;font-size:13px;border-radius:8px}
+#appFrame .brand{margin-bottom:0;padding:5px 8px 14px}
+#appFrame .nav-section-label{margin:8px 6px 2px;color:var(--text-muted);font-size:11px}
+#appFrame .sidebar-footer{margin-top:auto;padding:16px 8px 6px;border-top:1px solid var(--border-subtle);font-size:12px;line-height:2;color:var(--text-muted)}
+#sideModel,#routerName,#noticeTotal{color:var(--gold)}#routerName{font-weight:600;direction:ltr}
+#appFrame .top-header{padding-bottom:12px;gap:10px;flex-shrink:0}
+#stamp{display:block;margin:4px 10px 0;font-size:11px}
+.network-pill{gap:10px}.network-pill #model{font-size:14px}
+#appFrame .btn-gold{background:var(--gold);color:var(--bg-app)}
+#appFrame .btn{min-height:35px;border-radius:8px;font-size:12px}
+#appFrame .stat-value{margin:8px 0 4px;font-size:23px}
+#appFrame .stat-sub{font-size:11px}
+#appFrame .stat-label .ico{margin-inline-start:auto;order:2}
+#traffic{min-height:165px;background:none}
+#traffic svg{height:auto;max-height:220px}
+#dashRecentLogs .rule-item{padding:7px 0;font-size:12px;display:grid;grid-template-columns:1fr 1fr}
+#dashRecentLogs small{grid-column:span 2}
+#dashRecentLogs strong{max-width:100%}
+#dashRecentLogs small:empty{display:none}
+#appFrame .node .badge{font-size:11px}
+#appFrame .node .meta-row{display:flex;justify-content:space-between;font-size:12px}
+#appFrame .node .meter{background:var(--bg-app);border-radius:8px;padding:10px}
+#appFrame .node .row:last-child{justify-content:space-between}
+#appFrame .node strong{font-size:15px}
+#appFrame .deviceLine{padding:11px 6px}
+#appFrame .segments{display:flex;gap:4px;flex-wrap:wrap}
+.segments button{background:transparent;color:var(--text-muted);border:1px solid var(--border-subtle);border-radius:20px;cursor:pointer;font-size:13px;padding:8px 14px}
+.segments button[aria-pressed=true]{color:var(--gold);background:var(--gold-soft);border-color:var(--border-color)}
+#appFrame .list .node{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr 1fr;gap:14px;border:0;border-bottom:1px solid var(--border-subtle);border-radius:0;margin:0}
+#appFrame .list .node .row{padding:0;border:0}
+#appFrame .list .node .meta-row{display:grid;justify-content:start;direction:ltr}
+#appFrame .list .node .meter{background:none;padding:0}
+#appFrame .list .node>*{min-width:0}
+#appFrame .list .node:first-child{border-radius:12px 12px 0 0}
+#appFrame .list .node:last-child{border-radius:0 0 12px 12px}
+#appFrame .main-area{gap:12px}
+#appFrame .grid-4>.card{background:linear-gradient(125deg,var(--bg-card),var(--bg-card-alt));border:1px solid var(--border-subtle)}
+@media(max-width:1120px){#appFrame .list .node{grid-template-columns:1fr 1fr}#appFrame .list .node .row:last-child{grid-column:span 2}}
+@media(max-width:850px){#appFrame .nav-item{min-height:52px;font-size:11px}#appFrame .btn{min-height:42px}#appFrame .stat-value{font-size:18px}#appFrame .card{padding:12px}#appFrame .network-pill{gap:6px}#appFrame .deviceLine{font-size:12px}#appFrame .top-header{padding-bottom:4px}}
+
+#appFrame .nav-item{justify-content:space-between;font-weight:600;min-height:34px;font-size:12px}
+#appFrame .nav-item span:first-child{display:inline}
+#appFrame .nav-section-label{margin:5px 0;font-size:10px}
+#appFrame .card{padding:14px;border:1px solid var(--border-subtle);border-radius:var(--radius)}
+#appFrame .card-title{font-size:13px;margin-bottom:10px}
+#appFrame .btn{font-size:12px;min-height:33px;padding:7px 11px}
+#appFrame .grid-4>.card{background:var(--bg-card)}
+#appFrame .stat-label{font-size:12px}
+#appFrame .input,#appFrame .select{min-width:0;max-width:100%;min-height:35px;font-size:13px}
+#appFrame .switch-row{gap:10px;flex-wrap:wrap;font-size:13px}
+#appFrame .rule-item{flex-wrap:wrap}
+#appFrame .toolbar{margin:8px 0;flex-wrap:wrap}
+#appFrame .main-area{padding:16px 20px;gap:14px}
+#appFrame .top-header{padding-bottom:0;border-bottom:0}
+#page a{color:var(--gold)}
+#page .timeline{height:13px;overflow:hidden;border-radius:4px;display:flex;background:var(--border-subtle);direction:ltr}
+#page .timeline span{display:block;height:100%}
+#page .rank{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;align-items:center;gap:12px;margin:12px 0}
+#page .rank strong{font-size:12px}
+#page .rank i{height:7px;display:block;background:var(--gold);border-radius:6px}
+#page .rank button{text-align:start;color:var(--text-main);overflow-wrap:anywhere;border:none;background:none;cursor:pointer}
+#page .ctrl-group{flex-wrap:wrap}
+#page .table-wrap{overflow:auto}
+#page .topo-node:focus rect,#page .topo-node:hover rect{stroke:var(--gold);stroke-width:3}
+@media(min-width:1051px){#appFrame .grid-2:has(#traffic){grid-template-columns:1fr 1fr}}
+@media(max-width:850px){#appFrame .main-area{padding:12px}#appFrame .nav-item{min-height:43px;justify-content:center}#appFrame .btn{min-height:40px}}
+#screenLock::backdrop{background:var(--bg-app)}
+#screenLock p,#screenLock input{margin:12px 0}
+#lockMsg{color:var(--red)}
+#items .table-wrap .meter{grid-template-columns:1fr 1fr}
+#items table td{vertical-align:middle}
+#page .toolbar{display:flex;gap:8px;align-items:center}
+.meterNote{color:var(--text-muted);font-size:12px;padding:12px;background:var(--bg-surface);border-radius:8px}#deviceCoverage small{display:block;max-width:660px}
+</style><style>
+.device-id{display:inline-flex;align-items:center;gap:10px;max-width:100%;text-align:right;vertical-align:middle}
+.device-id svg{width:37px;height:37px;padding:7px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold)}
+.device-id span{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.device-id small{display:block;color:var(--text-muted);font-size:12px;font-weight:400;margin-top:3px}
+.profiles summary{cursor:pointer;color:var(--gold);padding:18px 4px;font-weight:600}
+#wifiBody{line-height:1.9;margin:14px 0;max-width:820px}#wifiBody p{margin:14px 0}
+#timeBar{display:flex;gap:1px;margin-top:22px;border-radius:6px;overflow:hidden}#timeBar i{flex:1;height:18px;background:var(--green)}#timeBar .sleep{background:var(--gold)}
+</style></head>
+<body data-mode="dark" data-concept="concept1">
+<form class="card" id="login" onsubmit="return false">
+<div class="visual">
+<div class="row" dir="ltr"><div class="brand-logo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 30V13L20 26L33 13V30 M14 10Q20 5 26 10 M18 14Q20 12 22 14"/></svg></div><b>Miro Network <em>PRO</em></b></div>
+<svg viewBox="0 0 440 330" width="100%" aria-hidden="true">
+<defs>
+<linearGradient id="top" x2="1" y2="1"><stop stop-color="#557498"/><stop offset="1" stop-color="#172946"/></linearGradient>
+<linearGradient id="side"><stop stop-color="#213754"/><stop offset=".52" stop-color="#0b1629"/><stop offset="1" stop-color="#1b2e49"/></linearGradient>
+</defs>
+<g fill="none" stroke="#759cc9" stroke-opacity=".28">
+<ellipse cx="220" cy="189" rx="200" ry="101" stroke-dasharray="4 6"/>
+<ellipse cx="220" cy="189" rx="158" ry="80"/>
+<ellipse cx="220" cy="189" rx="124" ry="62"/>
+<path d="M50 135L220 213 379 130M76 258L220 181 358 261" stroke="#edca7d" stroke-dasharray="4 4" stroke-opacity=".8"/>
+</g>
+<path d="M118 175v24q0 6 7 9l88 40q7 3 14 0l88-40q7-3 7-9v-24" fill="url(#side)" stroke="#6684a1"/>
+<path d="M125 167l88-39q7-3 14 0l88 39q14 7 0 14l-88 40q-7 3-14 0l-88-40q-14-7 0-14" fill="url(#top)" stroke="#99b7d3"/>
+<g stroke="#efd092" stroke-width="6" stroke-linecap="round" fill="none"><path d="M179 86q41-34 82 0 M192 103q28-23 56 0 M207 119q13-10 26 0 M220 134v1"/></g>
+<g fill="#72ecd2"><circle cx="244" cy="225" r="3"/><circle cx="256" cy="220" r="3"/><circle cx="268" cy="215" r="3"/></g>
+<path d="M153 201l44 20" stroke="#debc74" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(50 135)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M10 17H3V4h17v4 M7 17v3 M4 20h6 M14 10h7v11h-7z M17 18h1" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(379 130)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6z M8 12h8" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(76 258)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 3v18h18 M7 16v-5 M12 16V6 M17 16V9" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(358 261)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M3 12h18 M12 3q-8 9 0 18 8-9 0-18" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g></svg><div><h2>شبكتك تحت سيطرتك</h2><p>تابع الأجهزة، نظّم أوقات الاتصال وراجع نشاط الشبكة من مكان واحد.</p></div></div><div class="credentials">
+<div class="row spread"><b dir="ltr">FRITZ!Box</b><small>إصدار 1.8</small></div>
+<h2>الاتصال بالراوتر</h2>
+<p class="muted">أدخل بيانات حساب الراوتر على شبكتك المحلية.</p>
+<select id="known" class="select" hidden></select><label>عنوان الراوتر<input class="input" id="ip" dir="ltr" value="192.168.178.1" required></label>
+<label>اسم المستخدم<input class="input" id="user" dir="ltr" autocomplete="off" required></label>
+<label>كلمة المرور<input class="input" id="pass" type="password" dir="ltr" autocomplete="off" required></label>
+<label class="reveal"><input type="checkbox" onchange="document.getElementById('pass').type=this.checked?'text':'password'"> إظهار كلمة المرور</label><button class="btn btn-gold" id="connect">فتح لوحة التحكم</button><button class="btn" type="button" onclick="location.href='Miro-Preview.html'" id="previewButton">استعراض التصميم ببيانات تجريبية</button><div id="err" role="alert"></div>
+<small class="privacy"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v11H4z M7 10V7a5 5 0 0 1 10 0v3 M12 14v3"/></svg> كلمة المرور تبقى في الذاكرة أثناء الجلسة فقط.</small></div></form>
+<div id="appFrame" class="app-frame" hidden><div class="app-shell">
+<aside class="nav-container">
+          <div class="brand">
+            <div class="brand-logo">M</div>
+            <div><h1>Miro Network</h1><span>تصميم V2 · الإصدار 1.8</span></div>
+          </div>
+
+          <div class="nav-section-label">الرئيسية</div>
+          <button class="nav-item active" data-tab="dashboard" onclick="showTab('dashboard')"><span>📊 لوحة التحكم</span></button>
+          <button class="nav-item" data-tab="devices" onclick="showTab('devices')"><span>📱 الأجهزة</span><span class="nav-badge" id="blockedCounterBadge">0</span></button>
+          <button class="nav-item" data-tab="filtering" onclick="showTab('filtering')"><span>🚫 حجب المواقع</span></button>
+          <button class="nav-item" data-tab="topology" onclick="showTab('topology')"><span>🗺️ خريطة الشبكة</span></button>
+
+          <div class="nav-section-label">المراقبة والتحليل</div>
+          <button class="nav-item" data-tab="stats" onclick="showTab('stats')"><span>📈 الإحصائيات</span></button>
+          <button class="nav-item" data-tab="logs" onclick="showTab('logs')"><span>📜 سجل الأحداث</span></button>
+          <button class="nav-item" data-tab="networks" onclick="showTab('networks')"><span>🌐 إدارة الشبكات</span></button>
+
+          <div class="nav-section-label">التحكم والإعدادات</div>
+          <button class="nav-item" data-tab="parental" onclick="showTab('parental')"><span>👨‍👩‍👧 الرقابة الأبوية</span></button>
+          <button class="nav-item" data-tab="guest" onclick="showTab('guest')"><span>🛜 شبكة الضيوف</span></button>
+          <button class="nav-item" data-tab="automation"  onclick="showTab('automation')"><span>⏱️ توقيت الواي فاي</span></button>
+          <button class="nav-item" data-tab="diagnostics" onclick="showTab('diagnostics')"><span>🩺 تشخيص الشبكة</span></button>
+          <button class="nav-item" data-tab="notifications" onclick="showTab('notifications')"><span>🔔 الإشعارات</span><span class="nav-badge" id="notifBadge">3</span></button>
+          <button class="nav-item" data-tab="router" onclick="showTab('router')"><span>📡 إعدادات الراوتر</span></button>
+          <button class="nav-item" data-tab="security" onclick="showTab('security')"><span>🔐 أمان الجلسة</span></button>
+          <button class="nav-item" data-tab="backup" onclick="showTab('backup')"><span>💾 النسخ الاحتياطي</span></button>
+          <button class="nav-item" data-tab="appearance" onclick="showTab('appearance')"><span>🎨 تخصيص المظهر</span></button>
+
+          <div class="sidebar-footer"><strong id="sideModel"></strong><br><span id="sideStatus"></span></div></aside>
+<main class="main-area"><div class="top-header">
+ <div><div class="network-pill"><i id="signal"></i><strong id="model"></strong><span id="routerName"></span><span class="badge badge-online" id="linkStatus">اتصال محلي</span></div><small id="stamp"></small></div>
+ <div class="row"><button class="btn" onclick="showTab('notifications')">الإشعارات <b id="noticeTotal"></b></button><button class="btn btn-gold" id="refreshBtn" onclick="refresh()">تحديث</button><button class="btn" onclick="logout()">خروج</button></div></div>
+ <div id="msg" role="status"></div>
+<section id="page"></section><section id="filters" hidden>
+<div class="row spread"><h2>حجب المواقع</h2><button class="btn btn-gold" onclick="linkRule(-1)">تعيين ملف وصول من الراوتر</button></div>
+<div class="card tip">للحجب الفعلي، أضف المواقع إلى قائمة الراوتر ثم اربط الجهاز بملف الوصول المناسب. حفظ المسودة هنا لا يغيّر الراوتر. <a id="openFilters" target="_blank" rel="noopener noreferrer">فتح إعدادات الفلاتر ↗</a></div>
+<div id="filterContent">
+<div class="card">
+<h3>١ · الموقع والسياسة</h3>
+<div class="policy">
+<label>اسم الموقع<input class="input" dir="ltr" id="newDomain" placeholder="example.com"></label>
+<label>الإجراء<select class="select" id="newRuleAction"><option value="block">حجب الموقع</option><option value="allow">السماح بالموقع</option></select></label>
+<label>التصنيف<select class="select" id="newCategory"><option>محتوى عام</option><option>فيديو وترفيه</option><option>تواصل اجتماعي</option><option>ألعاب إلكترونية</option></select></label>
+<label>الفترة المقترحة<select class="select" id="newSchedule"><option value="حجب دائم (24/7)">طوال اليوم</option><option>أيام الدراسة (4م - 9م)</option><option>وقت النوم (10م - 6ص)</option></select></label>
+</div>
+<div class="row spread"><h3>٢ · الأجهزة المشمولة</h3><span class="badge badge-gold" id="picked"></span></div>
+<div class="row"><label><input type="radio" name="targetScope" value="selected" checked onchange="togglePicker(true)"> أجهزة محددة</label><label><input type="radio" name="targetScope" value="all" onchange="togglePicker(false)"> كل الأجهزة</label>
+<button class="btn" onclick="selectGroupDevices('kids')">مجموعة الأطفال</button><button class="btn" onclick="selectGroupDevices('none')">مسح التحديد</button></div>
+<input class="input" id="pickerSearch" placeholder="ابحث باسم الجهاز أو عنوانه" oninput="pickerSearch()">
+<div class="device-picker" id="filterDevicePicker" onchange="pickerSearch()"></div>
+<div class="row"><button id="saveRule" class="btn btn-gold" onclick="addFilterRule()">حفظ المسودة</button><button id="cancelRule" class="btn" hidden onclick="resetRule()">إلغاء التعديل</button></div></div>
+<div class="card"><div class="row spread"><h3>مسودات المواقع</h3><input class="input" id="ruleQuery" placeholder="البحث عن موقع" oninput="rules()"></div><div id="rulesContainer"></div></div>
+</div></section>
+</main></div></div>
+<dialog id="screenLock" oncancel="event.preventDefault()"><h2>الجلسة مقفلة</h2><p>أدخل الرمز أو أنهِ الجلسة وسجّل الدخول مجدداً.</p><input class="input" type="password" id="unlockCode" inputmode="numeric" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')sessionPin(true)"><div id="lockMsg"></div><div class="toolbar"><button class="btn btn-gold" onclick="sessionPin(true)">فتح</button><button class="btn" onclick="logout()">إنهاء الجلسة</button></div></dialog><dialog id="detail"><div id="inside"></div><button class="btn" onclick="this.parentNode.close()">إغلاق</button></dialog>
+<script>
+if(location.protocol==='file:'){
+ location.replace('Miro-Preview.html');
+}else{
+ const script=document.createElement('script');script.src='/app.js';document.body.appendChild(script);
+}
+</script><template id="homeV2">
+            <div class="grid-4" style="margin-bottom:12px;">
+              <div class="card">
+                <div class="stat-label">سرعة التحميل / الرفع</div>
+                <div class="stat-value" id="dashSpeed">—</div>
+                <div class="stat-sub">—</div>
+              </div>
+              <div class="card">
+                <div class="stat-label">ملخص الأجهزة</div>
+                <div class="stat-value" id="dashDevCount">—</div>
+                <div class="stat-sub" id="dashDevSub">—</div>
+              </div>
+              <div class="card">
+                <div class="stat-label">استهلاك الشبكة</div>
+                <div class="stat-value" id="dashUsage">—</div>
+                <div class="stat-sub">—</div>
+              </div>
+              <div class="card">
+                <div class="stat-label">أمان الشبكة والفلترة</div>
+                <div class="stat-value" id="dashRulesCount">—</div>
+                <div class="stat-sub" >—</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title"><span>📈 استهلاك الإنترنت المباشر</span><span id="chartSource" class="badge badge-gold">خلال الجلسة</span></div>
+                <div id="traffic"></div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;">
+                  <span><span style="color:var(--gold)">●</span> التحميل</span>
+                  <span><span style="color:var(--green)">●</span> الرفع</span>
+                  <button class="btn btn-sm" onclick="showTab('stats')">عرض التقارير الكاملة ←</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span>⚡ اختصارات سريعة وآخر الأحداث</span></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
+                  <button class="btn" onclick="showTab('devices')">📱 إدارة الأجهزة</button>
+                  <button class="btn" onclick="showTab('filtering')">🚫 حجب موقع</button>
+                  <button class="btn" onclick="showTab('topology')">🗺️ خريطة الشبكة</button>
+                  <button class="btn" onclick="showTab('diagnostics')">🩺 تشخيص الاتصال</button>
+                </div>
+                <div id="dashRecentLogs" style="display:flex;flex-direction:column;gap:6px;font-size:11px;"></div>
+              </div>
+            </div>
+          <div class="card"><div class="row spread"><h2>الأجهزة المتصلة</h2><button class="btn" onclick="showTab('devices')">عرض الكل ←</button></div><div id="liveDevices"></div></div></template><template id="v2-appearance">
+            <div class="card">
+              <div class="card-title"><span>🎨 تخصيص الألوان والمظهر</span><span class="badge badge-gold">الهوية الافتراضية: كحلي وذهبي</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                <button class="btn btn-gold" onclick="applyColorPreset('#d4af37', '#12203b', '#070d19')">👑 كحلي وذهبي (الافتراضي)</button>
+                <button class="btn" onclick="applyColorPreset('#10b981', '#0f2922', '#061310')">💎 زمردي ليلي</button>
+                <button class="btn" onclick="applyColorPreset('#38bdf8', '#112240', '#060d1c')">❄️ أزرق سماوي</button>
+                <button class="btn" onclick="applyColorPreset('#a855f7', '#1e1638', '#0a0718')">🔮 أرجواني ملكي</button>
+              </div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;">
+                <label>لون التمييز (الذهبي): <input type="color" id="pickGold" value="#d4af37" onchange="applyCustomColors()" /></label>
+                <label>لون البطاقات: <input type="color" id="pickCard" value="#12203b" onchange="applyCustomColors()" /></label>
+              </div>
+            </div>
+          </template><template id="v2-logs">
+            <div class="card">
+              <div class="card-title">
+                <span>📜 سجل الأحداث المستقل</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <select class="select" id="autoPruneSelect">
+                    <option value="0">الحذف التلقائي: معطّل</option>
+                    <option value="7">حذف تلقائي أقدم من 7 أيام</option>
+                    <option value="30" selected>حذف تلقائي أقدم من 30 يوماً</option>
+                    <option value="90">حذف تلقائي أقدم من 90 يوماً</option>
+                  </select>
+                  <button class="btn btn-sm" onclick="applyRetention()">🧹 تطبيق التنظيف</button>
+                  <button class="btn btn-sm btn-danger" onclick="eraseLog(-1)">🗑️ مسح الكل</button>
+                </div>
+              </div>
+              <div class="toolbar" style="margin-bottom:12px;">
+                <input class="input" id="logSearch" placeholder="🔍 بحث باسم الجهاز أو التفاصيل..." oninput="renderLogs()" style="flex:1;min-width:180px;" />
+                <input type="date" id="logDate" class="input" onchange="renderLogs()"><select class="select" id="logTypeFilter" onchange="renderLogs()">
+                  <option value="all">جميع الأحداث</option>
+                  <option value="connect">🟢 اتصال</option>
+                  <option value="disconnect">⚪ انقطاع</option>
+                  <option value="block">🔴 حجب إنترنت</option>
+                  <option value="unblock">✅ إرجاع إنترنت</option>
+                  <option value="site_block">🚫 حجب/تعديل موقع</option>
+                  <option value="system">⚙️ النظام</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>الجهاز / المصدر</th><th>نوع الحدث</th><th>التفاصيل</th><th>التاريخ والوقت</th><th>إجراء</th></tr></thead>
+                  <tbody id="logsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </template><template id="v2-stats">
+            <div class="card" style="margin-bottom:12px;">
+              <div class="card-title">
+                <span>📊 تقارير استهلاك الشبكة والأجهزة</span>
+                <div class="ctrl-group" style="background:var(--bg-surface);">
+                  <button class="ctrl-btn active" onclick="setStatsPeriod('daily', this)">يومي</button>
+                  <button class="ctrl-btn" onclick="setStatsPeriod('weekly', this)">أسبوعي</button>
+                  <button class="ctrl-btn" onclick="setStatsPeriod('monthly', this)">شهري</button>
+                </div>
+              </div>
+              <div class="grid-3" style="margin-bottom:12px;" id="statsSummaryGrid"></div>
+              <div id="statsBarChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>🏆 ترتيب الأجهزة حسب استهلاك الإنترنت</span></div>
+              <div id="statsDeviceRanking"></div>
+            </div>
+          </template><template id="v2-networks">
+            <div class="card" style="margin-bottom:12px;">
+              <div class="card-title"><span>➕ إضافة شبكة جديدة</span></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+                <input class="input" id="newNetName" placeholder="اسم الشبكة (مثلاً: المنزل الثاني)" />
+                <input class="input" id="newNetRouter" placeholder="موديل الراوتر" value="FRITZ!Box" />
+                <input class="input" id="newIp" placeholder="192.168.178.1" dir="ltr"><select class="select" id="newNetConn">
+                  <option value="محلي">اتصال محلي (LAN/Wi-Fi)</option>
+                  <option value="عن بُعد">عبر VPN متصل مسبقاً</option>
+                </select>
+                <button class="btn btn-gold" onclick="addNetwork()">+ إضافة الشبكة</button>
+              </div>
+            </div>
+            <div class="grid-cards" id="networksList"></div>
+          </template><template id="v2-topology">
+            <div class="card">
+              <div class="card-title">
+                <span>🗺️ خريطة الشبكة التفاعلية (اضغط على أي جهاز للتحكم)</span>
+                <div style="display:flex;gap:8px;font-size:11px;">
+                  <span><strong style="color:var(--gold)">━━</strong> كابل LAN</span>
+                  <span><strong style="color:var(--green)">╌╌</strong> لاسلكي Wi-Fi</span>
+                  <span><strong style="color:var(--red)">╌╌</strong> محجوب</span>
+                </div>
+              </div>
+              <div id="topologySvgWrap"></div>
+            </div>
+          </template><template id="v2-parental">
+            <div class="card">
+              <div class="card-title"><span>👨‍👩‍👧 الرقابة الأبوية وحماية العائلة</span><span class="badge badge-gold" id="familyCount"></span></div><div id="family"></div></div><details class="profiles"><summary onclick="if(!this.open&&!this.parentNode.open)schedulePanel()">إدارة ملفات الوصول والحدود الزمنية للأطفال</summary>
+            <div class="card" style="margin-bottom:12px;">
+              <div class="card-title"><span>ملفات الوصول ووقت الأطفال</span></div>
+              <p class="muted">اختر جهازاً من العائلة وملفاً من الراوتر. تعديل أوقات الملف يتم في الراوتر ويستمر تطبيقه بعد إغلاق البرنامج.</p><div id="scheduleTools" class="toolbar"></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+                <input class="input" id="autoTitle" placeholder="تسمية محلية اختيارية للجدول" />
+                <select class="select" id="autoDevice"></select><select id="autoProfile" class="select"></select>
+                <button class="btn btn-gold" onclick="addAutomation()">مراجعة تعيين الجدول</button>
+              </div>
+            </div>
+            <div class="card" id="automationList"></div>
+          </details></template><template id="v2-notifications">
+            <div class="card">
+              <div class="card-title">
+                <span>🔔 مركز الإشعارات</span>
+                <button class="btn btn-sm" onclick="readAll()">✓ تحديد الكل كمقروء</button>
+              </div>
+              <div id="notificationsList"></div>
+            </div>
+          </template></body></html>

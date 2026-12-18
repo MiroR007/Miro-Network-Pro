@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>معاينة تجريبية · Miro Network Pro</title>
+<style>
+  :root {
+    --bg-app: #070d19;
+    --bg-surface: #0d172c;
+    --bg-card: #12203b;
+    --bg-card-alt: #17294b;
+    --border-color: rgba(212, 175, 55, 0.25);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --text-main: #f3f6fc;
+    --text-muted: #94a3b8;
+    --gold: #d4af37;
+    --gold-soft: rgba(212, 175, 55, 0.14);
+    --gold-hover: #e5c453;
+    --navy-primary: #162b5c;
+    --green: #10b981;
+    --green-soft: rgba(16, 185, 129, 0.15);
+    --red: #ef4444;
+    --red-soft: rgba(239, 68, 68, 0.14);
+    --amber: #f59e0b;
+    --amber-soft: rgba(245, 158, 11, 0.15);
+    --radius: 12px;
+    --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    --backdrop: none;
+  }
+
+  [data-mode="light"] {
+    --bg-app: #eef2f7;
+    --bg-surface: #ffffff;
+    --bg-card: #ffffff;
+    --bg-card-alt: #f3f6fb;
+    --border-color: rgba(22, 43, 92, 0.18);
+    --border-subtle: rgba(15, 23, 42, 0.09);
+    --text-main: #0f172a;
+    --text-muted: #475569;
+    --shadow: 0 8px 22px rgba(15, 23, 42, 0.07);
+  }
+
+  /* Concept 2: Cyber Glass Top Ribbon */
+  [data-concept="concept2"] {
+    --bg-app: #040814;
+    --bg-surface: rgba(11, 20, 42, 0.85);
+    --bg-card: rgba(16, 30, 60, 0.65);
+    --bg-card-alt: rgba(24, 43, 82, 0.7);
+    --radius: 10px;
+    --backdrop: blur(12px);
+  }
+  [data-concept="concept2"][data-mode="light"] {
+    --bg-app: #dfe6f0;
+    --bg-surface: rgba(255, 255, 255, 0.85);
+    --bg-card: rgba(255, 255, 255, 0.78);
+    --bg-card-alt: rgba(241, 245, 249, 0.9);
+  }
+
+  /* Concept 3: Modern Modular Bento & Rail */
+  [data-concept="concept3"] {
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { background: #03060c; color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* Studio Bar */
+  .studio-bar {
+    background: #09101f; border-bottom: 1px solid rgba(212,175,55,0.3);
+    padding: 9px 16px; display: flex; flex-wrap: wrap; gap: 10px;
+    align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 200;
+  }
+  .studio-title { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; color: #f8fafc; }
+  .studio-badge { background: rgba(212,175,55,0.18); color: #e5c453; border: 1px solid rgba(212,175,55,0.45); padding: 2px 8px; border-radius: 999px; font-size: 11px; }
+  .studio-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ctrl-group { display: flex; background: #131e36; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 3px; gap: 3px; }
+  .ctrl-btn { border: none; background: transparent; color: #94a3b8; padding: 5px 9px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 600; transition: 0.2s; }
+  .ctrl-btn.active { background: #d4af37; color: #09101f; }
+  .ctrl-select { background: #131e36; color: #f8fafc; border: 1px solid rgba(212,175,55,0.35); border-radius: 8px; padding: 5px 10px; font-size: 11px; outline: none; cursor: pointer; }
+
+  /* Preview Stage */
+  .stage { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 18px; background: radial-gradient(circle at top, #101d3b 0%, #03060d 72%); overflow-x: auto; }
+
+  .app-frame {
+    background: var(--bg-app); color: var(--text-main); border: 1px solid var(--border-color);
+    box-shadow: 0 24px 65px rgba(0,0,0,0.6); transition: width 0.25s ease;
+    overflow: hidden; display: flex; flex-direction: column; position: relative;
+  }
+  .app-frame[data-platform="windows"] { width: 100%; max-width: 1380px; min-height: 780px; border-radius: 12px; }
+  .app-frame[data-platform="android"] { width: 412px; min-height: 790px; max-height: 840px; border-radius: 34px; border: 6px solid #1e293b; }
+
+  /* Title Bars */
+  .win-titlebar { background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); padding: 8px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .win-dots { display: flex; gap: 7px; }
+  .win-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--text-muted); opacity: 0.45; }
+  .win-dot.close { background: var(--red); opacity: 0.85; }
+  .android-statusbar { display: none; background: var(--bg-surface); padding: 8px 18px 4px; font-size: 11px; color: var(--text-muted); justify-content: space-between; }
+  .app-frame[data-platform="android"] .win-titlebar { display: none; }
+  .app-frame[data-platform="android"] .android-statusbar { display: flex; }
+
+  /* Structural Differences across 3 Concepts */
+  .app-shell { display: flex; flex: 1; overflow: hidden; position: relative; }
+
+  /* Concept 1 (Sidebar) */
+  .nav-container {
+    width: 242px; background: var(--bg-surface); border-left: 1px solid var(--border-subtle);
+    padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; flex-shrink: 0;
+  }
+  /* Concept 2 (Top Ribbon on Windows) */
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .app-shell { flex-direction: column; }
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .nav-container {
+    width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center;
+    border-left: none; border-bottom: 1px solid var(--border-color); padding: 8px 14px; gap: 6px; overflow-x: auto;
+  }
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .brand { border-bottom: none; margin-bottom: 0; padding: 0 0 0 12px; border-left: 1px solid var(--border-subtle); }
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .nav-section-label,
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .sidebar-footer { display: none; }
+  [data-concept="concept2"] .app-frame[data-platform="windows"] .nav-item { padding: 6px 10px; font-size: 12px; }
+
+  /* Concept 3 (Compact Rail on Windows) */
+  [data-concept="concept3"] .app-frame[data-platform="windows"] .nav-container {
+    width: 196px; background: linear-gradient(180deg, var(--bg-surface), var(--bg-app));
+    margin: 10px 10px 10px 0; border-radius: 20px; border: 1px solid var(--border-subtle);
+  }
+
+  /* Android Navigation across all concepts */
+  .app-frame[data-platform="android"] .app-shell { flex-direction: column; }
+  .app-frame[data-platform="android"] .nav-container {
+    width: 100%; flex-direction: row; order: 2; border-left: none; border-top: 1px solid var(--border-subtle);
+    padding: 6px; gap: 4px; overflow-x: auto; justify-content: flex-start;
+  }
+  .app-frame[data-platform="android"] .brand,
+  .app-frame[data-platform="android"] .nav-section-label,
+  .app-frame[data-platform="android"] .sidebar-footer { display: none; }
+  .app-frame[data-platform="android"] .nav-item {
+    flex-direction: column; font-size: 10px; padding: 6px 10px; gap: 2px; white-space: nowrap; flex-shrink: 0;
+  }
+
+  .brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; border-bottom: 1px solid var(--border-subtle); margin-bottom: 6px; }
+  .brand-logo {
+    width: 36px; height: 36px; border-radius: 10px; background: linear-gradient(135deg, var(--navy-primary), #070d19);
+    border: 1.5px solid var(--gold); display: grid; place-items: center; color: var(--gold); font-weight: 900; font-size: 16px; flex-shrink: 0;
+  }
+  .brand h1 { font-size: 14px; color: var(--text-main); }
+  .brand span { font-size: 10px; color: var(--gold); display: block; }
+  .nav-section-label { font-size: 10px; color: var(--text-muted); padding: 8px 10px 2px; font-weight: 700; text-transform: uppercase; }
+
+  .nav-item {
+    display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--radius);
+    cursor: pointer; color: var(--text-muted); font-size: 12px; font-weight: 600; border: 1px solid transparent; transition: 0.18s;
+  }
+  .nav-item:hover { background: var(--bg-card); color: var(--text-main); }
+  .nav-item.active { background: var(--gold-soft); color: var(--gold); border-color: var(--border-color); }
+  .nav-badge { background: var(--red); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 999px; }
+
+  .sidebar-footer { margin-top: auto; padding: 10px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius); font-size: 11px; }
+
+  /* Main Area */
+  .main-area { flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding: 16px 20px; gap: 14px; }
+  .app-frame[data-platform="android"] .main-area { padding: 12px; order: 1; }
+
+  .top-header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .network-pill {
+    display: flex; align-items: center; gap: 8px; background: var(--bg-card); border: 1px solid var(--border-color);
+    padding: 6px 12px; border-radius: 999px; font-size: 12px; flex-wrap: wrap;
+  }
+  .pulse-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  /* Buttons & Inputs */
+  .btn {
+    border: 1px solid var(--border-subtle); background: var(--bg-card); color: var(--text-main);
+    padding: 7px 11px; border-radius: var(--radius); font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: 0.18s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn:hover { border-color: var(--gold); }
+  .btn-sm { padding: 4px 8px; font-size: 11px; }
+  .btn-gold { background: var(--gold); color: #09101f; border-color: var(--gold); }
+  .btn-gold:hover { background: var(--gold-hover); }
+  .btn-danger { background: var(--red-soft); color: var(--red); border-color: rgba(239,68,68,0.35); }
+  .btn-success { background: var(--green-soft); color: var(--green); border-color: rgba(16,185,129,0.35); }
+  .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(245,158,11,0.35); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .input, .select {
+    background: var(--bg-surface); border: 1px solid var(--border-subtle); color: var(--text-main);
+    padding: 7px 10px; border-radius: 8px; font-size: 12px; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--gold); }
+
+  /* Grids & Cards */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 12px; }
+  .app-frame[data-platform="android"] .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .app-frame[data-platform="android"] .grid-3,
+  .app-frame[data-platform="android"] .grid-2,
+  .app-frame[data-platform="android"] .grid-cards { grid-template-columns: 1fr; }
+
+  .card {
+    background: var(--bg-card); backdrop-filter: var(--backdrop); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow);
+  }
+  [data-concept="concept2"] .card { border-color: rgba(212,175,55,0.28); }
+  .card-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .stat-label { font-size: 11px; color: var(--text-muted); }
+  .stat-value { font-size: 20px; font-weight: 800; margin: 4px 0; }
+  .stat-sub { font-size: 11px; color: var(--gold); }
+
+  /* Badges */
+  .badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; display: inline-flex; align-items: center; gap: 4px; }
+  .badge-online { background: var(--green-soft); color: var(--green); }
+  .badge-offline { background: rgba(148,163,184,0.18); color: var(--text-muted); }
+  .badge-blocked { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
+  .badge-amber { background: var(--amber-soft); color: var(--amber); }
+  .badge-gold { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--border-color); }
+
+  /* Device States Visual Differentiation */
+  .device-card { display: flex; flex-direction: column; gap: 9px; border-right: 4px solid var(--green); }
+  .device-card.is-offline { border-right-color: var(--text-muted); border-style: dashed; border-right-style: solid; opacity: 0.76; background: var(--bg-card-alt); }
+  .device-card.is-blocked { border-right-color: var(--red); border-color: rgba(239,68,68,0.5); background: linear-gradient(135deg, var(--red-soft), var(--bg-card)); }
+
+  .meta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11px; color: var(--text-muted); background: rgba(0,0,0,0.13); padding: 8px; border-radius: 8px; }
+  [data-mode="light"] .meta-row { background: rgba(15,23,42,0.04); }
+
+  /* Table View */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border-subtle); background: var(--bg-card); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 680px; }
+  th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border-subtle); }
+  th { background: var(--bg-surface); color: var(--gold); font-weight: 700; font-size: 11px; }
+  tr:hover td { background: var(--bg-card-alt); }
+
+  /* Filter Chips */
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .chip { padding: 5px 10px; border-radius: 999px; font-size: 11px; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-muted); }
+  .chip.active { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); font-weight: 700; }
+
+  /* Device Multi-Select Box in Website Filtering */
+  .device-picker {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 6px;
+    max-height: 140px; overflow-y: auto; padding: 8px; background: var(--bg-surface);
+    border: 1px solid var(--border-subtle); border-radius: 8px; margin-top: 8px;
+  }
+  .pick-item { display: flex; align-items: center; gap: 6px; font-size: 11px; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+  .pick-item:hover { background: var(--bg-card-alt); }
+
+  .rule-item {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    padding: 12px; background: var(--bg-card-alt); border: 1px solid var(--border-subtle); border-radius: var(--radius); margin-bottom: 8px;
+  }
+
+  .unsupported-overlay { display: none; background: rgba(7,13,25,0.86); border: 1px dashed var(--amber); border-radius: var(--radius); padding: 14px; text-align: center; color: #fef3c7; margin-bottom: 12px; }
+  .unsupported-overlay.show { display: block; }
+  .dimmed-section { opacity: 0.42; pointer-events: none; filter: grayscale(0.45); }
+
+  /* Topology SVG */
+  .topo-node { cursor: pointer; transition: 0.18s; }
+  .topo-node:hover { opacity: 0.85; }
+
+  /* Progress Bar */
+  .prog-track { height: 7px; background: var(--bg-surface); border-radius: 999px; overflow: hidden; margin-top: 4px; }
+  .prog-fill { height: 100%; background: var(--gold); border-radius: 999px; }
+
+  /* Modal & Lock Screen */
+  .modal-backdrop { position: absolute; inset: 0; background: rgba(3,6,15,0.76); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90; }
+  .modal-backdrop.open { display: flex; }
+  .modal-box { background: var(--bg-surface); border: 1px solid var(--gold); border-radius: var(--radius); padding: 18px; width: 100%; max-width: 440px; box-shadow: var(--shadow); max-height: 90%; overflow-y: auto; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  .lock-overlay {
+    position: absolute; inset: 0; background: linear-gradient(135deg, #060b16, #101e3c);
+    z-index: 120; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 20px; text-align: center;
+  }
+  .lock-overlay.open { display: flex; }
+
+  .hidden { display: none !important; }
+  .switch-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-subtle); font-size: 12px; }
+[hidden]{display:none!important}body{background:var(--bg-app);font-size:14px}#appFrame{width:100%;height:100dvh;max-height:none;min-height:0;border:none;border-radius:0;max-width:none}.main-area{min-width:0}button,input,select{font:inherit}.btn,.nav-item,.input,.select{min-height:40px;font-size:13px}.nav-item{width:100%;color:var(--text-main);background:transparent;border:none;text-align:right}.nav-item.active{color:var(--gold);background:var(--gold-soft)}.row,.top-header,#filterContent div{flex-wrap:wrap}.row{display:flex;align-items:center;gap:9px}.row>*{min-width:0}.spread{justify-content:space-between}.card{overflow-wrap:anywhere}h2{font-size:19px}small,.muted{color:var(--text-muted);line-height:1.9}strong{overflow-wrap:anywhere}section>*{margin-bottom:14px}#login{width:min(415px,92vw);margin:auto;display:grid;gap:14px;padding:28px;box-shadow:var(--shadow)}#login label{display:grid;gap:6px}#login .input{font-size:16px}#login h1{font-size:23px;color:var(--gold)}.btn:disabled{opacity:.55;cursor:wait}#msg{padding:10px 14px;background:var(--gold-soft);border-radius:8px;line-height:1.6}#msg:empty{display:none}.node{border-right:4px solid var(--border-color);display:grid;gap:12px}.list .node{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}.node .meta-row{display:flex;flex-wrap:wrap;gap:12px;font-size:12px}.node .badge{font-size:12px}dialog{background:var(--bg-surface);color:var(--text-main);padding:22px;border:1px solid var(--border-color);border-radius:16px;margin:auto;width:min(510px,94vw)}dialog::backdrop{background:#010610ba}.bar{height:9px;background:var(--bg-card-alt);border-radius:6px;overflow:hidden}.bar i{display:block;background:var(--gold);height:100%}.map{text-align:center;border-top:2px solid var(--gold);padding-top:12px}.map button{margin:5px}.stat-value{color:var(--gold)}.grid-4>.card{min-width:0}.rule-item{overflow-wrap:anywhere}a{color:var(--gold)}.device-picker{max-height:230px;overflow:auto}.pick-item{min-height:36px;font-size:13px}
+@media(max-width:850px){.main-area{padding:12px}.grid-2,.grid-3,.grid-cards{grid-template-columns:1fr}.grid-4{grid-template-columns:1fr 1fr}.btn,.nav-item{min-height:44px}.top-header{gap:6px}.nav-container{min-height:60px}.stat-value{font-size:21px}.input,.select{max-width:100%}}
+dialog input,dialog select{max-width:100%}.card p{line-height:1.9}.nav-container{min-height:0}#page{min-width:0}.grid-2>*{min-width:0}.device-picker[hidden]{display:none!important}@media(max-width:850px){.nav-container{flex-shrink:0}.grid-4 .stat-value{font-size:18px}.top-header{flex-shrink:0}} body[data-mode=dark][data-concept=concept1]{--bg-app:#080f1c;--bg-surface:#0d1728;--bg-card:#111e32;--bg-card-alt:#16273f;--gold:#e6c27f;--green:#57d6b3;--red:#ff868e;--text-muted:#a3b4cb;--gold-soft:#e6c27f16;--border-color:#e6c27f45;--shadow:0 6px 24px #02070f22}
+body[data-mode=light]{--gold:#865b0b;--green:#087759;--red:#a11e39}
+body:has(#login:not([hidden])){background:radial-gradient(ellipse at 30% 20%,#35578333,transparent 58%),var(--bg-app);padding:24px 0}
+#login{width:min(960px,94vw);padding:0;gap:0;grid-template-columns:1fr 1fr;border:1px solid var(--border-subtle);border-radius:26px;overflow:hidden;background:var(--bg-surface);box-shadow:0 30px 90px #02091333}
+.visual,.credentials{padding:clamp(24px,3.8vw,52px);display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+.visual{order:2;background:radial-gradient(ellipse at center,#1d3858,transparent 72%),linear-gradient(140deg,#172e4b,#081325);justify-content:space-between;color:#f5f7fb}
+.visual p{color:#b4c5db;line-height:1.9;margin-top:8px;font-size:15px}
+.visual b{font-size:21px}.visual em{color:#edce90;font-size:12px;font-style:normal;letter-spacing:2px}
+.visual .brand-logo{color:#edce90;border-color:#edce9077}
+#login h2{font-size:26px;letter-spacing:0}.credentials>p{margin-top:-10px}
+.credentials b,.stat-label .ico{color:var(--gold)}
+#login .input,#login .select{width:100%;height:46px;border-radius:10px;padding:0 14px;min-width:0}
+#login label{font-weight:600;gap:8px}
+#login .reveal,.privacy{display:flex;align-items:center;font-weight:400;gap:8px;color:var(--text-muted);font-size:13px}
+#login .reveal input{accent-color:var(--gold);width:16px;height:16px}
+#login label:has(#ip){position:relative}
+#login label:has(#ip) button{position:absolute;left:0;top:-7px;min-height:32px;background:none;border:0;color:var(--gold);font-size:12px;padding:0}
+#connect{height:48px;font-size:16px;justify-content:center}
+#err{color:var(--red);line-height:1.7}#err:empty{display:none}
+.ico{width:19px;height:19px;flex-shrink:0}
+#appFrame .nav-item{justify-content:flex-start;gap:11px;min-height:42px;border-radius:10px;font-size:14px;flex-shrink:0}
+.nav-item:not(.active){color:var(--text-muted)}.nav-item .nav-badge{margin-inline-start:auto}
+.nav-container,.main-area{scrollbar-width:thin;scrollbar-color:#7989a44a transparent}
+.nav-section-label{font-size:12px;margin:12px 8px 4px;letter-spacing:0}
+.nav-item.active{box-shadow:inset -3px 0 var(--gold)}
+.brand{padding:10px 8px 20px}.brand h1{font-size:16px}
+.card{border-radius:16px;border:1px solid var(--border-subtle);padding:18px}
+.card-title{font-size:15px;gap:8px;flex-wrap:wrap}
+.stat-label{display:flex;align-items:center;gap:8px;font-size:13px}
+.stat-value{font-size:23px;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.stat-sub{line-height:1.65;font-size:12px}
+.btn{border-radius:10px;justify-content:center;font-weight:600;transition:background .15s,box-shadow .15s}
+.btn-gold{background:linear-gradient(110deg,#f3d9a3,#d6ad61);color:#142238;border:none}
+.btn:hover,.deviceLine:hover,.nav-item:hover{background:var(--gold-soft);color:var(--gold)}
+.btn-gold:hover{background:#ffdf9c;color:#101828}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#signal{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px var(--green-soft);margin-inline:4px 10px}
+#signal.old{background:var(--amber);box-shadow:none}
+#model{font-size:16px}#stamp{font-size:12px}
+#page,#filters{width:100%;max-width:1600px;margin:0 auto}
+.deviceLine{width:100%;border:0;border-top:1px solid var(--border-subtle);background:none;color:var(--text-main);display:grid;grid-template-columns:minmax(0,1.8fr) 1fr 1fr 1fr auto;align-items:center;gap:12px;padding:14px 6px;cursor:pointer;text-align:right}
+.deviceLine strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deviceLine .badge{justify-self:start}
+#liveDevices{margin-top:12px}
+#items .node{border-right-width:3px}.node .meta-row{color:var(--text-muted);direction:ltr;justify-content:end}
+.node .row:last-child{border-top:1px solid var(--border-subtle);padding-top:10px}
+#dashRecentLogs .rule-item{font-size:12px;gap:6px;flex-wrap:wrap}
+#dashRecentLogs strong{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#traffic{display:grid;align-content:center;min-height:190px;background:repeating-linear-gradient(0deg,var(--border-subtle) 0 1px,transparent 1px 42px)}
+#traffic svg{display:block;width:100%}
+#msg{overflow-wrap:anywhere}
+@media(min-width:851px){.main-area{padding:20px clamp(18px,2.2vw,40px);gap:22px}.top-header{padding-bottom:16px;border-bottom:1px solid var(--border-subtle)}[data-concept=concept2] #appFrame .nav-item{width:auto}.grid-2:has(#traffic){grid-template-columns:1.35fr 1fr}}
+@media(max-width:1110px){#appFrame .grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){#appFrame .nav-container{padding-bottom:max(8px,env(safe-area-inset-bottom))}#appFrame .nav-item{width:auto;min-width:80px;font-size:12px;gap:5px;position:relative;align-items:center}.nav-item .nav-badge{position:absolute;right:4px;top:3px}.nav-item.active{box-shadow:inset 0 2px var(--gold)}.deviceLine{grid-template-columns:minmax(0,1fr) auto 12px}.deviceLine bdi,.deviceLine small{display:none}.card{padding:14px}.top-header{padding:4px}.stat-label{font-size:12px}.stat-sub{font-size:11px}}
+@media(max-width:750px){#login{display:flex;flex-direction:column;width:min(460px,94vw);border-radius:18px}.visual{order:0;padding:16px 24px}.visual>svg,.visual>div:last-child{display:none}.credentials{padding:22px}.visual b{font-size:18px}body:has(#login:not([hidden])){padding:10px 0}#login h2{font-size:23px}}
+
+.nav-badge{background:#a62944}.badge{font-size:12px}
+#filters h2{margin-bottom:16px}
+#login .credentials .reveal input{flex-shrink:0}
+@media(max-width:480px){.grid-cards,.grid-2{min-width:0}.row #q{flex-basis:100%!important}.deviceLine{font-size:13px}.deviceLine .badge{font-size:11px}}
+
+.meter,.policy{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.meter{background:var(--bg-surface);border-radius:11px;padding:12px;line-height:1.75;color:var(--text-muted);font-size:12px;flex:1 1 270px;margin:6px 0}
+.meter bdi{display:block;color:var(--text-main);font-weight:600;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}
+.node .meter,dialog .meter{grid-template-columns:1fr 1fr}
+.usageRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:14px;align-items:center;margin-top:8px}
+.tip{border-inline-start:3px solid var(--gold);line-height:2}.tip a,summary{color:var(--gold);cursor:pointer}
+#filterContent,#filterContent>.card,.policy label{display:grid;gap:16px;min-width:0}
+.policy label{gap:7px}.policy label>*{width:100%;min-width:0}
+#filterDevicePicker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));max-height:270px;gap:8px;padding:8px;background:var(--bg-app)}
+#filterDevicePicker label{border:1px solid var(--border-subtle);padding:10px;border-radius:10px;overflow-wrap:anywhere;display:flex;gap:8px;align-items:center;flex-wrap:wrap;cursor:pointer}
+#filterDevicePicker label:has(:checked){border-color:var(--gold);background:var(--gold-soft)}
+#filters input{accent-color:var(--gold)}#rulesContainer .rule-item{padding:16px 0;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--border-subtle)}
+@media(max-width:1050px){.policy{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.usageRow,.policy{grid-template-columns:1fr}.usageRow{gap:2px}.meter{grid-template-columns:1fr 1fr}}
+
+body[data-concept=concept1][data-mode=dark]{--gold:#d4af37;--bg-app:#070d19;--bg-surface:#0d172c;--bg-card:#12203b;--bg-card-alt:#17294b;--green:#43d6a5;--border-color:#d4af3740;--gold-soft:#d4af371a;--radius:12px}
+#appFrame .card{border-radius:var(--radius);padding:15px;box-shadow:0 4px 12px #02071116}
+#appFrame .nav-item{min-height:37px;font-size:13px;border-radius:8px}
+#appFrame .brand{margin-bottom:0;padding:5px 8px 14px}
+#appFrame .nav-section-label{margin:8px 6px 2px;color:var(--text-muted);font-size:11px}
+#appFrame .sidebar-footer{margin-top:auto;padding:16px 8px 6px;border-top:1px solid var(--border-subtle);font-size:12px;line-height:2;color:var(--text-muted)}
+#sideModel,#routerName,#noticeTotal{color:var(--gold)}#routerName{font-weight:600;direction:ltr}
+#appFrame .top-header{padding-bottom:12px;gap:10px;flex-shrink:0}
+#stamp{display:block;margin:4px 10px 0;font-size:11px}
+.network-pill{gap:10px}.network-pill #model{font-size:14px}
+#appFrame .btn-gold{background:var(--gold);color:var(--bg-app)}
+#appFrame .btn{min-height:35px;border-radius:8px;font-size:12px}
+#appFrame .stat-value{margin:8px 0 4px;font-size:23px}
+#appFrame .stat-sub{font-size:11px}
+#appFrame .stat-label .ico{margin-inline-start:auto;order:2}
+#traffic{min-height:165px;background:none}
+#traffic svg{height:auto;max-height:220px}
+#dashRecentLogs .rule-item{padding:7px 0;font-size:12px;display:grid;grid-template-columns:1fr 1fr}
+#dashRecentLogs small{grid-column:span 2}
+#dashRecentLogs strong{max-width:100%}
+#dashRecentLogs small:empty{display:none}
+#appFrame .node .badge{font-size:11px}
+#appFrame .node .meta-row{display:flex;justify-content:space-between;font-size:12px}
+#appFrame .node .meter{background:var(--bg-app);border-radius:8px;padding:10px}
+#appFrame .node .row:last-child{justify-content:space-between}
+#appFrame .node strong{font-size:15px}
+#appFrame .deviceLine{padding:11px 6px}
+#appFrame .segments{display:flex;gap:4px;flex-wrap:wrap}
+.segments button{background:transparent;color:var(--text-muted);border:1px solid var(--border-subtle);border-radius:20px;cursor:pointer;font-size:13px;padding:8px 14px}
+.segments button[aria-pressed=true]{color:var(--gold);background:var(--gold-soft);border-color:var(--border-color)}
+#appFrame .list .node{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr 1fr;gap:14px;border:0;border-bottom:1px solid var(--border-subtle);border-radius:0;margin:0}
+#appFrame .list .node .row{padding:0;border:0}
+#appFrame .list .node .meta-row{display:grid;justify-content:start;direction:ltr}
+#appFrame .list .node .meter{background:none;padding:0}
+#appFrame .list .node>*{min-width:0}
+#appFrame .list .node:first-child{border-radius:12px 12px 0 0}
+#appFrame .list .node:last-child{border-radius:0 0 12px 12px}
+#appFrame .main-area{gap:12px}
+#appFrame .grid-4>.card{background:linear-gradient(125deg,var(--bg-card),var(--bg-card-alt));border:1px solid var(--border-subtle)}
+@media(max-width:1120px){#appFrame .list .node{grid-template-columns:1fr 1fr}#appFrame .list .node .row:last-child{grid-column:span 2}}
+@media(max-width:850px){#appFrame .nav-item{min-height:52px;font-size:11px}#appFrame .btn{min-height:42px}#appFrame .stat-value{font-size:18px}#appFrame .card{padding:12px}#appFrame .network-pill{gap:6px}#appFrame .deviceLine{font-size:12px}#appFrame .top-header{padding-bottom:4px}}
+
+#appFrame .nav-item{justify-content:space-between;font-weight:600;min-height:34px;font-size:12px}
+#appFrame .nav-item span:first-child{display:inline}
+#appFrame .nav-section-label{margin:5px 0;font-size:10px}
+#appFrame .card{padding:14px;border:1px solid var(--border-subtle);border-radius:var(--radius)}
+#appFrame .card-title{font-size:13px;margin-bottom:10px}
+#appFrame .btn{font-size:12px;min-height:33px;padding:7px 11px}
+#appFrame .grid-4>.card{background:var(--bg-card)}
+#appFrame .stat-label{font-size:12px}
+#appFrame .input,#appFrame .select{min-width:0;max-width:100%;min-height:35px;font-size:13px}
+#appFrame .switch-row{gap:10px;flex-wrap:wrap;font-size:13px}
+#appFrame .rule-item{flex-wrap:wrap}
+#appFrame .toolbar{margin:8px 0;flex-wrap:wrap}
+#appFrame .main-area{padding:16px 20px;gap:14px}
+#appFrame .top-header{padding-bottom:0;border-bottom:0}
+#page a{color:var(--gold)}
+#page .timeline{height:13px;overflow:hidden;border-radius:4px;display:flex;background:var(--border-subtle);direction:ltr}
+#page .timeline span{display:block;height:100%}
+#page .rank{display:grid;grid-template-columns:minmax(90px,1fr) 2fr auto;align-items:center;gap:12px;margin:12px 0}
+#page .rank strong{font-size:12px}
+#page .rank i{height:7px;display:block;background:var(--gold);border-radius:6px}
+#page .rank button{text-align:start;color:var(--text-main);overflow-wrap:anywhere;border:none;background:none;cursor:pointer}
+#page .ctrl-group{flex-wrap:wrap}
+#page .table-wrap{overflow:auto}
+#page .topo-node:focus rect,#page .topo-node:hover rect{stroke:var(--gold);stroke-width:3}
+@media(min-width:1051px){#appFrame .grid-2:has(#traffic){grid-template-columns:1fr 1fr}}
+@media(max-width:850px){#appFrame .main-area{padding:12px}#appFrame .nav-item{min-height:43px;justify-content:center}#appFrame .btn{min-height:40px}}
+#screenLock::backdrop{background:var(--bg-app)}
+#screenLock p,#screenLock input{margin:12px 0}
+#lockMsg{color:var(--red)}
+#items .table-wrap .meter{grid-template-columns:1fr 1fr}
+#items table td{vertical-align:middle}
+#page .toolbar{display:flex;gap:8px;align-items:center}
+.meterNote{color:var(--text-muted);font-size:12px;padding:12px;background:var(--bg-surface);border-radius:8px}#deviceCoverage small{display:block;max-width:660px}
+</style><style>
+.device-id{display:inline-flex;align-items:center;gap:10px;max-width:100%;text-align:right;vertical-align:middle}
+.device-id svg{width:37px;height:37px;padding:7px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold)}
+.device-id span{min-width:0;overflow-wrap:anywhere;white-space:normal}
+.device-id small{display:block;color:var(--text-muted);font-size:12px;font-weight:400;margin-top:3px}
+.profiles summary{cursor:pointer;color:var(--gold);padding:18px 4px;font-weight:600}
+#wifiBody{line-height:1.9;margin:14px 0;max-width:820px}#wifiBody p{margin:14px 0}
+#timeBar{display:flex;gap:1px;margin-top:22px;border-radius:6px;overflow:hidden}#timeBar i{flex:1;height:18px;background:var(--green)}#timeBar .sleep{background:var(--gold)}
+</style></head>
+<body data-mode="dark" data-concept="concept1">
+<form class="card" id="login" onsubmit="return false">
+<div class="visual">
+<div class="row" dir="ltr"><div class="brand-logo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 30V13L20 26L33 13V30 M14 10Q20 5 26 10 M18 14Q20 12 22 14"/></svg></div><b>Miro Network <em>PRO</em></b></div>
+<svg viewBox="0 0 440 330" width="100%" aria-hidden="true">
+<defs>
+<linearGradient id="top" x2="1" y2="1"><stop stop-color="#557498"/><stop offset="1" stop-color="#172946"/></linearGradient>
+<linearGradient id="side"><stop stop-color="#213754"/><stop offset=".52" stop-color="#0b1629"/><stop offset="1" stop-color="#1b2e49"/></linearGradient>
+</defs>
+<g fill="none" stroke="#759cc9" stroke-opacity=".28">
+<ellipse cx="220" cy="189" rx="200" ry="101" stroke-dasharray="4 6"/>
+<ellipse cx="220" cy="189" rx="158" ry="80"/>
+<ellipse cx="220" cy="189" rx="124" ry="62"/>
+<path d="M50 135L220 213 379 130M76 258L220 181 358 261" stroke="#edca7d" stroke-dasharray="4 4" stroke-opacity=".8"/>
+</g>
+<path d="M118 175v24q0 6 7 9l88 40q7 3 14 0l88-40q7-3 7-9v-24" fill="url(#side)" stroke="#6684a1"/>
+<path d="M125 167l88-39q7-3 14 0l88 39q14 7 0 14l-88 40q-7 3-14 0l-88-40q-14-7 0-14" fill="url(#top)" stroke="#99b7d3"/>
+<g stroke="#efd092" stroke-width="6" stroke-linecap="round" fill="none"><path d="M179 86q41-34 82 0 M192 103q28-23 56 0 M207 119q13-10 26 0 M220 134v1"/></g>
+<g fill="#72ecd2"><circle cx="244" cy="225" r="3"/><circle cx="256" cy="220" r="3"/><circle cx="268" cy="215" r="3"/></g>
+<path d="M153 201l44 20" stroke="#debc74" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(50 135)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M10 17H3V4h17v4 M7 17v3 M4 20h6 M14 10h7v11h-7z M17 18h1" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(379 130)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6z M8 12h8" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(76 258)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 3v18h18 M7 16v-5 M12 16V6 M17 16V9" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(358 261)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M3 12h18 M12 3q-8 9 0 18 8-9 0-18" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g></svg><div><h2>شبكتك تحت سيطرتك</h2><p>تابع الأجهزة، نظّم أوقات الاتصال وراجع نشاط الشبكة من مكان واحد.</p></div></div><div class="credentials">
+<div class="row spread"><b dir="ltr">FRITZ!Box</b><small>إصدار 1.8</small></div>
+<h2>الاتصال بالراوتر</h2>
+<p class="muted">أدخل بيانات حساب الراوتر على شبكتك المحلية.</p>
+<select id="known" class="select" hidden></select><label>عنوان الراوتر<input class="input" id="ip" dir="ltr" value="192.168.178.1" required></label>
+<label>اسم المستخدم<input class="input" id="user" dir="ltr" autocomplete="off" required></label>
+<label>كلمة المرور<input class="input" id="pass" type="password" dir="ltr" autocomplete="off" required></label>
+<label class="reveal"><input type="checkbox" onchange="document.getElementById('pass').type=this.checked?'text':'password'"> إظهار كلمة المرور</label><button class="btn btn-gold" id="connect">فتح لوحة التحكم</button><button class="btn" type="button" onclick="location.href='Miro-Preview.html'" id="previewButton">استعراض التصميم ببيانات تجريبية</button><div id="err" role="alert"></div>
+<small class="privacy"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v11H4z M7 10V7a5 5 0 0 1 10 0v3 M12 14v3"/></svg> كلمة المرور تبقى في الذاكرة أثناء الجلسة فقط.</small></div></form>
+<div id="appFrame" class="app-frame" hidden><div class="app-shell">
+<aside class="nav-container">
+          <div class="brand">
+            <div class="brand-logo">M</div>
+            <div><h1>Miro Network</h1><span>تصميم V2 · الإصدار 1.8</span></div>
+          </div>
+
+          <div class="nav-section-label">الرئيسية</div>
+          <button class="nav-item active" data-tab="dashboard" onclick="showTab('dashboard')"><span>📊 لوحة التحكم</span></button>
+          <button class="nav-item" data-tab="devices" onclick="showTab('devices')"><span>📱 الأجهزة</span><span class="nav-badge" id="blockedCounterBadge">0</span></button>
+          <button class="nav-item" data-tab="filtering" onclick="showTab('filtering')"><span>🚫 حجب المواقع</span></button>
+          <button class="nav-item" data-tab="topology" onclick="showTab('topology')"><span>🗺️ خريطة الشبكة</span></button>
+
+          <div class="nav-section-label">المراقبة والتحليل</div>
+          <button class="nav-item" data-tab="stats" onclick="showTab('stats')"><span>📈 الإحصائيات</span></button>
+          <button class="nav-item" data-tab="logs" onclick="showTab('logs')"><span>📜 سجل الأحداث</span></button>
+          <button class="nav-item" data-tab="networks" onclick="showTab('networks')"><span>🌐 إدارة الشبكات</span></button>
+
+          <div class="nav-section-label">التحكم والإعدادات</div>
+          <button class="nav-item" data-tab="parental" onclick="showTab('parental')"><span>👨‍👩‍👧 الرقابة الأبوية</span></button>
+          <button class="nav-item" data-tab="guest" onclick="showTab('guest')"><span>🛜 شبكة الضيوف</span></button>
+          <button class="nav-item" data-tab="automation"  onclick="showTab('automation')"><span>⏱️ توقيت الواي فاي</span></button>
+          <button class="nav-item" data-tab="diagnostics" onclick="showTab('diagnostics')"><span>🩺 تشخيص الشبكة</span></button>
+          <button class="nav-item" data-tab="notifications" onclick="showTab('notifications')"><span>🔔 الإشعارات</span><span class="nav-badge" id="notifBadge">3</span></button>
+          <button class="nav-item" data-tab="router" onclick="showTab('router')"><span>📡 إعدادات الراوتر</span></button>
+          <button class="nav-item" data-tab="security" onclick="showTab('security')"><span>🔐 أمان الجلسة</span></button>
+          <button class="nav-item" data-tab="backup" onclick="showTab('backup')"><span>💾 النسخ الاحتياطي</span></button>
+          <button class="nav-item" data-tab="appearance" onclick="showTab('appearance')"><span>🎨 تخصيص المظهر</span></button>
+
+          <div class="sidebar-footer"><strong id="sideModel"></strong><br><span id="sideStatus"></span></div></aside>
+<main class="main-area"><div class="top-header">
+ <div><div class="network-pill"><i id="signal"></i><strong id="model"></strong><span id="routerName"></span><span class="badge badge-online" id="linkStatus">اتصال محلي</span></div><small id="stamp"></small></div>
+ <div class="row"><button class="btn" onclick="showTab('notifications')">الإشعارات <b id="noticeTotal"></b></button><button class="btn btn-gold" id="refreshBtn" onclick="refresh()">تحديث</button><button class="btn" onclick="logout()">خروج</button></div></div>
+ <div style="background:var(--gold-soft);color:var(--gold);padding:7px 12px;border-radius:8px;font-size:12px">معاينة التصميم · البيانات تجريبية ولا يتم الاتصال بالراوتر</div><div id="msg" role="status"></div>
+<section id="page"></section><section id="filters" hidden>
+<div class="row spread"><h2>حجب المواقع</h2><button class="btn btn-gold" onclick="linkRule(-1)">تعيين ملف وصول من الراوتر</button></div>
+<div class="card tip">للحجب الفعلي، أضف المواقع إلى قائمة الراوتر ثم اربط الجهاز بملف الوصول المناسب. حفظ المسودة هنا لا يغيّر الراوتر. <a id="openFilters" target="_blank" rel="noopener noreferrer">فتح إعدادات الفلاتر ↗</a></div>
+<div id="filterContent">
+<div class="card">
+<h3>١ · الموقع والسياسة</h3>
+<div class="policy">
+<label>اسم الموقع<input class="input" dir="ltr" id="newDomain" placeholder="example.com"></label>
+<label>الإجراء<select class="select" id="newRuleAction"><option value="block">حجب الموقع</option><option value="allow">السماح بالموقع</option></select></label>
+<label>التصنيف<select class="select" id="newCategory"><option>محتوى عام</option><option>فيديو وترفيه</option><option>تواصل اجتماعي</option><option>ألعاب إلكترونية</option></select></label>
+<label>الفترة المقترحة<select class="select" id="newSchedule"><option value="حجب دائم (24/7)">طوال اليوم</option><option>أيام الدراسة (4م - 9م)</option><option>وقت النوم (10م - 6ص)</option></select></label>
+</div>
+<div class="row spread"><h3>٢ · الأجهزة المشمولة</h3><span class="badge badge-gold" id="picked"></span></div>
+<div class="row"><label><input type="radio" name="targetScope" value="selected" checked onchange="togglePicker(true)"> أجهزة محددة</label><label><input type="radio" name="targetScope" value="all" onchange="togglePicker(false)"> كل الأجهزة</label>
+<button class="btn" onclick="selectGroupDevices('kids')">مجموعة الأطفال</button><button class="btn" onclick="selectGroupDevices('none')">مسح التحديد</button></div>
+<input class="input" id="pickerSearch" placeholder="ابحث باسم الجهاز أو عنوانه" oninput="pickerSearch()">
+<div class="device-picker" id="filterDevicePicker" onchange="pickerSearch()"></div>
+<div class="row"><button id="saveRule" class="btn btn-gold" onclick="addFilterRule()">حفظ المسودة</button><button id="cancelRule" class="btn" hidden onclick="resetRule()">إلغاء التعديل</button></div></div>
+<div class="card"><div class="row spread"><h3>مسودات المواقع</h3><input class="input" id="ruleQuery" placeholder="البحث عن موقع" oninput="rules()"></div><div id="rulesContainer"></div></div>
+</div></section>
+</main></div></div>
+<dialog id="screenLock" oncancel="event.preventDefault()"><h2>الجلسة مقفلة</h2><p>أدخل الرمز أو أنهِ الجلسة وسجّل الدخول مجدداً.</p><input class="input" type="password" id="unlockCode" inputmode="numeric" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')sessionPin(true)"><div id="lockMsg"></div><div class="toolbar"><button class="btn btn-gold" onclick="sessionPin(true)">فتح</button><button class="btn" onclick="logout()">إنهاء الجلسة</button></div></dialog><dialog id="detail"><div id="inside"></div><button class="btn" onclick="this.parentNode.close()">إغلاق</button></dialog>
+<template id="homeV2">
+            <div class="grid-4" style="margin-bottom:12px;">
+              <div class="card">
+                <div class="stat-label">سرعة التحميل / الرفع</div>
+                <div class="stat-value" id="dashSpeed">—</div>
+                <div class="stat-sub">—</div>
+              </div>
+              <div class="card">
+                <div class="stat-label">ملخص الأجهزة</div>
+                <div class="stat-value" id="dashDevCount">—</div>
+                <div class="stat-sub" id="dashDevSub">—</div>
+              </div>
+              <div class="card">
+                <div class="stat-label">استهلاك الشبكة</div>
+                <div class="stat-value" id="dashUsage">—</div>
+                <div class="stat-sub">—</div>
+              </div>
+              <div class="card">
+                <div class="stat-label">أمان الشبكة والفلترة</div>
+                <div class="stat-value" id="dashRulesCount">—</div>
+                <div class="stat-sub" >—</div>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-title"><span>📈 استهلاك الإنترنت المباشر</span><span id="chartSource" class="badge badge-gold">خلال الجلسة</span></div>
+                <div id="traffic"></div>
+                <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;">
+                  <span><span style="color:var(--gold)">●</span> التحميل</span>
+                  <span><span style="color:var(--green)">●</span> الرفع</span>
+                  <button class="btn btn-sm" onclick="showTab('stats')">عرض التقارير الكاملة ←</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><span>⚡ اختصارات سريعة وآخر الأحداث</span></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">
+                  <button class="btn" onclick="showTab('devices')">📱 إدارة الأجهزة</button>
+                  <button class="btn" onclick="showTab('filtering')">🚫 حجب موقع</button>
+                  <button class="btn" onclick="showTab('topology')">🗺️ خريطة الشبكة</button>
+                  <button class="btn" onclick="showTab('diagnostics')">🩺 تشخيص الاتصال</button>
+                </div>
+                <div id="dashRecentLogs" style="display:flex;flex-direction:column;gap:6px;font-size:11px;"></div>
+              </div>
+            </div>
+          <div class="card"><div class="row spread"><h2>الأجهزة المتصلة</h2><button class="btn" onclick="showTab('devices')">عرض الكل ←</button></div><div id="liveDevices"></div></div></template><template id="v2-appearance">
+            <div class="card">
+              <div class="card-title"><span>🎨 تخصيص الألوان والمظهر</span><span class="badge badge-gold">الهوية الافتراضية: كحلي وذهبي</span></div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+                <button class="btn btn-gold" onclick="applyColorPreset('#d4af37', '#12203b', '#070d19')">👑 كحلي وذهبي (الافتراضي)</button>
+                <button class="btn" onclick="applyColorPreset('#10b981', '#0f2922', '#061310')">💎 زمردي ليلي</button>
+                <button class="btn" onclick="applyColorPreset('#38bdf8', '#112240', '#060d1c')">❄️ أزرق سماوي</button>
+                <button class="btn" onclick="applyColorPreset('#a855f7', '#1e1638', '#0a0718')">🔮 أرجواني ملكي</button>
+              </div>
+              <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12px;">
+                <label>لون التمييز (الذهبي): <input type="color" id="pickGold" value="#d4af37" onchange="applyCustomColors()" /></label>
+                <label>لون البطاقات: <input type="color" id="pickCard" value="#12203b" onchange="applyCustomColors()" /></label>
+              </div>
+            </div>
+          </template><template id="v2-logs">
+            <div class="card">
+              <div class="card-title">
+                <span>📜 سجل الأحداث المستقل</span>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                  <select class="select" id="autoPruneSelect">
+                    <option value="0">الحذف التلقائي: معطّل</option>
+                    <option value="7">حذف تلقائي أقدم من 7 أيام</option>
+                    <option value="30" selected>حذف تلقائي أقدم من 30 يوماً</option>
+                    <option value="90">حذف تلقائي أقدم من 90 يوماً</option>
+                  </select>
+                  <button class="btn btn-sm" onclick="applyRetention()">🧹 تطبيق التنظيف</button>
+                  <button class="btn btn-sm btn-danger" onclick="eraseLog(-1)">🗑️ مسح الكل</button>
+                </div>
+              </div>
+              <div class="toolbar" style="margin-bottom:12px;">
+                <input class="input" id="logSearch" placeholder="🔍 بحث باسم الجهاز أو التفاصيل..." oninput="renderLogs()" style="flex:1;min-width:180px;" />
+                <input type="date" id="logDate" class="input" onchange="renderLogs()"><select class="select" id="logTypeFilter" onchange="renderLogs()">
+                  <option value="all">جميع الأحداث</option>
+                  <option value="connect">🟢 اتصال</option>
+                  <option value="disconnect">⚪ انقطاع</option>
+                  <option value="block">🔴 حجب إنترنت</option>
+                  <option value="unblock">✅ إرجاع إنترنت</option>
+                  <option value="site_block">🚫 حجب/تعديل موقع</option>
+                  <option value="system">⚙️ النظام</option>
+                </select>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>الجهاز / المصدر</th><th>نوع الحدث</th><th>التفاصيل</th><th>التاريخ والوقت</th><th>إجراء</th></tr></thead>
+                  <tbody id="logsTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </template><template id="v2-stats">
+            <div class="card" style="margin-bottom:12px;">
+              <div class="card-title">
+                <span>📊 تقارير استهلاك الشبكة والأجهزة</span>
+                <div class="ctrl-group" style="background:var(--bg-surface);">
+                  <button class="ctrl-btn active" onclick="setStatsPeriod('daily', this)">يومي</button>
+                  <button class="ctrl-btn" onclick="setStatsPeriod('weekly', this)">أسبوعي</button>
+                  <button class="ctrl-btn" onclick="setStatsPeriod('monthly', this)">شهري</button>
+                </div>
+              </div>
+              <div class="grid-3" style="margin-bottom:12px;" id="statsSummaryGrid"></div>
+              <div id="statsBarChart"></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>🏆 ترتيب الأجهزة حسب استهلاك الإنترنت</span></div>
+              <div id="statsDeviceRanking"></div>
+            </div>
+          </template><template id="v2-networks">
+            <div class="card" style="margin-bottom:12px;">
+              <div class="card-title"><span>➕ إضافة شبكة جديدة</span></div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+                <input class="input" id="newNetName" placeholder="اسم الشبكة (مثلاً: المنزل الثاني)" />
+                <input class="input" id="newNetRouter" placeholder="موديل الراوتر" value="FRITZ!Box" />
+                <input class="input" id="newIp" placeholder="192.168.178.1" dir="ltr"><select class="select" id="newNetConn">
+                  <option value="محلي">اتصال محلي (LAN/Wi-Fi)</option>
+                  <option value="عن بُعد">عبر VPN متصل مسبقاً</option>
+                </select>
+                <button class="btn btn-gold" onclick="addNetwork()">+ إضافة الشبكة</button>
+              </div>
+            </div>
+            <div class="grid-cards" id="networksList"></div>
+          </template><template id="v2-topology">
+            <div class="card">
+              <div class="card-title">
+                <span>🗺️ خريطة الشبكة التفاعلية (اضغط على أي جهاز للتحكم)</span>
+                <div style="display:flex;gap:8px;font-size:11px;">
+                  <span><strong style="color:var(--gold)">━━</strong> كابل LAN</span>
+                  <span><strong style="color:var(--green)">╌╌</strong> لاسلكي Wi-Fi</span>
+                  <span><strong style="color:var(--red)">╌╌</strong> محجوب</span>
+                </div>
+              </div>
+              <div id="topologySvgWrap"></div>
+            </div>
+          </template><template id="v2-parental">
+            <div class="card">
+              <div class="card-title"><span>👨‍👩‍👧 الرقابة الأبوية وحماية العائلة</span><span class="badge badge-gold" id="familyCount"></span></div><div id="family"></div></div><details class="profiles"><summary onclick="if(!this.open&&!this.parentNode.open)schedulePanel()">إدارة ملفات الوصول والحدود الزمنية للأطفال</summary>
+            <div class="card" style="margin-bottom:12px;">
+              <div class="card-title"><span>ملفات الوصول ووقت الأطفال</span></div>
+              <p class="muted">اختر جهازاً من العائلة وملفاً من الراوتر. تعديل أوقات الملف يتم في الراوتر ويستمر تطبيقه بعد إغلاق البرنامج.</p><div id="scheduleTools" class="toolbar"></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;">
+                <input class="input" id="autoTitle" placeholder="تسمية محلية اختيارية للجدول" />
+                <select class="select" id="autoDevice"></select><select id="autoProfile" class="select"></select>
+                <button class="btn btn-gold" onclick="addAutomation()">مراجعة تعيين الجدول</button>
+              </div>
+            </div>
+            <div class="card" id="automationList"></div>
+          </details></template><template id="v2-notifications">
+            <div class="card">
+              <div class="card-title">
+                <span>🔔 مركز الإشعارات</span>
+                <button class="btn btn-sm" onclick="readAll()">✓ تحديد الكل كمقروء</button>
+              </div>
+              <div id="notificationsList"></div>
+            </div>
+          </template><script>window.demo=true;
+const $=id=>document.getElementById(id),key=null;
+const memory={getItem(k){return this[k]||null},setItem(k,v){this[k]=v}};
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+let net,db,busy=false,tab='dashboard',view=memory.deviceView||'grid',timer,last=Date.now(),samples=[],stamp=0,stale=false;
+const when=t=>new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}), id=d=>d.mac||d.ip||d.name, title=d=>db.alias[id(d)]||d.name;
+const label=d=>d.wan==='granted'?'مسموح':d.wan==='denied'?'محجوب':'غير معروف';
+const badge=(s,c)=>`<span class="badge badge-${c}">${esc(s)}</span>`;
+const btn=(t,fn,c='')=>`<button class="btn ${c}" onclick="${fn}">${esc(t)}</button>`;
+const card=(t,v)=>`<div class="card"><div class="stat-label">${esc(t)}</div><div class="stat-value">${esc(v)}</div></div>`;
+function size(){ $('appFrame').dataset.platform=innerWidth<851?'android':'windows' }
+onresize=size;size();
+function theme(){let mode=memory.mode||'dark';document.body.dataset.mode=mode==='system'?(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark'):mode;document.body.dataset.concept=memory.concept||'concept1';document.body.style.setProperty('--gold',memory.gold||'');palette()}
+theme();matchMedia('(prefers-color-scheme:light)').onchange=theme;
+async function api(op,args={}){
+ if(op==='refresh')return net;
+ if(op==='logout')return {};
+ if(op==='profiles')return {rows:[{pid:'demo1',name:'وقت النوم'},{pid:'demo2',name:'أيام الدراسة'}]};
+ if(op==='timetable')return {points:Array.from({length:7},(_,i)=>[[i*1440+360,true],[i*1440+1320,false]]).flat()};
+ if(op==='current')return {pid:'demo1',used:3600,limit:10800};
+ if(op==='radios')return {rows:[{ssid:'Home',role:'normal',enabled:'1',channel:'36',security:'WPA2'},{ssid:'Guest',role:'guest',count:0,enabled:'0',channel:'6',security:'WPA2'}]};
+ throw Error('هذه معاينة فقط. افتح البرنامج واتصل بالراوتر لاستخدام هذا الأمر.')
+}
+function save(){try{if(db.days)db.logs=db.logs.filter(l=>l.at>Date.now()-db.days*86400000);memory['net'+net.uid]=JSON.stringify(db)}catch{$('msg').textContent='تعذر حفظ السجل المحلي'}}
+function eventLog(d,type,silent=false){db.logs.unshift({silent,at:Math.max(Date.now(),(db.read||0)+1),name:title(d),id:id(d),type});db.logs.length=Math.min(5000,db.logs.length)}
+function apply(r){
+ if(!net){const selected=$('known').value,alias=known[selected];
+ if(alias&&alias.ip===r.ip&&!selected.startsWith('new')&&selected!==r.uid){api('logout').catch(()=>{});throw Error('هوية الراوتر مختلفة عن الشبكة المحفوظة. تحقق من اتصالك.')}
+ db=JSON.parse(memory['net'+r.uid]||'null')||{logs:[],alias:{},rules:[],kids:[],seen:{},name:'شبكتي'};samples=[];
+ if(alias&&alias.ip===r.ip&&selected.startsWith('new')){db.name=alias.name;known[r.uid]=alias;delete known[selected]}
+ }
+ stamp=Date.now();stale=false;
+ const baseline=!Object.keys(db.seen).length;
+ db.removed=(db.removed||[]).filter(k=>!r.devices.some(d=>d.online&&id(d)===k));
+ for(const d of r.devices)ingest(d);
+ for(let d of r.devices){let old=db.seen[id(d)];if(old===undefined||old.online!==d.online)eventLog(d,old===undefined?'أول رصد':'تغيّر الاتصال · '+(d.online?'متصل':'غير متصل'),baseline||(!old&&!d.online));
+ db.seen[id(d)]={online:d.online,at:d.online?stamp:old?.at}}
+ if(r.totals.length===2){samples.push([stamp,...r.totals]);if(samples.length>120)samples.shift()}
+ net=r;remember();save();header()
+}
+function header(){
+ $('signal').classList.toggle('old',stale||!!net.missing);
+ if($('fresh'))$('fresh').textContent=stale?'تعذّر التحديث':net.missing?'قراءة جزئية':'تحديث تلقائي كل ٣٠ ثانية أثناء العرض';
+
+ $('model').textContent=db.name;
+ $('routerName').textContent=$('sideModel').textContent=net.model;
+ $('linkStatus').textContent=$('sideStatus').textContent=window.demo?'معاينة تجريبية':stale?'تعذّر التحديث':net.missing?'قراءة جزئية':'اتصال محلي';
+ $('linkStatus').className='badge '+(stale||net.missing||window.demo?'badge-amber':'badge-online');
+ $('stamp').textContent=net.ip+' · '+when(stamp)+(stale?' · بيانات قديمة':'')+(net.missing?' · قائمة جزئية، سجلات متخطاة: '+net.missing+' · حدّث القائمة':'');
+ $('blockedCounterBadge').textContent=net.devices.filter(d=>d.wan==='denied').length;
+ $('blockedCounterBadge').title='أجهزة محجوبة عن الإنترنت';
+ $('blockedCounterBadge').hidden=+$('blockedCounterBadge').textContent===0;
+ $('notifBadge').textContent=db.logs.filter(unread).length;
+ $('noticeTotal').textContent=$('notifBadge').textContent;
+ $('notifBadge').hidden=+$('notifBadge').textContent===0;
+}
+$('login').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('connect').disabled=true;$('err').textContent='جارٍ قراءة الأجهزة…';
+ try{apply(await api('login',{ip:$('ip').value.trim(),user:$('user').value.trim(),password:$('pass').value}));$('pass').value='';$('login').hidden=true;$('appFrame').hidden=false;last=Date.now();showTab('dashboard');timer=setInterval(()=>{if(Date.now()-last>840000)logout();else if(!document.hidden&&!$('detail').open)refresh(true)},30000)}
+ catch(e){$('err').textContent=e.message}finally{busy=false;$('connect').disabled=false}}
+for(let t of ['pointerdown','keydown','scroll'])addEventListener(t,()=>last=Date.now(),true);
+async function logout(){if(busy)return;clearInterval(timer);busy=true;try{await api('logout')}finally{if(location.protocol==='file:'){location.reload()}else{history.back()}}}
+async function refresh(auto=false){
+ if(busy||!net||$('screenLock').open)return;busy=true;$('refreshBtn').disabled=true;$('refreshBtn').textContent='جارٍ التحديث…';const wasStale=stale;
+ try{apply(await api('refresh'));if(!auto||wasStale)$('msg').textContent='';if(tab==='devices')list();else if(tab==='router')readRadios();else if(tab==='guest')wifiPage();else if(tab==='parental'&&!document.querySelector('.profiles[open]')&&!$('child').value)familyPanel();else if(tab==='logs')renderLogs();else if(['dashboard','stats','topology','notifications','diagnostics'].includes(tab))render()}
+ catch(e){stale=true;header();if(tab==='devices')list();else if(tab==='dashboard'||tab==='stats')render();$('msg').textContent=e.message}finally{busy=false;$('refreshBtn').disabled=false;$('refreshBtn').textContent='تحديث'}}
+function showTab(t){if(tab==='filtering'&&t===tab)return;if(tab==='filtering'&&editing&&t!=='filtering'&&!confirm('تجاهل تعديلات المسودة؟'))return;tab=t;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));$('page').hidden=t==='filtering';$('filters').hidden=t!=='filtering';document.querySelector('main').scrollTop=0;render()}
+function logs(rows){return rows.map(l=>`<div class="rule-item"><strong>${esc(l.name)}</strong><span>${esc(l.type)}</span><small>${when(l.at)}</small></div>`).join('')||'لا توجد أحداث مطابقة'}
+function pinned(d){return (db.favorites||[]).includes(id(d))}
+function pin(i){
+ const d=net.devices[i],k=id(d);
+ db.favorites=pinned(d)?db.favorites.filter(x=>x!==k):[...(db.favorites||[]),k];
+ save();$('detail').close();if(tab==='devices')list();else render()
+}
+function details(i){if(busy)return;let d=net.devices[i];$('inside').innerHTML=`<div class="row spread"><h2>${identity(d)}</h2>${badge(d.online?'متصل':'غير متصل',d.online?'online':'offline')}</div><br><p dir="ltr">${esc(d.ip)} · ${esc(d.mac)}</p>${typePicker(d)}<p>الإنترنت · ${label(d)}</p>${meterInfo(d).html}<br><div class="row">${btn(pinned(d)?'إزالة التثبيت':'تثبيت في الأعلى','pin('+i+')')}${btn('تغيير الاسم' ,'renameDevice('+i+')')} ${btn(db.kids.includes(id(d))?'إزالة من الأطفال':'إضافة لمجموعة الأطفال','kid('+i+')')}${d.mac?btn('إعداد فلتر مواقع لهذا الجهاز','deviceRule('+i+')','btn-gold'):''}</div><br><h3>آخر نشاط مسجّل</h3><br>${logs(db.logs.filter(l=>l.id===id(d)).slice(0,20))}`;bindType(d);$('detail').showModal()}
+function kid(i){let k=id(net.devices[i]);db.kids=db.kids.includes(k)?db.kids.filter(a=>a!==k):db.kids.concat(k);save();$('detail').close();render()}
+function renameDevice(i){let d=net.devices[i],v=prompt('تسمية محلية للجهاز',title(d));if(v?.trim()){db.alias[id(d)]=v.trim().slice(0,60);save();$('detail').close();render()}}
+function chooseFilter(f){$('f').value=f;list()}
+function list(){
+ document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter===$('f').value)));
+ $('gridBtn').setAttribute('aria-pressed',String(view==='grid'));$('listBtn').setAttribute('aria-pressed',String(view==='list'));
+ const q=$('q').value.trim().toLowerCase(),f=$('f').value,order=$('orderBy').value;
+ const sortKey=d=>order==='speed'?meterInfo(d).current:order==='week'?meterInfo(d).week:Number(pinned(d));
+ $('deviceCoverage').innerHTML=coverage();
+ $('cleanup').innerHTML=f==='removed'?btn('استعادة الكل','archive(-1,true)'):btn('حذف كل غير المتصلين','archive(-1)','btn-danger');
+ $('items').className=view==='grid'?'grid-cards':'list';
+ const rows=net.devices.map((d,i)=>({d,i})).filter(({d})=>(removed(d)===(f==='removed'))&&[title(d),d.name,d.ip,d.mac].join(' ').toLowerCase().includes(q)&&(!f||f==='removed'||f==='on'&&d.online||f==='off'&&!d.online||f==='kids'&&db.kids.includes(id(d))||f==='pinned'&&pinned(d)||f===d.wan)).sort((a,b)=>sortKey(b.d)-sortKey(a.d)||Number(b.d.online)-Number(a.d.online)||title(a.d).localeCompare(title(b.d),'ar')).map(({d,i})=>{
+ let blocked=d.wan==='denied',flag=['1','true'].includes(d.flag),seen=db.seen[id(d)].at;
+ const actions=`${!d.online?btn(removed(d)?'استعادة':'حذف من القائمة','archive('+i+','+removed(d)+')'):''}${btn('التفاصيل','details('+i+')')}${d.online&&d.ip&&d.mac&&d.flag&&!stale?btn(flag?'رفع الحجب':'حجب الإنترنت','change('+i+','+!flag+')',flag?'btn-success':'btn-danger'):''}${blocked&&!flag?'<small>راجع قيود ملف الوصول</small>':''}`;
+ if(view==='list')return `<tr><td><strong>${identity(d)}</strong><br><small>${esc(d.kind)}</small></td><td dir="ltr">${esc(d.ip||'—')}<br><small>${esc(d.mac)}</small></td><td>${badge(d.online?'متصل':'غير متصل',d.online?'online':'offline')}</td><td>${badge(label(d),blocked?'blocked':d.wan==='granted'?'online':'offline')}</td><td style="min-width:215px">${meterInfo(d).html}</td><td><div class="toolbar">${actions}</div></td></tr>`;
+ return `<article class="card node" style="border-color:var(--${blocked?'red':d.online?'green':'border-subtle'})"><div class="row spread"><strong>${pinned(d)?'★ ':''}${identity(d)}</strong>${badge(d.online?'متصل':'غير متصل',d.online?'online':'offline')}</div><div class="meta-row"><bdi>IP · ${esc(d.ip||'—')}</bdi><bdi>MAC · ${esc(d.mac||'—')}</bdi>${esc(d.kind)}</div><div class="row">الإنترنت ${badge(label(d),blocked?'blocked':d.wan==='granted'?'online':'offline')}${!d.online&&seen?'<small>'+when(seen)+'</small>':''}</div>${meterInfo(d).html}<div class="row">${actions}</div></article>`});
+ $('items').innerHTML=!rows.length?'لا توجد أجهزة مطابقة':view==='grid'?rows.join(''):'<div class="card table-wrap"><table><thead><tr><th>الجهاز</th><th>IP / MAC</th><th>الشبكة</th><th>الإنترنت</th><th>السرعة والاستهلاك</th><th>إجراءات</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div>';
+ $('matches').textContent=rows.length+' من '+net.devices.filter(d=>removed(d)===(f==='removed')).length+' في القائمة · '+net.devices.filter(removed).length+' محذوفة محلياً';memory.deviceView=view
+}
+async function change(i,block){
+ if(busy||stale)return;
+ let d=net.devices[i],verb=block?'حجب الإنترنت':'رفع الحجب';
+ if(!confirm(verb+' عن '+title(d)+'؟\n'+d.ip+' · '+d.mac+'\n'+(block?'يستمر حتى ترفعه يدوياً.':'')))return;
+ busy=true;$('msg').textContent='جارٍ التأكد من هوية الجهاز وحالة الإنترنت…';
+ try{let r=await api('access',{ip:d.ip,mac:d.mac,block});Object.assign(d,r);let result=r.confirmed?'أكّد الراوتر '+verb:'لم يؤكد الراوتر التغيير. الحالة '+label(d);eventLog(d,result);$('msg').textContent=title(d)+' · '+result}
+ catch(e){d.wan=d.flag='';eventLog(d,'تعذر التأكيد · '+verb);$('msg').textContent=e.message+' — حدّث القائمة للتأكد'}
+ finally{busy=false;save();header();if(tab==='devices')list();else render()}}
+function deviceRule(i){resetRule();
+ const d=net.devices[i];
+ if(!d.mac||removed(d))return alert('استعد الجهاز من القائمة المحذوفة أولاً');
+ $('detail').close();
+ showTab('filtering');
+ document.querySelector('[name=targetScope][value=selected]').checked=true;
+ togglePicker(true);
+ document.querySelectorAll('#filterDevicePicker input').forEach(x=>x.checked=x.value===d.mac);pickerSearch();
+ $('newDomain').focus()
+}
+function togglePicker(v){$('filterDevicePicker').hidden=!v;$('pickerSearch').hidden=!v;pickerSearch()}
+function selectGroupDevices(g){document.querySelector('[name=targetScope][value=selected]').checked=true;document.querySelectorAll('#filterDevicePicker input').forEach(x=>x.checked=g==='kids'&&db.kids.includes(x.value));togglePicker(true)}
+function addFilterRule(){
+ let domain=$('newDomain').value.trim().toLowerCase();
+ try{domain=new URL(domain.includes('://')?domain:'https://'+domain).hostname;if(domain.length>253||!domain.includes('.')||!domain.split('.').every(x=>/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(x)))throw Error()}catch{return alert('أدخل اسم موقع صحيح')}
+ const all=document.querySelector('[name=targetScope]:checked').value==='all',ids=all?[]:Array.from(document.querySelectorAll('#filterDevicePicker input:checked'),x=>x.value);
+ if(!all&&!ids.length)return alert('اختر جهازاً واحداً على الأقل');
+ const entry={domain,ids,action:$('newRuleAction').value,cat:$('newCategory').value,time:$('newSchedule').value,at:Date.now()};
+ const same=r=>r!==editing&&r.domain===domain&&r.time===entry.time&&(!ids.length||!r.ids.length||r.ids.some(k=>ids.includes(k)));
+ if(db.rules.some(same))return alert('توجد مسودة لنفس الموقع والتوقيت تشمل جهازاً من اختيارك. عدّل المسودة الحالية.');
+ if(editing)db.rules[db.rules.indexOf(editing)]=entry;else db.rules.unshift(entry);eventLog({name:domain},'حفظ مسودة موقع');header();
+ save();resetRule();$('ruleQuery').value='';rules()
+}
+function removeRule(i){if(confirm('حذف المسودة؟')){if(editing===db.rules[i])resetRule();db.rules.splice(i,1);save();rules()}}
+function rules(){$('rulesContainer').innerHTML=db.rules.map((r,i)=>!r.domain.includes($('ruleQuery').value.toLowerCase().trim())?'':`<div class="rule-item"><div><strong>${esc(r.domain)}</strong> ${badge(r.action==='block'?'مسودة حجب':'مسودة سماح','amber')}<p>${esc(r.ids.length?r.ids.map(k=>db.alias[k]||net.devices.find(d=>id(d)===k)?.name||k).join('، '):'كل الأجهزة')}</p><small>${esc(r.cat+' · '+(r.time==='حجب دائم (24/7)'?'طوال اليوم':r.time))} · ${when(r.at)}</small></div><div class="row">${btn('تعديل','editRule('+i+')')+btn('ربط بملف الراوتر','linkRule('+i+')')+btn('حذف','removeRule('+i+')','btn-danger')}</div></div>`).join('')||'لا توجد مسودات مطابقة'}
+function filterLogs(){const q=$('search').value.toLowerCase(),day=$('day').value;$('history').innerHTML=logs(db.logs.filter(l=>(l.name+' '+l.type).toLowerCase().includes(q)&&(!day||new Date(l.at).toDateString()===new Date(day+'T12:00').toDateString())))}
+function prune(){if(confirm('حذف الأحداث الأقدم من ٧ أيام لهذه الشبكة؟')){db.logs=db.logs.filter(l=>Date.now()-l.at<604800000);save();header();filterLogs()}}
+function renameNet(){let n=prompt('اسم الشبكة',db.name);if(n?.trim()){db.name=n.trim().slice(0,48);save();header();render()}}
+function readAll(){for(const l of db.logs)l.read=true;db.read=Math.max(db.read||0,...db.logs.map(l=>l.at));save();header();render()}
+function appearance(k,v){memory[k]=v;theme()}
+function stats(){
+ const a=samples.at(-2),b=samples.at(-1),speed=i=>a&&b[i]>=a[i]&&b[0]>a[0]?((b[i]-a[i])*8/(b[0]-a[0])/1000).toFixed(2)+' Mbps':'—';
+ let rates=samples.slice(1).map((x,i)=>Math.max(0,x[1]-samples[i][1])*8/Math.max(1,x[0]-samples[i][0])/1000);
+ return `<div class="grid-2">${card('متوسط التحميل',speed(1))}${card('متوسط الرفع',speed(2))}</div><div class="card"><div class="card-title">التحميل خلال الجلسة</div>${rates.length?'<div dir="ltr" style="display:flex;align-items:end;gap:3px;height:110px">'+rates.map(v=>'<div title="'+v.toFixed(2)+' Mbps" style="flex:1;background:var(--gold);height:'+Math.max(1,v/Math.max(1,...rates)*100)+'%"></div>').join('')+'</div>':b?'بانتظار القراءة التالية…':'لم تتوفر عدادات مرور البيانات.'}<small>تقدير من فرق عدادات الشبكة بين تحديثين.</small></div>`
+}
+function render(){
+ let p=$('page'),on=net.devices.filter(d=>d.online),blocked=on.filter(d=>d.wan==='denied'),router=`<a href="#" target="_blank" rel="noopener noreferrer">فتح إعدادات FRITZ!Box ↗</a>`;
+ let name=document.querySelector('[data-tab="'+tab+'"] span').textContent;
+ let html=`<h2>${esc(name)}</h2>`;
+ const tmpl=$('v2-'+tab);
+ if(tmpl){
+ p.replaceChildren(tmpl.content.cloneNode(true));
+ if(tab==='appearance'){
+ $('pickCard').value=memory.surface||'#12203b';$('pickGold').value=memory.gold||'#d4af37';
+ html=''
+ }else{
+ ({networks:networkCards,parental:familyPanel,stats:report,topology:mapDevices,
+ logs:()=>{$('autoPruneSelect').value=db.days||0;renderLogs()},
+ notifications:()=>{$('notificationsList').innerHTML=inbox()}})[tab]();return
+ }}
+ switch(tab){
+ case 'dashboard':dashboard(p);return;
+ case 'devices':p.innerHTML=html+`<div class="row"><input class="input" style="flex:1" id="q" oninput="list()" placeholder="اسم الجهاز أو IP أو MAC"><select class="select" id="f" onchange="list()"><option value="">كل الأجهزة</option><option value="pinned">المثبّتة</option><option value="kids">مجموعة الأطفال</option><option value="on">متصل</option><option value="off">غير متصل</option><option value="removed">المحذوفة محلياً</option><option value="denied">محجوب</option><option value="granted">مسموح</option></select><select id="orderBy" class="select" aria-label="ترتيب الأجهزة" onchange="list()"><option value="">المثبّتة أولاً</option><option value="speed">الأعلى سحباً الآن</option><option value="week">الأعلى استهلاكاً خلال ٧ أيام</option></select></div><div class="row spread"><div class="segments"><button data-filter="" onclick="chooseFilter('')">الكل</button><button data-filter="on" onclick="chooseFilter('on')">متصل</button><button data-filter="off" onclick="chooseFilter('off')">غير متصل</button><button data-filter="denied" onclick="chooseFilter('denied')">محجوب</button></div><div class="segments"><button id="gridBtn" onclick="view='grid';list()">بطاقات</button><button id="listBtn" onclick="view='list';list()">جدول</button></div></div><div class="row spread"><div id="deviceCoverage"></div><div id="cleanup"></div></div><p class="muted" id="matches"  aria-live="polite"></p><div id="items"></div>`;list();return;
+ case 'filtering':$('openFilters').href='http://'+net.ip+'/#/filter';editing=null;$('filterDevicePicker').innerHTML=net.devices.filter(d=>d.mac&&!removed(d)).sort((a,b)=>Number(b.online)-Number(a.online)).map(d=>`<label class="pick-item"><input type="checkbox" value="${esc(id(d))}">${identity(d)} <bdi>${esc(d.ip||d.mac)}</bdi>${d.online?' · متصل':''}</label>`).join('');resetRule();rules();return;
+ case 'appearance':html+=`<div class="card row">${['تلقائي','داكن','فاتح'].map((t,i)=>btn(t,"appearance('mode','"+['system','dark','light'][i]+"')")).join('')}<label>لون التمييز <input type="color" value="${esc(memory.gold||'#d4af37')}" oninput="appearance('gold',this.value)"></label>${btn('استعادة الذهبي',"appearance('gold','')")}</div><div class="card row">${['التنفيذي','الزجاجي','المعياري'].map((t,i)=>btn(t,"appearance('concept','concept"+(i+1)+"')")).join('')}</div>`;break;
+ case 'diagnostics':html+='<div class="card"><div class="card-title">تشخيص القراءات</div><div class="switch-row">أجهزة الراوتر <b>'+net.devices.length+'</b></div><div class="switch-row">عدادات الشبكة <b>'+(net.totals.length===2?'متاحة':esc(net.counterError||'غير متاحة'))+'</b></div><div class="switch-row">أجهزة لديها قياسات <b>'+net.devices.filter(x=>x.meter).length+'</b></div><p>'+esc(net.monitor||'')+'</p></div>'+card('زمن استجابة طلب الراوتر المحلي',net.latency+' ms')+card('إصدار النظام',net.version)+btn('إعادة القياس','refresh()');break;
+ case 'security':html+=extra(tab);break;
+ case 'backup':html+=extra(tab);break;
+ case 'guest':case 'automation':
+  p.innerHTML=html+'<div class="card" id="wifiBody"></div><div class="toolbar">'+btn('تحديث الحالة','wifiPage()')+router+'</div>';wifiPage();return
+ case 'router':p.innerHTML=html+extra('router')+'<div class="card" id="radioInfo"></div>';readRadios();return
+ }
+ if(tab==='appearance')p.insertAdjacentHTML('beforeend',html);else p.innerHTML=html
+}
+
+const known=JSON.parse(memory.getItem('miroNetworks')||'{}');
+if(key){
+ const ipInput=$('ip');
+ const detect=document.createElement('button');
+ detect.type='button';detect.className='btn';detect.textContent='اكتشاف عنوان الراوتر';
+ ipInput.after(detect);
+ detect.onclick=async()=>{
+  try{
+   const result=await api('gateway');
+   if(!result.ip)throw Error('أدخل عنوان الراوتر يدوياً');
+   ipInput.value=result.ip;$('pass').value='';
+   $('err').textContent='عنوان البوابة المقترح '+result.ip+' · تأكد منه قبل تسجيل الدخول'
+  }catch(e){$('err').textContent=e.message}
+ }
+}
+function remember(){
+ known[net.uid]={name:db.name,ip:net.ip,model:net.model,vpn:known[net.uid]?.vpn,count:net.devices.length,rules:db.rules.length,logs:db.logs.length};
+ memory.setItem('miroNetworks',JSON.stringify(known))
+}
+if(Object.keys(known).length){
+ $('known').hidden=false;
+ $('known').innerHTML='<option value="">شبكة محفوظة أو عنوان جديد</option>'+Object.entries(known).map(([k,x])=>`<option value="${esc(k)}">${esc(x.name)} · ${esc(x.ip)}</option>`).join('');
+ $('known').onchange=()=>{if($('known').value)$('ip').value=known[$('known').value].ip;$('pass').value=''}
+}
+if(!window.demo&&known[sessionStorage.nextNetwork]){$('known').value=sessionStorage.nextNetwork;$('known').onchange();sessionStorage.removeItem('nextNetwork')}
+function dashboard(p){
+ p.replaceChildren($('homeV2').content.cloneNode(true));
+ let online=net.devices.filter(x=>x.online),series=[],sum=0;
+ for(let i=1;i<samples.length;i++){
+  const a=samples[i-1],b=samples[i],dt=b[0]-a[0];
+  if(dt<=0||b[1]<a[1]||b[2]<a[2])continue;
+  series.push([1,2].map(j=>(b[j]-a[j])*8/1000/dt));sum+=b[1]-a[1]+b[2]-a[2]
+ }
+ function info(k,v,sub){$(k).textContent=v;$(k).nextElementSibling.textContent=sub}
+ const metered=online.filter(d=>d.meter?.pairs.at(-1)&&!stale);
+ const partial=!series.length&&metered.length;
+ if(partial){
+  const max=Math.min(...metered.map(d=>d.meter.pairs.length));
+  const first=metered[0].meter;
+  if(metered.every(d=>d.meter.step===first.step&&d.meter.end===first.end)){
+   for(let i=max;i>=1;i--){
+    const pairs=metered.map(d=>d.meter.pairs.at(-i));
+    if(pairs.some(x=>!x))continue;
+    series.push([0,1].map(j=>pairs.reduce((a,x)=>a+x[j],0)*8/1e6));
+    sum+=pairs.reduce((a,x)=>a+x[0]+x[1],0)*first.step
+   }
+  }
+ }
+ const r=series.at(-1);
+ const times=partial?series.map((_,i)=>stamp-(series.length-1-i)*metered[0].meter.step*1000):samples.map(a=>a[0]);
+ if($('chartSource'))$('chartSource').textContent=partial?'تقدير من '+metered.length+' أجهزة فقط':'خلال الجلسة';
+ info('dashSpeed',r?r[0].toFixed(1)+' Mbps':'—',r?(partial?'جزئي · ':'')+'الرفع '+r[1].toFixed(1)+' Mbps':'بانتظار قراءتين من الراوتر');
+ info('dashDevCount',online.length+' متصلة',net.devices.filter(x=>!x.online&&!removed(x)).length+' غير متصلة · '+online.filter(x=>x.wan==='denied').length+' محجوبة');
+ info('dashUsage',r?(sum/1048576).toFixed(1)+' MB':'—',partial?'تقدير للأجهزة المقاسة فقط':'مجموع العينات المعروضة');
+ info('dashRulesCount',db.rules.length+' مسودات','ملفات الوصول من قسم الرقابة الأبوية');
+ let peak=Math.max(1,...series.flat());
+ const path=j=>series.map((v,i)=>(i?'L':'M')+(500*(i+1)/series.length)+','+(144-132*v[j]/peak)).join(' ');
+ $('traffic').innerHTML=r?`<svg viewBox="0 0 540 192" width="100%" role="img" aria-label="سرعة الشبكة بالميغابت في الثانية" direction="ltr">
+ <defs><linearGradient id="wash" x1="0" x2="0" y1="0" y2="1"><stop stop-color="var(--gold)" stop-opacity=".29"/><stop offset="1" stop-color="var(--gold)" stop-opacity=".01"/></linearGradient></defs>
+ <g transform="translate(36 8)">${[0,1,2,3].map(n=>`<path d="M0 ${144-n*44}h500" stroke="var(--border-subtle)" stroke-dasharray="4 4"/><text x="-6" y="${148-n*44}" font-size="10" text-anchor="end" fill="var(--text-muted)">${+(peak*n/3).toFixed(1)}</text>`).join('')}
+ ${[0,1].map(j=>{const line='M0 '+(144-132*series[0][j]/peak)+' '+path(j).replace('M','L');return (j?'':'<path d="'+line+' L500 144 H0Z" fill="url(#wash)"/>')+`<path d="${line}" stroke-linejoin="round" fill="none" stroke="var(--${j?'green':'gold'})" stroke-width="2.5"/><circle cx="500" cy="${144-132*r[j]/peak}" r="3" fill="var(--${j?'green':'gold'})"/>`}).join('')}
+ ${[0,1,2].map(n=>`<text x="${n*248}" y="171" text-anchor="${['start','middle','end'][n]}" fill="var(--text-muted)" font-size="11">${new Date(times[Math.round((times.length-1)*n/2)]).toLocaleTimeString('en-GB')}</text>`).join('')}</g></svg>`:'<div class="muted" style="padding:46px 8px">'+(samples.length?'تظهر السرعة بعد التحديث التالي':'عدادات الشبكة غير متاحة حالياً')+'</div>';
+ $('dashRecentLogs').innerHTML=logs(db.logs.slice(0,3));
+ $('liveDevices').innerHTML=online.sort((a,b)=>Number(pinned(b))-Number(pinned(a))).slice(0,6).map(d=>
+ `<button class="deviceLine" onclick="details(${net.devices.indexOf(d)})"><strong>${pinned(d)?'★ ':''}${identity(d)}</strong><bdi>${esc(d.ip||'—')}</bdi><small>${esc(d.kind||'—')}</small>${badge('الإنترنت · '+label(d),d.wan==='denied'?'blocked':d.wan==='granted'?'online':'offline')}<span>←</span></button>`
+ ).join('')||'<p class="muted">لم تظهر أجهزة متصلة في آخر قراءة.</p>';
+ header()
+}
+function retention(el){
+ if(+el.value&&!confirm('حذف السجلات الأقدم من المدة المحددة والاستمرار بذلك؟')){el.value=db.days||0;return}
+ db.days=+el.value;save();header();filterLogs()
+}
+function popup(body){
+ $('inside').innerHTML=body+'<br><br>';if(!$('detail').open)$('detail').showModal()
+}
+function routerLink(){return `<a href="#" target="_blank" rel="noopener noreferrer">فتح الفلاتر في الراوتر ↗</a>`}
+function extra(t){
+ let box=body=>'<div class="card">'+body+'</div>';
+ if(t==='backup')return box('<h2>نسخة مشفّرة لهذه الشبكة</h2><p>تشمل السجل والأسماء والمجموعات ومسودات المواقع وتقديرات الاستهلاك. لا تتضمن كلمة مرور الراوتر أو إعداداته.</p><input class="input" type="password" id="phrase" autocomplete="new-password" placeholder="عبارة من ١٢ حرفاً على الأقل"><br><br>'+btn('حفظ نسخة','backup(false)','btn-gold')+' <input id="restoreFile" type="file" accept=".miro" hidden onchange="backup(true)">'+btn('استعادة نسخة',"document.getElementById('restoreFile').click()"));
+ if(t==='security')return box('<div class="card-title">🔐 قفل الجلسة الحالية</div><p>اختر رمزاً مؤقتاً من ٦ إلى ١٢ رقماً لقفل هذه الجلسة. ينتهي الرمز عند الخروج. هذا القفل لا يشفّر سجل المتصفح.</p><div class="toolbar"><input id="sessionCode" class="input" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="رمز مؤقت">'+btn('قفل الآن','sessionPin(false)','btn-gold')+'</div><div class="switch-row">إنهاء الجلسة بعد ١٤ دقيقة من الخمول'+btn('إنهاء الجلسة','logout()')+'</div>')
+ return card(net.model,net.version)+box(`<a href="#" target="_blank" rel="noopener noreferrer">إعدادات الراوتر ↗</a>`)+box(routerLink())
+}
+let targets=[],profiles=[];
+async function linkRule(i){
+ if(busy||stale)return alert('حدّث القائمة بعد اكتمال الاتصال');
+ const rule=db.rules[i];
+ targets=net.devices.filter(d=>d.online&&d.ip&&d.mac&&(!rule?.ids.length||rule.ids.includes(id(d))));
+ if(!targets.length)return alert('لا يوجد جهاز محدد متصل حالياً');
+ busy=true;
+ try{
+ profiles=(await api('profiles')).rows;
+ if(!profiles.length)throw Error('لا يوجد ملف وصول متاح');
+ popup(`<h2>ربط جهاز بملف وصول</h2><p>يجب إعداد ${esc(rule?.domain||'المواقع والجدول')} داخل ملف الراوتر أولاً. تطبيق الملف يستبدل قيود الجهاز الحالية كلها. لا يضيف الموقع تلقائياً.</p>${routerLink()}<br><br><select class="select" id="which">${targets.map((d,n)=>`<option value="${n}">${esc(title(d))} · ${esc(d.ip)}</option>`).join('')}</select><select id="profile" class="select"><option value="">اختر ملفاً</option>${profiles.map((x,n)=>`<option value="${n}">${esc(x.name)}</option>`).join('')}</select><br><br>${btn('مراجعة التغيير','assign()','btn-gold')}`)
+ }catch(e){popup('<p>تعذّرت قراءة ملفات الوصول. '+esc(e.message)+'</p>'+routerLink())}finally{busy=false}
+}
+async function assign(){
+ if(busy||!$('profile').value)return;
+ busy=true;let d=targets[+$('which').value],p=profiles[+$('profile').value],args={ip:d.ip,mac:d.mac};
+ try{
+ let prev=(await api('current',args)).pid;
+ if(!confirm(title(d)+' · '+d.ip+'\nاستبدال ملف '+(profiles.find(x=>x.pid===prev)?.name||prev)+' بملف '+p.name+' بكل قيوده؟'))return;
+ let r=await api('assign',{...args,pid:p.pid,previous:prev});
+ const result=r.confirmed?'أكد الراوتر تعيين الملف '+p.name:'لم يتأكد تعيين الملف';
+ eventLog(d,result);save();header();popup(esc(result)+'<br>تحقق من فتح الموقع على الجهاز نفسه.')
+ }catch(e){popup(esc(e.message))}finally{busy=false}
+}
+
+async function backup(restore){
+ const pass=$('phrase'),file=$('restoreFile'),enc=new TextEncoder();
+ if(busy)return;
+ if(pass.value.length<12){file.value='';return alert('اكتب عبارة من ١٢ حرفاً على الأقل قبل اختيار الملف')}
+ busy=true;
+ try{
+ const data=restore?file.files[0]:null;
+ if(restore&&(!data||data.size>12000000))throw Error();
+ const bytes=restore?new Uint8Array(await data.arrayBuffer()):crypto.getRandomValues(new Uint8Array(28));
+ const salt=bytes.slice(0,16),iv=bytes.slice(16,28),alg={name:'AES-GCM',iv,additionalData:enc.encode('miro1:'+net.uid)};
+ const base=await crypto.subtle.importKey('raw',enc.encode(pass.value),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ if(!restore){
+ const raw=await crypto.subtle.encrypt(alg,k,enc.encode(JSON.stringify(db)));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([salt,iv,raw]));a.download='Miro-'+new Date().toISOString().slice(0,10)+'.miro';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ }else{
+ const x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(alg,k,bytes.slice(28))));
+ if((x.removed&&!Array.isArray(x.removed))||(x.favorites&&!Array.isArray(x.favorites))||typeof x.name!=='string'||!Array.isArray(x.logs)||!x.logs.every(l=>Number.isFinite(l.at)&&typeof l.type==='string')||!Array.isArray(x.kids)||!Array.isArray(x.rules)||!x.rules.every(r=>Array.isArray(r.ids)&&typeof r.domain==='string')||!x.seen||!x.alias||![0,7,30,90].includes(x.days||0))throw Error();
+ if(!confirm('استبدال الأسماء والسجلات والمسودات المحلية بالنسخة المحفوظة؟'))return;
+ for(let d of net.devices)x.seen[id(d)]=db.seen[id(d)];
+ memory['net'+net.uid]=JSON.stringify(x);db=x;save();remember();header();alert('تمت الاستعادة')
+ }
+ pass.value=''
+ }catch{alert('تعذّرت العملية. تأكد من عبارة التشفير والشبكة والملف ومساحة التخزين.')}finally{file.value='';busy=false}
+}
+
+function removed(d){return !d.online&&(db.removed||[]).includes(id(d))}
+function archive(i,undo=false){
+ if(busy||stale)return alert('انتظر اكتمال التحديث أولاً');
+ const rows=(i<0?net.devices:[net.devices[i]]).filter(d=>!d.online&&removed(d)===undo);
+ if(!rows.length)return alert('لا توجد أجهزة مطابقة');
+ if(!undo&&!confirm('حذف '+(i<0?rows.length+' من الأجهزة غير المتصلة':title(rows[0]))+' من قائمة البرنامج؟ يبقى السجل محفوظاً ويعود الجهاز عند اتصاله. لن تتغير إعدادات الراوتر.'))return;
+ const keys=new Set(rows.map(id));
+ db.removed=undo?(db.removed||[]).filter(k=>!keys.has(k)):[...new Set([...(db.removed||[]),...keys])];
+ save();list()
+}
+function ingest(d){
+ const m=d.meter;if(!m||!d.mac)return;
+ db.traffic??={};
+ const x=db.traffic[d.mac]??={end:0,days:{}};if(m.end<x.end-300&&m.end<1000000000)x.end=0;
+ for(let i=0;i<m.pairs.length;i++){
+  const t=m.end-(m.pairs.length-1-i)*m.step,pair=m.pairs[i];
+  if(t<=x.end||!pair)continue;
+  const time=new Date(Math.abs(m.end*1000-stamp)<86400000?t*1000:stamp-(m.end-t)*1000);
+  const day=time.setHours(0,0,0,0);
+  const v=x.days[day]??=[0,0];v[0]+=pair[0]*m.step;v[1]+=pair[1]*m.step
+ }
+ x.end=Math.max(x.end,m.end);
+ for(const day of Object.keys(x.days))if(+day<stamp-31*86400000)delete x.days[day]
+}
+function meterInfo(d){
+ const today=new Date(stamp);today.setHours(0,0,0,0);
+ const days=db.traffic?.[d.mac]?.days||{},day=days[today.getTime()];
+ today.setDate(today.getDate()-6);
+ const week=Object.entries(days).filter(([k])=>+k>=+today).reduce((a,[,v])=>a+v[0]+v[1],0);
+ const pair=!stale&&d.meter?.pairs.at(-1);
+ const rate=v=>v<125000?(v*8/1000).toFixed(1)+' kb/s':(v*8/1e6).toFixed(2)+' Mb/s';
+ const bytes=v=>v<1e6?(v/1000).toFixed(1)+' KB':v<1e9?(v/1e6).toFixed(1)+' MB':(v/1e9).toFixed(2)+' GB';
+ if(!pair&&!day&&!week)return {current:-1,week:0,html:'<div class="meterNote">'+(stale?'تعذّر تحديث القياسات':d.online?'لا توجد عيّنة حالية لهذا الجهاز':'غير متصل · لا توجد بيانات محفوظة')+'</div>'};
+ return {current:pair?pair[0]+pair[1]:-1,week,html:`<div class="meter"><div>تنزيل<bdi>${pair?rate(pair[0]):'—'}</bdi></div><div>رفع<bdi>${pair?rate(pair[1]):'—'}</bdi></div><div>اليوم ≈<bdi>${day?bytes(day[0]+day[1]):'—'}</bdi></div><div>٧ أيام ≈<bdi>${week||day?bytes(week):'—'}</bdi></div></div>`}
+}
+function usagePanel(){
+ return '<div class="card"><h2>استهلاك الأجهزة</h2><p class="muted">'+esc(net.monitor||'آخر سرعة رصدها الراوتر لكل جهاز')+' · تقديرات من العينات المتاحة أثناء التشغيل. قد تكون ناقصة. الشرطة تعني غياب القياس.</p><details><summary>كيف أفعّل القياس؟</summary><p>افتح الشبكة المنزلية في الراوتر ثم تفاصيل الجهاز وفعّل «Internet-Datenraten speichern» إذا توفر. ارجع وحدّث القائمة.</p><a target="_blank" rel="noopener noreferrer" href="http://'+esc(net.ip)+'/">فتح الراوتر ↗</a>'+'</details>'+net.devices.filter(d=>!removed(d)).map(d=>({d,...meterInfo(d)})).sort((a,b)=>b.current-a.current||b.week-a.week).map(x=>'<div class="usageRow"><strong>'+esc(title(x.d))+'</strong>'+x.html+'</div>').join('')+'</div>'
+}
+function unread(l){return !l.read&&!l.silent&&l.at>(db.read||0)}
+function markOne(i){
+ db.logs[i].read=true;save();header();render()
+}
+function inbox(){
+ const rows=db.logs.map((l,i)=>({l,i})).filter(x=>unread(x.l));
+ return '<div class="row spread"><strong>'+rows.length+' غير مقروءة</strong>'+btn('سجل الأحداث',"showTab('logs')")+'</div>'+(rows.map(({l,i})=>'<div class="card row spread"><div><strong>'+esc(l.name)+'</strong><p>'+esc(l.type)+'</p><small>'+when(l.at)+'</small></div>'+btn('تمت القراءة','markOne('+i+')')+'</div>').join('')||'<div class="card">قرأت كل التنبيهات. سيظهر هنا أي نشاط جديد.</div>')
+}
+function pickerSearch(){
+ const q=$('pickerSearch').value.toLowerCase();
+ document.querySelectorAll('#filterDevicePicker label').forEach(l=>l.hidden=!l.textContent.toLowerCase().includes(q));
+ const n=document.querySelectorAll('#filterDevicePicker input:checked').length;
+ $('picked').textContent=document.querySelector('[name=targetScope]:checked').value==='all'?'كل الأجهزة':n+' أجهزة محددة'
+}
+function editRule(i){
+ const r=db.rules[i];
+ if(r.ids.some(k=>!net.devices.some(d=>d.mac===k&&!removed(d))))return alert('بعض الأجهزة غير متاحة في القائمة الحالية. حدّث القائمة أولاً.');
+ $('newDomain').value=r.domain;$('newRuleAction').value=r.action;$('newCategory').value=r.cat;$('newSchedule').value=r.time;
+ document.querySelector('[name=targetScope][value='+(r.ids.length?'selected':'all')+']').checked=true;
+ document.querySelectorAll('#filterDevicePicker input').forEach(x=>x.checked=r.ids.includes(x.value));
+ $('pickerSearch').value='';togglePicker(!!r.ids.length);$('saveRule').textContent='حفظ التعديلات';$('cancelRule').hidden=false;editing=r;$('newDomain').focus()
+}
+let editing=null;
+function resetRule(){
+ editing=null;$('saveRule').textContent='حفظ المسودة';$('cancelRule').hidden=true;$('newDomain').value='';$('pickerSearch').value='';selectGroupDevices('none')
+}
+
+function networkCards(){
+ $('networksList').innerHTML=Object.entries(known).map(([k,x],i)=>`<div class="card" style="${k===net.uid?'border-color:var(--gold)':''}"><div class="card-title">${esc(x.name)} ${badge(k===net.uid?'نشطة':x.vpn?'VPN':'محلي',k===net.uid?'online':'gold')}</div><p>${esc(x.model)} · <bdi>${esc(x.ip)}</bdi></p><small>${x.count==null?'بانتظار أول اتصال':x.count+' أجهزة · '+x.rules+' قواعد · '+x.logs+' أحداث'}</small><div class="toolbar">${btn('تعديل الاسم','editNet('+i+')')}${k===net.uid?'':btn('تفعيل الشبكة','activateNet('+i+')','btn-gold')+btn('إزالة','forgetNet('+i+')','btn-danger')}</div></div>`).join('')
+}
+function storeNetworks(){memory.setItem('miroNetworks',JSON.stringify(known));networkCards()}
+function addNetwork(){
+ const name=$('newNetName').value.trim(),ip=$('newIp').value.trim(),model=$('newNetRouter').value.trim(),vpn=$('newNetConn').selectedIndex===1;
+ if(!name||!model||!ip.split('.').every(x=>/^\d{1,3}$/.test(x)&&+x<=255&&String(+x)===x)||ip.split('.').length!==4||! /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip))return alert('أدخل الاسم والموديل وعنوان الراوتر الداخلي الصحيح');
+ if(Object.values(known).some(x=>x.name===name))return alert('اختر اسماً مختلفاً للشبكة');
+ known['new'+Date.now()]={ip,name,model,vpn};storeNetworks();$('newNetName').value=$('newIp').value=''
+}
+function activateNet(i){
+ if(busy)return;
+ const [k,x]=Object.entries(known)[i];
+ if(window.demo)return alert('تبديل الراوتر متاح بعد تسجيل الدخول في البرنامج');
+ if(confirm('إنهاء الجلسة الحالية والاتصال بـ '+x.name+'؟ تأكد من اتصالك بالشبكة أو VPN الخاص بها.')){sessionStorage.nextNetwork=k;logout()}
+}
+function editNet(i){
+ const [k,x]=Object.entries(known)[i],name=prompt('اسم الشبكة',x.name)?.trim();
+ if(!name)return;x.name=name.slice(0,48);
+ if(k===net.uid){db.name=x.name;save();header()}
+ else if(memory['net'+k]){const data=JSON.parse(memory['net'+k]);data.name=x.name;memory['net'+k]=JSON.stringify(data)}
+ storeNetworks()
+}
+function forgetNet(i){
+ const k=Object.keys(known)[i];
+ if(k!==net.uid&&confirm('إزالة الاختصار فقط؟ تبقى سجلات الشبكة محفوظة.')){delete known[k];storeNetworks()}
+}
+function familyPanel(){
+ const pool=net.devices.filter(d=>d.mac&&!removed(d)),kids=pool.filter(d=>db.kids.includes(id(d)));
+ $('familyCount').textContent=kids.length===1?'جهاز واحد':kids.length+' أجهزة';
+ $('family').innerHTML=`<div class="toolbar"><select id="child" class="select"><option value="">اختر جهازاً لإضافته</option>${pool.filter(d=>!kids.includes(d)).map(d=>`<option value="${net.devices.indexOf(d)}">${esc(title(d))} · ${esc(d.ip||d.mac)}</option>`).join('')}</select>${btn('إضافة إلى العائلة',"if($('child').value)familyToggle(+$('child').value)",'btn-gold')}</div>
+ ${kids.map(d=>{
+ const i=net.devices.indexOf(d),flag=['1','true'].includes(d.flag);
+ return `<div class="switch-row"><div><strong>${identity(d)}</strong> ${badge(d.online?label(d):'غير متصل',!d.online?'offline':d.wan==='denied'?'blocked':d.wan==='granted'?'online':'amber')}<br><small>${esc(d.ip||d.mac)}</small></div><div class="toolbar">${d.online&&d.flag&&!stale?btn(flag?'رفع الحجب':'حجب الإنترنت','change('+i+','+!flag+')',flag?'btn-success':'btn-danger'):''}${d.online?btn('الوقت والقيود','readBudget('+i+')'):''}${btn('فلتر المواقع','deviceRule('+i+')')}${btn('إزالة','familyToggle('+i+')')}</div></div>`
+ }).join('')||'<p class="muted">أضف أجهزة الأطفال لتظهر هنا خيارات كل جهاز.</p>'}
+ <div class="switch-row"><span>تصفية المواقع لأجهزة الأطفال</span>${btn('إدارة المواقع المحجوبة',"showTab('filtering');selectGroupDevices('kids')")}</div>
+ <p class="muted">إضافة جهاز للمجموعة لا تفرض قيوداً تلقائياً. حد الوقت يخص الإنترنت على الجهاز بأكمله.</p>`
+}
+function familyToggle(i){let k=id(net.devices[i]);db.kids=db.kids.includes(k)?db.kids.filter(a=>a!==k):db.kids.concat(k);save();familyPanel();if(document.querySelector('.profiles[open]'))schedulePanel()}
+async function readBudget(i){
+ if(busy||stale)return alert('حدّث القائمة أولاً');
+ const d=net.devices[i];busy=true;
+ try{
+ const x=await api('current',{ip:d.ip,mac:d.mac});
+ const minutes=x=>/^\d+$/.test(x)?Math.round(+x/60)+' دقيقة':'غير متاح';
+ popup('<h2>'+esc(title(d))+'</h2><p>ملف الوصول · '+esc(x.pid)+'</p><p>المستخدم اليوم · '+minutes(x.used)+'</p><p>الحد اليومي · '+(Number(x.limit)>0?minutes(x.limit):'غير محدد')+'</p>'+(x.shared?'<p>الوقت مشترك بين أجهزة الملف</p>':''))
+ }catch(e){popup(esc(e.message))}finally{busy=false}
+}
+let scheduleList=[];
+function schedulePanel(){
+ $('scheduleTools').innerHTML=routerLink()+' '+btn('تحديث الجداول','fetchSchedules()');
+ $('autoDevice').innerHTML='<option value="">الجهاز المتصل</option>'+net.devices.map(d=>db.kids.includes(id(d))&&d.online&&d.ip&&d.mac?`<option value="${esc(d.mac)}">${esc(title(d))} · ${esc(d.ip)}</option>`:'').join('');
+ fetchSchedules()
+}
+async function fetchSchedules(){
+ const box=$('automationList');box.textContent='جارٍ قراءة جداول الراوتر…';
+ try{
+ const rows=(await api('profiles')).rows;
+ if(box!==$('automationList'))return;
+ scheduleList=rows;
+ $('autoProfile').innerHTML='<option value="">ملف الوصول</option>'+rows.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
+ box.innerHTML=rows.map((x,i)=>`<div class="switch-row"><div><strong>${esc(db.scheduleNames?.[x.pid]||x.name)}</strong><br><small>${esc(x.name)} · ${esc(x.pid)}</small></div><div class="toolbar">${btn('عرض الأوقات','inspectSchedule('+i+')')}${btn('اختيار',"$('autoProfile').value='"+i+"'")}</div></div>`).join('')||'لا توجد ملفات وصول متاحة'
+ }catch(e){box.innerHTML=esc(e.message)+'<br>'+routerLink()}
+}
+async function inspectSchedule(i){
+ const p=scheduleList[i];
+ try{
+ const data=await api('timetable',{pid:p.pid});
+ const days=['الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'];
+ popup('<h2>'+esc(p.name)+'</h2>'+ (data.points.map(([t,a])=>`<div class="switch-row"><span>${days[Math.floor(t/1440)]} <bdi>${String(Math.floor(t%1440/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</bdi></span>${badge(a?'بداية السماح':'بداية الحجب',a?'online':'blocked')}</div>`).join('')||'لم يرسل الراوتر فترات زمنية لهذا الملف.'))
+ }catch(e){popup(esc(e.message))}
+}
+async function addAutomation(){
+ if(busy||stale)return alert('حدّث الاتصال أولاً');
+ const d=net.devices.find(x=>x.mac===$('autoDevice').value&&x.online&&x.mac);
+ if(!d||!db.kids.includes(id(d))||!$('autoProfile').value)return alert('اختر الجهاز المتصل والجدول');
+ const p=scheduleList[+$('autoProfile').value],alias=$('autoTitle').value.trim(),args={ip:d.ip,mac:d.mac};busy=true;
+ try{
+ const prev=await api('current',args);
+ if(!confirm('تعيين جدول '+p.name+' لجهاز '+title(d)+' · '+d.ip+'؟ سيستبدل كل قيود ملف '+(scheduleList.find(x=>x.pid===prev.pid)?.name||prev.pid)))return;
+ const result=await api('assign',{...args,previous:prev.pid,pid:p.pid});
+ if(result.confirmed&&alias){db.scheduleNames??={};db.scheduleNames[p.pid]=alias.slice(0,60)}
+ const note=result.confirmed?'أكد الراوتر تعيين الجدول '+p.name:'لم يتأكد تعيين الجدول';
+ eventLog(d,note);save();header();popup(esc(note));if(tab==='parental')fetchSchedules()
+ }catch(e){popup(esc(e.message))}finally{busy=false}
+}
+
+let reportPeriod='daily';
+function setStatsPeriod(k){reportPeriod=k;render()}
+function coverage(){
+ const on=net.devices.filter(d=>d.online),n=on.filter(d=>d.meter?.pairs.at(-1)).length;
+ const link=window.demo?'':`<a href="##/online-monitor" target="_blank" rel="noopener noreferrer">فتح مراقب الإنترنت ↗</a>`;
+ return stale?'القراءات قديمة · حدّث القائمة':`<div class="row">${badge('القياس الحالي '+n+' / '+on.length,n===on.length?'online':'amber')}${n<on.length?link:''}</div>${n<on.length?'<small>من Erfasste Geräte verwalten حدّد الأجهزة المطلوبة، ثم Übernehmen. انتظر وصول العينات وحدّث القائمة.</small>':''}`
+}
+function report(){
+ const n={daily:1,weekly:7,monthly:30}[reportPeriod],start=new Date(stamp);
+ start.setHours(0,0,0,0);start.setDate(start.getDate()-n+1);
+ const bytes=v=>v<1e6?(v/1000).toFixed(1)+' KB':v<1e9?(v/1e6).toFixed(1)+' MB':(v/1e9).toFixed(2)+' GB';
+ const rows=net.devices.map((d,i)=>{
+ const days=Object.entries(db.traffic?.[d.mac]?.days||{}).filter(([t])=>+t>=+start);
+ const a=days.reduce((a,[,v])=>[a[0]+v[0],a[1]+v[1]],[0,0]);
+ return {d,i,down:a[0],up:a[1],sum:a[0]+a[1],have:days.length}
+ }).filter(x=>!removed(x.d)).sort((a,b)=>b.sum-a.sum||b.have-a.have);
+ const live=rows.filter(x=>x.have),down=live.reduce((a,x)=>a+x.down,0),up=live.reduce((a,x)=>a+x.up,0);
+ document.querySelectorAll('#page .ctrl-btn').forEach((el,i)=>el.classList.toggle('active',['daily','weekly','monthly'][i]===reportPeriod));
+ $('statsSummaryGrid').innerHTML=['التنزيل','الرفع','المجموع'].map((t,i)=>card(t,live.length?bytes([down,up,down+up][i]):'—')).join('');
+ $('statsBarChart').innerHTML=`<div class="timeline"><span style="background:var(--gold);width:${100*down/(down+up||1)}%"></span><span style="background:var(--green);width:${100*up/(down+up||1)}%"></span></div><p class="muted">${n===1?'اليوم':'آخر '+n+' أيام'} · تقدير من العينات المسجلة فقط · ${live.length} من ${rows.length}</p><p>${esc(net.monitor||'')}</p>${coverage()}`;
+ $('statsDeviceRanking').innerHTML=live.length?live.map(x=>`<div class="rank"><button onclick="details(${x.i})">${esc(title(x.d))}<br><small>تنزيل ${bytes(x.down)} · رفع ${bytes(x.up)}</small></button><div class="bar"><i style="width:${100*x.sum/(live[0].sum||1)}%"></i></div><bdi>${bytes(x.sum)}</bdi></div>`).join(''):'لا توجد قياسات فردية لهذه الفترة. تظهر سرعة الشبكة الكاملة في لوحة التحكم.';
+ const rest=rows.filter(x=>!x.have);
+ if(rest.length)$('statsDeviceRanking').insertAdjacentHTML('beforeend','<details><summary>بدون قياس في الفترة المحددة ('+rest.length+')</summary><div class="toolbar">'+rest.map(x=>btn(title(x.d),'details('+x.i+')')).join('')+'</div></details>')
+}
+function renderLogs(){
+ const q=$('logSearch').value.toLowerCase(),f=$('logTypeFilter').value,day=$('logDate').value;
+ const kinds={connect:'اتصال',disconnect:'انقطاع',block:'حجب',unblock:'رفع الحجب',site_block:'فلترة',system:'النظام'};
+ $('logsTableBody').innerHTML=db.logs.map((l,i)=>{
+ const k=/غير متصل|انقطع/.test(l.type)?'disconnect':/متصل|اتصل/.test(l.type)?'connect':/رفع الحجب/.test(l.type)?'unblock':/حجب الإنترنت/.test(l.type)?'block':/ملف|مسودة|جدول/.test(l.type)?'site_block':'system';
+ if((day&&new Date(l.at).toDateString()!==new Date(day+'T12:00').toDateString())||(f!=='all'&&f!==k)||!(l.name+' '+l.type).toLowerCase().includes(q))return '';
+ return `<tr><td>${esc(l.name)}</td><td>${kinds[k]}</td><td>${esc(l.type)}</td><td>${when(l.at)}</td><td>${btn('حذف','eraseLog('+i+')','btn-sm btn-danger')}</td></tr>`
+ }).join('')||'<tr><td colspan="5">لا توجد أحداث مطابقة</td></tr>'
+}
+function eraseLog(i){if(confirm(i<0?'حذف كل أحداث هذه الشبكة؟':'حذف هذا الحدث؟')){if(i<0)db.logs=[];else db.logs.splice(i,1);save();header();renderLogs()}}
+function applyRetention(){
+ const n=+$('autoPruneSelect').value;
+ if(n&&!confirm('حذف ما مضى عليه '+n+' يوماً والاستمرار بتنظيف السجل؟')){$('autoPruneSelect').value=db.days||0;return}
+ db.days=n;save();header();renderLogs()
+}
+function applyColorPreset(g,c,b){
+ memory.gold=g;memory.surface=c;memory.canvas=b;memory.mode='dark';theme();render()
+}
+function applyCustomColors(){applyColorPreset($('pickGold').value,$('pickCard').value,memory.canvas||'#070d19')}
+function palette(){
+ for(const [k,v] of [['--bg-card',memory.surface],['--bg-app',memory.canvas]])document.body.style.setProperty(k,document.body.dataset.mode==='dark'&&v?v:'')
+}
+function mapDevices(){
+ const list=net.devices.map((d,i)=>({d,i})).filter(x=>x.d.online),w=Math.max(620,list.length*128);
+ $('topologySvgWrap').style.overflowX='auto';
+ $('topologySvgWrap').innerHTML=`<svg width="100%" style="min-width:${w}px" viewBox="0 0 ${w} 270" direction="ltr"><rect x="${w/2-110}" y="22" width="220" height="62" rx="12" stroke="var(--gold)" fill="var(--bg-app)"/><text x="${w/2}" y="60" fill="var(--gold)" text-anchor="middle">${esc(net.model)}</text>${list.map(({d,i},j)=>{
+ const x=(j+.5)*w/list.length,wifi=/wlan|wifi|wireless|802[.]11/i.test(d.kind),c=d.wan==='denied'?'red':wifi?'green':'gold';
+ return `<path d="M${w/2} 84 L${x} 176" stroke="var(--${c})" stroke-width="2" stroke-dasharray="${wifi?'5 4':'none'}"/><g class="topo-node" tabindex="0" role="button" onclick="details(${i})" onkeydown="if(event.key==='Enter')details(${i})"><title>${esc(title(d))} · ${types[deviceType(d)][0]}</title><g transform="translate(${x-12} 146)"><rect width="24" height="24" fill="var(--bg-surface)"/><path d="${types[deviceType(d)][2]}" stroke="var(--gold)" stroke-width="1.6" fill="none"/></g><rect x="${x-58}" y="176" width="116" height="70" rx="9" stroke="var(--${c})" fill="var(--bg-surface)"/><text x="${x}" y="201" text-anchor="middle" fill="var(--text-main)" font-size="12">${esc(title(d).slice(0,13))}</text><text x="${x}" y="228" text-anchor="middle" fill="var(--text-muted)" font-size="11">${esc(d.ip)}</text></g>`
+ }).join('')}</svg>`
+}
+
+async function sessionPin(unlock){
+ if(busy)return;
+ const el=$(unlock?'unlockCode':'sessionCode'),code=el.value;
+ busy=true;
+ try{
+ await api(unlock?'unlock':'lock',{code});el.value='';$('lockMsg').textContent='';
+ if(unlock){$('screenLock').close();last=Date.now();$('appFrame').hidden=false}
+ else{$('appFrame').hidden=true;$('screenLock').showModal();$('unlockCode').focus()}
+ }catch(e){$(unlock?'lockMsg':'msg').textContent=e.message}finally{busy=false}
+}
+async function readRadios(){
+ const box=$('radioInfo');box.textContent='جارٍ قراءة إعدادات الشبكات اللاسلكية…';
+ try{
+ const infos=(await api('radios')).rows;
+ box.innerHTML='<div class="card-title">📡 شبكات Wi-Fi على الراوتر</div>'+(infos.map(x=>`<div class="switch-row"><strong>${x.role==='guest'?'ضيوف · ':''}${esc(x.ssid)}</strong><span>القناة ${esc(x.channel||'—')}</span><bdi>${esc(x.security)}</bdi>${['1','true'].includes(x.enabled)?badge('مفعلة','online'):['0','false'].includes(x.enabled)?badge('متوقفة','offline'):badge('غير معروفة','amber')}</div>`).join('')||'لم يرسل الراوتر تفاصيل الشبكات')+'<p class="muted">تحكّم بشبكة الضيوف من قسم شبكة الضيوف.</p>'
+ }catch(e){box.textContent=e.message}
+}
+
+const types={
+ phone:['هاتف',/iphon|android|pixel|redmi|galaxy|هاتف|جوال|mobile/i,'M7 2h10v20H7z M11 19h2'],
+ tablet:['جهاز لوحي',/ipad|tablet|galaxy.tab|لوحي/i,'M4 3h16v18H4z M11 18h2'],
+ tv:['تلفزيون',/tizen|fernseher|smart.?tv|android.?tv|\btv\b|شاشة|تلفزيون/i,'M2 4h20v14H2z M8 21h8M12 18v3'],
+ laptop:['حاسوب محمول',/laptop|notebook|macbook|محمول/i,'M4 4h16v13H4z M2 20h20'],
+ pc:['كمبيوتر',/desktop|^pc-|imac|كمبيوتر|حاسوب|جهاز العمل/i,'M2 4h13v13H2z M8 17v3 M5 20h6 M18 3h4v17h-4z M20 6v1'],
+ watch:['ساعة',/watch|ساعة/i,'M7 6h10q2 0 2 2v8q0 2-2 2H7q-2 0-2-2V8q0-2 2-2 M8 6V2h8v4 M8 18v4h8v-4 M12 9v3l2 1'],
+ router:['راوتر أو مقوّي',/^fritz[.!-]?box|^re\d{3}|router|repeater|راوتر/i,'M2 13h20v7H2z M5 13V5 M19 13V5 M6 16h1 M10 16h1'],
+ printer:['طابعة',/printer|laserjet|طابعة|epson/i,'M6 8V3h12v5 M6 17H2V8h20v9h-4 M6 14h12v7H6z'],
+ console:['منصة ألعاب',/playstation|xbox|^ps[45]|ألعاب/i,'M7 7h10q4 0 5 10q0 4-5-1H7q-5 5-5 1Q3 7 7 7 M6 12h4 M8 10v4 M16 11h.2 M18 13h.2'],
+ camera:['كاميرا',/camera|كاميرا/i,'M2 7h13v11H2z M15 11l7-4v11l-7-4z'],
+ other:['غير محدد',/$^/,'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z']
+};
+function deviceType(d){
+ const chosen=db.types?.[id(d)];
+ return Object.hasOwn(types,chosen)?chosen:['tv','tablet','watch','laptop','console','printer','camera','router','pc','phone'].find(k=>types[k][1].test(title(d)+' '+d.name))||'other'
+}
+function identity(d){
+ const [name,,path]=types[deviceType(d)];
+ return `<span class="device-id"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg><span><bdi>${esc(title(d))}</bdi><small>${name}</small></span></span>`
+}
+function typePicker(d){
+ return `<label class="switch-row">نوع الجهاز<select id="typeChoice" class="select"><option value="">تلقائي حسب الاسم</option>${Object.entries(types).map(([k,v])=>`<option value="${k}" ${db.types?.[id(d)]===k?'selected':''}>${v[0]}</option>`).join('')}</select></label>`
+}
+function bindType(d){
+ $('typeChoice').onchange=e=>{
+  db.types??={};db.types[id(d)]=e.target.value;save();$('detail').close();
+  if(tab==='devices')list();else render()
+ }
+}
+const wifiTime=n=>[Math.floor(n/60),n%60].map(x=>String(x).padStart(2,'0')).join(':');
+const asMinutes=v=>v?Number(v.slice(0,2))*60+Number(v.slice(3)):NaN;
+function previewWindow(){
+ let a=asMinutes($('offTime').value),b=asMinutes($('onTime').value),n=(b-a+1440)%1440;
+ $('duration').textContent=n?'مدة التوقف اليومية · '+Math.floor(n/60)+' س و '+n%60+' د'+(a>b?' · التشغيل في اليوم التالي':''):'اختر وقتين مختلفين';
+ $('timeBar').innerHTML=Array.from({length:96},(_,i)=>'<i class="'+((a<b?i*15>=a&&i*15<b:i*15>=a||i*15<b)&&n?'sleep':'')+'"></i>').join('')
+}
+function wirelessRow(x){
+ let on=['1','true'].includes(x.enabled),off=['0','false'].includes(x.enabled);
+ return `<div class="switch-row"><div><strong><bdi>${esc(x.ssid||'بدون اسم')}</bdi></strong><br><small>القناة ${esc(x.channel||'—')} · ${esc(x.security||'—')}</small></div>${badge(on?'تعمل':off?'متوقفة':'غير معروفة',on?'online':off?'offline':'amber')}</div>`
+}
+async function wifiPage(){
+ const area=$('wifiBody'),guest=tab==='guest';
+ area.textContent='جارٍ قراءة الشبكات…';
+ try{
+ const {rows,plan}=await api('radios');
+ if(area!==$('wifiBody'))return;
+ const choices=rows.filter(x=>x.role===(guest?'guest':'normal'));
+ if(!choices.length){area.innerHTML='تعذّر تحديد نوع الشبكة من رد الراوتر. لم يتم تغيير أي إعداد.'+rows.map(wirelessRow).join('');return}
+ area.innerHTML=choices.map(wirelessRow).join('');
+ if(guest){
+ const g=choices[0],on=['1','true'].includes(g.enabled);
+ area.insertAdjacentHTML('beforeend',`<p>الأجهزة المتصلة بشبكة الضيوف · <b>${esc(g.count??'غير متاح')}</b></p><div class="toolbar"><button class="btn ${on?'btn-danger':'btn-gold'}" id="guestSwitch">${on?'إيقاف':'تشغيل'} شبكة الضيوف</button></div><p class="muted">لتغيير كلمة المرور افتح إعدادات الراوتر ← WLAN ← Gastzugang.</p>`);
+ $('guestSwitch').disabled=choices.length!==1||!['1','0','true','false'].includes(g.enabled);
+ $('guestSwitch').onclick=()=>wifiAction('guest',{ssid:g.ssid,enable:!on,before:g.enabled},(on?'سيُفصل جميع الضيوف عن ':'سيُسمح باتصال الضيوف على ')+g.ssid+'، متابعة؟');
+ return
+ }
+ area.insertAdjacentHTML('beforeend',`<div class="switch-row"><h3>توقف يومي</h3>${badge(plan?.status||'غير مفعّل في البرنامج',plan?'amber':'offline')}</div>
+ <div class="toolbar"><label>إيقاف <input class="input" type="time" id="offTime" value="${wifiTime(plan?.off??1380)}"></label><label>تشغيل <input class="input" type="time" id="onTime" value="${wifiTime(plan?.on??300)}"></label></div>
+ <div id="timeBar" dir="ltr"></div><div class="row spread" dir="ltr"><small>00</small><small>06</small><small>12</small><small>18</small><small>24</small></div><p id="duration"></p>
+ <p class="muted">التوقيت حسب ساعة الكمبيوتر. يلزم كابل شبكة وأن يبقى الكمبيوتر مستيقظاً والبرنامج قيد التشغيل حتى بعد تسجيل الخروج. إذا توقف البرنامج أثناء الإيقاف قد تحتاج زر الواي فاي في الراوتر لتشغيله. لجدول دائم افتح WLAN ← Zeitschaltung في الراوتر.</p>
+ <button id="planBtn" class="btn ${plan?'btn-danger':'btn-gold'}">${plan?'إلغاء الجدول وإعادة الشبكات التي أوقفها':'تفعيل التوقيت اليومي'}</button>`);
+ for(const el of [$('offTime'),$('onTime')]){el.disabled=!!plan;el.oninput=previewWindow}
+ previewWindow();
+ $('planBtn').onclick=()=>{
+ const off=asMinutes($('offTime').value),on=asMinutes($('onTime').value);
+ if(!plan&&(!Number.isFinite(off+on)||off===on))return alert('اختر وقتين مختلفين');
+ wifiAction('wifiPlan',plan?{cancel:true}:{off,on},plan?'إلغاء التوقيت وإعادة التشغيل الآن؟':'إيقاف الواي فاي المنزلي يومياً من '+wifiTime(off)+' حتى '+wifiTime(on)+'؟ قد ينقطع اتصال الضيوف أيضاً. يبدأ فوراً إن كنت ضمن الفترة. سيحتفظ البرنامج باتصال الراوتر في الذاكرة حتى الإلغاء أو إنهاء البرنامج.')
+ }
+ }catch(e){area.textContent=e.message}
+}
+async function wifiAction(op,args,message){
+ if(busy||stale)return alert('حدّث الاتصال أولاً');
+ if(!confirm(message))return;
+ busy=true;
+ try{
+ await api(op,args);
+ if($('wifiBody'))await wifiPage()
+ }catch(e){alert(e.message)}finally{busy=false}
+}
+
+
+document.addEventListener('click',e=>{if(e.target.closest('a')){e.preventDefault();alert('روابط الراوتر متاحة فقط بعد الاتصال')}},true);
+$('login').hidden=true;$('appFrame').hidden=false;
+const t=Date.now(),devices=['هاتف المكتب','جهاز العمل','شاشة الصالة','جهاز لوحي','حاسوب محمول','هاتف الضيوف','طابعة المكتب','جهاز الألعاب','هاتف قديم'].map((name,i)=>({name,ip:'192.0.2.'+(i+11),mac:'02:00:00:00:00:0'+i,kind:[1,2,6].includes(i)?'LAN':'WLAN',online:i<7,wan:i>=7?'':i===3?'denied':'granted',flag:i===3?'1':'0'}));
+apply({uid:'preview',ip:'192.0.2.1',model:'FRITZ!Box 7590 AX',version:'8.51',latency:8,devices,totals:[]});
+db.name='شبكة المنزل';db.kids=[id(devices[3])];db.rules=[{domain:'video.example',ids:db.kids,action:'block',cat:'فيديو وترفيه',time:'وقت النوم',at:t}];
+db.logs=['اتصل بالشبكة','حُجب الإنترنت','انقطع الاتصال'].map((type,i)=>({at:t-60000*(i+1),id:id(devices[[0,3,7][i]]),name:devices[[0,3,7][i]].name,type}));
+let down=0,up=0;
+samples=[0,19,22,14,18,42,38,51,46,26,34,32,55,68,64,76,45,33,49,61,57,84,92,79,63,64,76,72,80,85,78,94].map((v,i)=>[t-(31-i)*30000,down+=v*3750000,up+=(5+4*Math.sin(i)+i/4)*3750000]);
+for(const [i,d] of devices.entries())if(d.online){d.meter={end:t/1000,step:5,pairs:Array(60).fill(i===3?[0,0]:[12000000/(i+2),220000/(i+1)])};ingest(d)}
+remember();known.office={name:'المكتب',ip:'192.0.2.2',model:'FRITZ!Box',vpn:true};showTab('dashboard');
+document.querySelector('[onclick="logout()"]').textContent=location.protocol==='file:'?'إعادة المعاينة':'رجوع للاتصال';
+</script></body></html>

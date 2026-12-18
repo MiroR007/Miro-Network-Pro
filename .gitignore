@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.log
+*.db
+*.sqlite*
+*.zip
+*.msi
+*.exe
+*.lnk
+configs/
+backups/
