@@ -11,3 +11,6 @@ __pycache__/
 *.lnk
 configs/
 backups/
+
+build/
+dist/

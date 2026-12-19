@@ -14,18 +14,18 @@ static class MiroDesktop {
             server.StandardInput.Flush();
         }
     }
-    [STAThread] static void Main(){
+    [STAThread] static void Main(string[] args){
         Application.EnableVisualStyles();
         bool first;
-        using(var reopen=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\MiroNetworkDesktop15",out first)){
+        using(var reopen=new EventWaitHandle(false,EventResetMode.AutoReset,"Local\\MiroNetworkDesktop19Dev",out first)){
             if(!first){reopen.Set();return;}
             string dir=AppDomain.CurrentDomain.BaseDirectory;
-            string runtime=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MIRA-Runtime","python.exe");
-            if(!File.Exists(runtime))runtime="python.exe";
+            string runtime=Path.Combine(dir,"runtime","python.exe");
             try{
+                if(!File.Exists(runtime))throw new Exception("Runtime missing. Reinstall Miro Network Pro.");
                 foreach(string f in new[]{"network.py","app.html","app.js","features.js","i18n.js","updater.js","update_check.py","Miro-Preview.html"})
                     if(!File.Exists(Path.Combine(dir,f)))throw new Exception("ملف ناقص في مجلد البرنامج "+f);
-                var start=new ProcessStartInfo(runtime,"-X utf8 network.py --desktop"){
+                var start=new ProcessStartInfo(runtime,"-X utf8 network.py --desktop --dev-isolated"){
                     WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true
                 };
                 server=Process.Start(start);
@@ -44,7 +44,7 @@ static class MiroDesktop {
                     timer.Tick+=(s,e)=>{
                         if(server.HasExited){
                             timer.Stop();
-                            if(!quitting)MessageBox.Show("تعذر تشغيل اللوحة. افتح Start-Miro.cmd لمعرفة السبب.","Miro Network Pro");
+                            if(!quitting)MessageBox.Show("تعذر تشغيل اللوحة. أعد تثبيت النسخة التجريبية أو راجع سجل الأخطاء.","Miro Network Pro");
                             Application.ExitThread();
                         }else if(reopen.WaitOne(0))Open();
                     };

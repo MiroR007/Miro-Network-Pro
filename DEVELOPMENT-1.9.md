@@ -9,3 +9,6 @@ Implemented:
 - Browser preview execution was attempted but the Chromium binary is missing in the available environment. No live router or Windows install validation performed.
 
 Next: complete and audit translations, validate UI on desktop/phone, test on Fritz!Box, produce and test a standalone Windows installer; only then publish a stable release. Legacy build_msi.py is for 1.8 and must not be used to release 1.9.
+
+## Windows installer checkpoint
+Added an x64 preview installer build pipeline using the official SHA-256-pinned embedded Python runtime and Inno Setup. Installs per-user into a separate 1.9 Preview directory, with Start Menu and optional desktop shortcuts. Its launcher binds to a separate local port range to avoid overwriting the 1.8 browser origin. No admin elevation or existing Python installation required. No stable release or automatic update install. The workflow tests packaged runtime and silent install/uninstall before uploading the unsigned dev installer. Actual router and desktop UI validation are still required.

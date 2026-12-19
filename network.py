@@ -486,9 +486,9 @@ def serve(server):
             if session and time.monotonic()-session["last"]>900:
                 session.clear()
 
-def start_server():
+def start_server(ports=(18759,18760,18761,0)):
     global HOST
-    for port in (18759,18760,18761,0):
+    for port in ports:
         try:
             server=LocalServer(("127.0.0.1",port),Handler)
             break
@@ -512,7 +512,7 @@ def windows(url):
 
 if __name__=="__main__":
     import sys
-    url=start_server()
+    url=start_server((18765,18766,18767,0) if "--dev-isolated" in sys.argv else (18759,18760,18761,0))
     if os.name=="nt":
         windows(url)
         if "--desktop" in sys.argv:
