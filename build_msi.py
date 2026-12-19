@@ -1,3 +1,4 @@
+raise SystemExit("Legacy 1.8 MSI builder is disabled on the 1.9 development branch. See DEVELOPMENT-1.9.md.")
 from pathlib import Path
 import ctypes as c, uuid, subprocess, shutil, tempfile
 msi=c.windll.msi

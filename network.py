@@ -4,6 +4,7 @@ from pathlib import Path
 from urllib.request import build_opener, ProxyHandler, HTTPPasswordMgrWithDefaultRealm, HTTPDigestAuthHandler, Request, HTTPRedirectHandler
 from urllib.error import HTTPError
 import xml.etree.ElementTree as ET
+import update_check
 
 ROOT = Path(__file__).parent
 KEY = secrets.token_urlsafe(32)
@@ -452,7 +453,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Host")!=HOST or self.path not in ("/","/app.js","/Miro-Preview.html"): return self.send_error(404)
         if self.path=="/Miro-Preview.html": return self.reply((ROOT/"Miro-Preview.html").read_bytes(),"text/html")
         if self.path=="/": self.reply((ROOT/"app.html").read_bytes(),"text/html")
-        else: self.reply((ROOT/"app.js").read_bytes()+b"\n"+(ROOT/"features.js").read_bytes(),"text/javascript")
+        else: self.reply(b"\n".join((ROOT/f).read_bytes() for f in ("i18n.js","updater.js","app.js","features.js")),"text/javascript")
     def do_POST(self):
         if (self.path!="/api" or self.headers.get("Host")!=HOST or self.headers.get("Origin")!="http://"+HOST
             or self.headers.get("X-Key")!=KEY): return self.send_error(403)
@@ -460,7 +461,9 @@ class Handler(BaseHTTPRequestHandler):
             n=int(self.headers.get("Content-Length",0))
             if not 0<n<8192: raise ValueError("طلب غير صالح")
             d=json.loads(self.rfile.read(n))
-            with lock: result=handle(d)
+            if d.get("op")=="checkUpdate": result=update_check.check()
+            else:
+                with lock: result=handle(d)
         except ValueError as exc: result={"error":str(exc)}
         except KeyError as exc: result={"error":"بيانات ناقصة في الرد · "+str(exc)}
         except Exception as exc: result={"error":"تعذّر إتمام الطلب · "+type(exc).__name__}

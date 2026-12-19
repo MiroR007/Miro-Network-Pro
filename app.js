@@ -5,7 +5,7 @@ history.replaceState(null,'','/');
 if(!key){$('err').textContent='أعد فتح البرنامج عبر Start-Miro.cmd';$('connect').disabled=true}
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 let net,db,busy=false,tab='dashboard',view=localStorage.deviceView||'grid',timer,last=Date.now(),samples=[],stamp=0,stale=false;
-const when=t=>new Date(t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}), id=d=>d.mac||d.ip||d.name, title=d=>db.alias[id(d)]||d.name;
+const when=t=>new Date(t).toLocaleString(window.miroLocale?.()||'ar-EG',{dateStyle:'medium',timeStyle:'short'}), id=d=>d.mac||d.ip||d.name, title=d=>db.alias[id(d)]||d.name;
 const label=d=>d.wan==='granted'?'مسموح':d.wan==='denied'?'محجوب':'غير معروف';
 const badge=(s,c)=>`<span class="badge badge-${c}">${esc(s)}</span>`;
 const btn=(t,fn,c='')=>`<button class="btn ${c}" onclick="${fn}">${esc(t)}</button>`;
@@ -53,7 +53,7 @@ function header(){
  $('notifBadge').hidden=+$('notifBadge').textContent===0;
 }
 $('login').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('connect').disabled=true;$('err').textContent='جارٍ قراءة الأجهزة…';
- try{apply(await api('login',{ip:$('ip').value.trim(),user:$('user').value.trim(),password:$('pass').value}));$('pass').value='';$('login').hidden=true;$('appFrame').hidden=false;last=Date.now();showTab('dashboard');timer=setInterval(()=>{if(Date.now()-last>840000)logout();else if(!document.hidden&&!$('detail').open)refresh(true)},30000)}
+ try{apply(await api('login',{ip:$('ip').value.trim(),user:$('user').value.trim(),password:$('pass').value}));$('pass').value='';$('login').hidden=true;$('appFrame').hidden=false;last=Date.now();showTab('dashboard');checkUpdates();timer=setInterval(()=>{if(Date.now()-last>840000)logout();else if(!document.hidden&&!$('detail').open)refresh(true)},30000)}
  catch(e){$('err').textContent=e.message}finally{busy=false;$('connect').disabled=false}}
 for(let t of ['pointerdown','keydown','scroll'])addEventListener(t,()=>last=Date.now(),true);
 async function logout(){if(busy)return;clearInterval(timer);busy=true;try{await api('logout')}finally{location.reload()}}
@@ -62,7 +62,7 @@ async function refresh(auto=false){
  try{apply(await api('refresh'));if(!auto||wasStale)$('msg').textContent='';if(tab==='devices')list();else if(tab==='router')readRadios();else if(tab==='guest')wifiPage();else if(tab==='parental'&&!document.querySelector('.profiles[open]')&&!$('child').value)familyPanel();else if(tab==='logs')renderLogs();else if(['dashboard','stats','topology','notifications','diagnostics'].includes(tab))render()}
  catch(e){stale=true;header();if(tab==='devices')list();else if(tab==='dashboard'||tab==='stats')render();$('msg').textContent=e.message}finally{busy=false;$('refreshBtn').disabled=false;$('refreshBtn').textContent='تحديث'}}
 function showTab(t){if(tab==='filtering'&&t===tab)return;if(tab==='filtering'&&editing&&t!=='filtering'&&!confirm('تجاهل تعديلات المسودة؟'))return;tab=t;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));$('page').hidden=t==='filtering';$('filters').hidden=t!=='filtering';document.querySelector('main').scrollTop=0;render()}
-function logs(rows){return rows.map(l=>`<div class="rule-item"><strong>${esc(l.name)}</strong><span>${esc(l.type)}</span><small>${when(l.at)}</small></div>`).join('')||'لا توجد أحداث مطابقة'}
+function logs(rows){return rows.map(l=>`<div class="rule-item"><strong data-no-i18n>${esc(l.name)}</strong><span>${esc(l.type)}</span><small>${when(l.at)}</small></div>`).join('')||'لا توجد أحداث مطابقة'}
 function pinned(d){return (db.favorites||[]).includes(id(d))}
 function pin(i){
  const d=net.devices[i],k=id(d);
@@ -134,7 +134,7 @@ function stats(){
 }
 function render(){
  let p=$('page'),on=net.devices.filter(d=>d.online),blocked=on.filter(d=>d.wan==='denied'),router=`<a href="http://${esc(net.ip)}/" target="_blank" rel="noopener noreferrer">فتح إعدادات FRITZ!Box ↗</a>`;
- let name=document.querySelector('[data-tab="'+tab+'"] span').textContent;
+ let name=document.querySelector('[data-tab="'+tab+'"] span').dataset.arLabel||document.querySelector('[data-tab="'+tab+'"] span').textContent;
  let html=`<h2>${esc(name)}</h2>`;
  const tmpl=$('v2-'+tab);
  if(tmpl){
@@ -153,6 +153,7 @@ function render(){
  case 'filtering':$('openFilters').href='http://'+net.ip+'/#/filter';editing=null;$('filterDevicePicker').innerHTML=net.devices.filter(d=>d.mac&&!removed(d)).sort((a,b)=>Number(b.online)-Number(a.online)).map(d=>`<label class="pick-item"><input type="checkbox" value="${esc(id(d))}">${identity(d)} <bdi>${esc(d.ip||d.mac)}</bdi>${d.online?' · متصل':''}</label>`).join('');resetRule();rules();return;
  case 'appearance':html+=`<div class="card row">${['تلقائي','داكن','فاتح'].map((t,i)=>btn(t,"appearance('mode','"+['system','dark','light'][i]+"')")).join('')}<label>لون التمييز <input type="color" value="${esc(localStorage.gold||'#d4af37')}" oninput="appearance('gold',this.value)"></label>${btn('استعادة الذهبي',"appearance('gold','')")}</div><div class="card row">${['التنفيذي','الزجاجي','المعياري'].map((t,i)=>btn(t,"appearance('concept','concept"+(i+1)+"')")).join('')}</div>`;break;
  case 'diagnostics':html+='<div class="card"><div class="card-title">تشخيص القراءات</div><div class="switch-row">أجهزة الراوتر <b>'+net.devices.length+'</b></div><div class="switch-row">عدادات الشبكة <b>'+(net.totals.length===2?'متاحة':esc(net.counterError||'غير متاحة'))+'</b></div><div class="switch-row">أجهزة لديها قياسات <b>'+net.devices.filter(x=>x.meter).length+'</b></div><p>'+esc(net.monitor||'')+'</p></div>'+card('زمن استجابة طلب الراوتر المحلي',net.latency+' ms')+card('إصدار النظام',net.version)+btn('إعادة القياس','refresh()');break;
+ case 'updates':p.innerHTML=html+'<div id="updatePanel"></div>';updatePanel();return;
  case 'security':html+=extra(tab);break;
  case 'backup':html+=extra(tab);break;
  case 'guest':case 'automation':

@@ -23,7 +23,7 @@ static class MiroDesktop {
             string runtime=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MIRA-Runtime","python.exe");
             if(!File.Exists(runtime))runtime="python.exe";
             try{
-                foreach(string f in new[]{"network.py","app.html","app.js","features.js","Miro-Preview.html"})
+                foreach(string f in new[]{"network.py","app.html","app.js","features.js","i18n.js","updater.js","update_check.py","Miro-Preview.html"})
                     if(!File.Exists(Path.Combine(dir,f)))throw new Exception("ملف ناقص في مجلد البرنامج "+f);
                 var start=new ProcessStartInfo(runtime,"-X utf8 network.py --desktop"){
                     WorkingDirectory=dir,UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=true
