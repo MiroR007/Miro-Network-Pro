@@ -429,6 +429,7 @@ body[data-concept=concept1][data-mode=dark]{--gold:#d4af37;--bg-app:#070d19;--bg
 #items table td{vertical-align:middle}
 #page .toolbar{display:flex;gap:8px;align-items:center}
 .meterNote{color:var(--text-muted);font-size:12px;padding:12px;background:var(--bg-surface);border-radius:8px}#deviceCoverage small{display:block;max-width:660px}
+.group-device{display:flex;align-items:center;gap:12px;min-width:0}.group-device span{min-width:0;overflow-wrap:anywhere}.group-device input{flex:0 0 auto}.group-device .badge{margin-inline-start:auto;white-space:nowrap}.pro-cat-grid .toolbar{flex-wrap:wrap}
 </style><style>
 .device-id{display:inline-flex;align-items:center;gap:10px;max-width:100%;text-align:right;vertical-align:middle}
 .device-id svg{width:37px;height:37px;padding:7px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold)}
@@ -570,7 +571,31 @@ body[data-mode=light] .quality{--sea:#006956;--sun:#955400}
 @media(max-width:1100px){.pro-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pro-compact-rank{grid-template-columns:minmax(0,1fr) minmax(55px,.7fr) 85px}}
 @media(max-width:900px){.pro-dashboard-grid{grid-template-columns:1fr!important}.pro-dashboard-grid>.pro-panel{grid-column:1!important}.pro-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>
-</head>
+<style>#detail:has(.gEditor){width:min(1000px,96vw);max-width:96vw;max-height:94dvh;padding:0;overflow:auto;scrollbar-color:var(--border-color) transparent}
+#detail:has(.gEditor)>button,#inside:has(.gEditor)>br{display:none}
+.gEditor{font-size:15px}.gEditor header,.gEditor footer,.gTools,.gActions,.gTags{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gEditor header,.gEditor footer{justify-content:space-between;padding:18px 22px;background:var(--bg-surface);border-bottom:1px solid var(--border-color)}
+.gEditor footer{position:sticky;bottom:0;z-index:2;border-top:1px solid var(--border-color);border-bottom:0}
+.gEditor .btn,.gEditor .input,.gEditor .select,.gActions .btn,.sessionGrid .btn{min-height:42px;font-size:14px}
+.gBody,.gChoices,.sessionGrid{display:grid;grid-template-columns: minmax(0,1.42fr) minmax(0,1fr);gap:20px;padding:20px}
+.gBody section,.sessionGrid section{display:flex;flex-direction:column;gap:14px;min-width:0}
+.gBody section+section{padding-inline-start:20px;border-inline-start:1px solid var(--border-color)}
+.gBody textarea{resize:vertical;width:100%;min-height:140px;line-height:1.55}
+.gBody h3,.sessionGrid h3{font-size:17px}.gTools .input{flex:1;min-width:130px}
+.gEditor input[type=checkbox]{width:19px;height:19px;accent-color:var(--gold);vertical-align:middle}
+#gSelected,#siteCount,.gChoice b{color:var(--gold);direction:ltr}
+#groupPicker,.gChoices{display:grid;gap:8px;max-height:min(44dvh,410px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--text-muted) transparent;padding-inline-end:6px;align-content:start}
+.gChoices{grid-template-columns:repeat(2,minmax(0,1fr));padding:20px}
+.gChoice{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--border-color);background:var(--bg-card);border-radius:11px;cursor:pointer;min-width:0}
+.gChoice:has(:checked){border-color:var(--gold);background:var(--gold-soft)}.gChoice:hover{border-color:var(--text-muted)}
+.gChoice .device-id,.gRow .device-id{max-width:100%;vertical-align:middle;min-width:0}.gChoice span,.gRow>div,.gRow span{min-width:0;overflow-wrap:anywhere}
+.gTable{margin-top:16px}.gRow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(90px,.5fr) minmax(255px,.9fr);align-items:center;gap:18px;padding:14px 10px;border-bottom:1px solid var(--border-color)}
+.gHead{color:var(--text-muted);font-weight:600;background:var(--bg-surface);border-radius:8px}.gCount,.gHead span:nth-child(3){text-align:center}.gCount small{display:none}.gActions{justify-content:flex-end}.gActions .btn{min-width:108px}.gTag{padding:4px 10px;border-radius:8px;background:var(--gold-soft);color:var(--gold)}
+.sessionGrid{padding:0;max-width:1100px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.sessionGrid section{align-items:flex-start;padding:24px}.sessionGrid p,.lanHelp p{line-height:1.8}.sessionGrid input{min-height:44px;max-width:100%}#pinError{color:var(--red)}#pinError:empty{display:none}
+.lanHelp{padding:18px;background:var(--gold-soft);border-radius:12px;margin:12px 0}.lanHelp strong{color:var(--gold)}.lanHelp p{margin:8px 0}
+@media(max-width:1250px){.gRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 100px 145px}.gActions .btn{width:100%}}
+@media(max-width:850px){.gBody,.gChoices,.sessionGrid{grid-template-columns:1fr;padding:12px}.gBody section+section{padding:14px 0 0;border:0;border-top:1px solid var(--border-color)}.gRow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.gHead{display:none}.gCount small{display:inline}.gCount{text-align:start}.gActions{grid-column:1/-1}.gActions .btn{width:auto;flex:1}.gEditor footer,.gEditor header{padding:12px}.gEditor footer .toolbar{width:100%;justify-content:flex-end}#groupPicker{max-height:30dvh}.gChoice{padding:10px;gap:8px}}
+</style></head>
 <body data-mode="dark" data-concept="concept1">
 <form class="card" id="login" autocomplete="off" onsubmit="return false">
 <div class="visual">
@@ -592,7 +617,7 @@ body[data-mode=light] .quality{--sea:#006956;--sun:#955400}
 <g fill="#72ecd2"><circle cx="244" cy="225" r="3"/><circle cx="256" cy="220" r="3"/><circle cx="268" cy="215" r="3"/></g>
 <path d="M153 201l44 20" stroke="#debc74" stroke-width="3" stroke-linecap="round"/>
 <g transform="translate(50 135)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M10 17H3V4h17v4 M7 17v3 M4 20h6 M14 10h7v11h-7z M17 18h1" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(379 130)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6z M8 12h8" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(76 258)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 3v18h18 M7 16v-5 M12 16V6 M17 16V9" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(358 261)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M3 12h18 M12 3q-8 9 0 18 8-9 0-18" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g></svg><div><h2>شبكتك تحت سيطرتك</h2><p>تابع الأجهزة، نظّم أوقات الاتصال وراجع نشاط الشبكة من مكان واحد.</p></div></div><div class="credentials">
-<div class="row spread"><b dir="ltr">FRITZ!Box</b><small>1.9.0</small></div>
+<div class="row spread"><b dir="ltr">FRITZ!Box</b><small>1.9.1</small></div>
 <h2>الاتصال بالراوتر</h2>
 <p class="muted">أدخل بيانات حساب الراوتر على شبكتك المحلية.</p>
 <select id="known" class="select" hidden></select>
@@ -607,7 +632,7 @@ body[data-mode=light] .quality{--sea:#006956;--sun:#955400}
 <aside class="nav-container">
           <div class="brand">
             <div class="brand-logo">M</div>
-            <div><h1>Miro Network</h1><span>1.9.0</span></div>
+            <div><h1>Miro Network</h1><span>1.9.1</span></div>
           </div>
 
           <div class="nav-section-label">الرئيسية</div>

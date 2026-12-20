@@ -1,6 +1,41 @@
 /* Presentation-only localization. Router values and stored records are unchanged. */
 (() => {
 const rows = `
+قواعد فردية|Individual rules|Einzelregeln|Rêzikên takekesî
+تعديل المجموعات|Edit groups|Gruppen bearbeiten|Koman biguherîne
+إضافة لمجموعة|Add to group|Zu Gruppe hinzufügen|Li komê zêde bike
+لا توجد مجموعات|No groups|Keine Gruppen|Kom tune ne
+تشمل المجموعة كل الأجهزة الحالية والجديدة.|The group includes current and new devices.|Die Gruppe umfasst aktuelle und neue Geräte.|Kom hemû amûrên heyî û nû dihewîne.
+استيراد ملف|Import file|Datei importieren|Pelê bîne
+تعذّر قراءة الملف|Could not read the file|Datei konnte nicht gelesen werden|Pel nehat xwendin
+لم يتأكد اتصال الكابل|Wired connection unconfirmed|Kabelverbindung nicht bestätigt|Girêdana bi kabloyê nehat piştrastkirin
+إذا أوقف الكمبيوتر الواي فاي، رح يفقد الاتصال بالراوتر وما بيقدر يشغّله من جديد. للجدولة بدون كابل، افتح صفحة الراوتر واختر WLAN ← Zeitschaltung.|Turning off Wi-Fi could disconnect this computer and prevent it from restoring Wi-Fi. For scheduling without a cable, open the router and choose WLAN → Zeitschaltung.|Beim Abschalten des WLAN könnte dieser Computer die Verbindung verlieren und das WLAN nicht wieder einschalten. Ohne Kabel direkt im Router WLAN → Zeitschaltung wählen.|Heke Wi-Fi were vemirandin, dibe ku girêdan qut bibe û komputer nikaribe Wi-Fi dîsa veke. Bê kablo di routerê de WLAN → Zeitschaltung hilbijêre.
+فتح صفحة الراوتر|Open router page|Router öffnen|Rûpela routerê veke
+إعادة فحص الكابل|Check cable again|Kabel erneut prüfen|Kabloyê dîsa kontrol bike
+اختر رمزاً مؤقتاً من ٦ إلى ١٢ رقماً. ينتهي الرمز عند الخروج.|Choose a temporary 6–12 digit PIN. It expires on sign-out.|Temporäre PIN mit 6–12 Ziffern wählen. Sie verfällt beim Abmelden.|PINeke demkî ya 6–12 hejmaran hilbijêre. Dema derketinê bi dawî dibe.
+قفل الشاشة لا يشفّر البيانات المحلية.|Screen lock does not encrypt local data.|Die Bildschirmsperre verschlüsselt lokale Daten nicht.|Qefla ekranê daneyên herêmî şîfre nake.
+ستحتاج إلى تسجيل الدخول مجدداً.|You will need to sign in again.|Sie müssen sich erneut anmelden.|Divê dîsa têkevî.
+مجموعات الحجب|Blocking groups|Sperrgruppen|Komên astengkirinê
+مجموعة جديدة|New group|Neue Gruppe|Koma nû
+إدارة المجموعة|Manage group|Gruppe verwalten|Komê bi rêve bibe
+إضافة أجهزة للمجموعة|Add devices to group|Geräte zur Gruppe hinzufügen|Amûran li komê zêde bike
+إضافة مواقع أو استيراد ملف|Add websites or import file|Webseiten hinzufügen oder Datei importieren|Malperan zêde bike an pelê bîne
+وقت الحجب|Blocking time|Sperrzeit|Dema astengkirinê
+حفظ المجموعة|Save group|Gruppe speichern|Komê tomar bike
+تطبيق الحجب|Apply blocking|Sperre anwenden|Astengkirinê bicîh bîne
+غير مكتملة|Incomplete|Unvollständig|Ne temam
+بانتظار التطبيق|Pending application|Anwendung ausstehend|Li benda bicîh anînê
+تعذر حفظ البيانات. أعد المحاولة.|Could not save data. Try again.|Daten konnten nicht gespeichert werden. Erneut versuchen.|Daneyên tomar nebûn. Dîsa biceribîne.
+حفظ المجموعة محلياً لا يغيّر الراوتر.|Saving a group locally does not change the router.|Lokales Speichern einer Gruppe ändert den Router nicht.|Tomarkirina komê herêmî routerê naguherîne.
+تحديد النص|Select text|Text auswählen|Nivîsê hilbijêre
+اختر مجموعة، أضف المواقع والأجهزة، ثم تابع إعداد الحجب في الراوتر.|Choose a group, add websites and devices, then configure blocking on the router.|Gruppe auswählen, Webseiten und Geräte hinzufügen, dann Sperre am Router einrichten.|Komê hilbijêre, malper û amûran zêde bike, paşê astengkirinê li routerê saz bike.
+الراوتر يستخدم قائمة حجب مشتركة بين ملفات الوصول. لا يمكن للبرنامج تأكيد حجب مواقع مختلفة لكل مجموعة أو تطبيق توقيتها تلقائياً.|The router shares one blocklist across access profiles. The app cannot verify different site lists per group or apply their schedules automatically.|Der Router nutzt eine gemeinsame Sperrliste für Zugangsprofile. Die App kann unterschiedliche Listen je Gruppe nicht bestätigen oder deren Zeitplan automatisch anwenden.|Router lîsteyeke hevpar bi kar tîne. Bername nikare lîsteyên cuda an demên wan bixwe piştrast bike.
+فعّل حجب المواقع في ملف الوصول واضبط الوقت فيه أولاً. تعيين الملف يستبدل القيود السابقة للجهاز.|Enable website blocking and set the time in the access profile first. Assigning the profile replaces the device's previous restrictions.|Webseitensperre und Zeit im Zugangsprofil zuerst einstellen. Die Zuweisung ersetzt bisherige Gerätebeschränkungen.|Pêşî astengkirin û demê li profîla gihîştinê saz bike. Profîl sînorên berê diguherîne.
+تحقق من الحجب على الجهاز نفسه بعد التطبيق.|Verify blocking on the device after applying.|Sperre nach der Anwendung am Gerät prüfen.|Piştî bicîh anînê li ser amûrê kontrol bike.
+فعّل قائمة الحجب والوقت في ملف الوصول أولاً. هذا الإجراء لا يؤكد حجب المواقع.|Enable the blocklist and time in the access profile first. This action does not confirm website blocking.|Sperrliste und Zeit zuerst im Zugangsprofil aktivieren. Diese Aktion bestätigt keine Webseitensperre.|Pêşî lîste û demê li profîlê çalak bike. Ev kar astengkirinê piştrast nake.
+قائمة FRITZ!Box تقبل 500 موقع فقط. قلّل حجم المجموعة قبل التطبيق.|FRITZ!Box supports only 500 sites per list. Reduce the group size before applying.|FRITZ!Box erlaubt nur 500 Webseiten pro Liste. Gruppe vor der Anwendung verkleinern.|FRITZ!Box tenê 500 malper di lîsteyê de qebûl dike. Komê biçûk bike.
+أدخل من 1 إلى 500 اسم موقع صحيح|Enter 1 to 500 valid domains|1 bis 500 gültige Domains eingeben|1 heta 500 navên malperan binivîse
+اختر حتى 500 موقع في القاعدة الواحدة|Choose up to 500 sites per rule|Bis zu 500 Websites pro Regel auswählen|Heta 500 malper ji bo her rêzikê hilbijêre
 شبكتك تحت سيطرتك|Your network, under control|Ihr Netzwerk unter Kontrolle|Tora we di bin kontrola we de
 تابع الأجهزة، نظّم أوقات الاتصال وراجع نشاط الشبكة من مكان واحد.|Monitor devices, manage access times and review network activity in one place.|Geräte überwachen, Zugriffszeiten verwalten und Netzwerkaktivität zentral prüfen.|Amûran bişopîne, demên girêdanê birêve bibe û çalakiya torê bibîne.
 الاتصال بالراوتر|Connect to router|Mit Router verbinden|Bi routerê ve girê bide

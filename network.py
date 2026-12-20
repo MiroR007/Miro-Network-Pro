@@ -1,4 +1,4 @@
-import json, secrets, time, threading, webbrowser, socket, ipaddress, os, subprocess, re
+import json, secrets, time, threading, webbrowser, socket, ipaddress, os, subprocess, re, sqlite3, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import build_opener, ProxyHandler, HTTPPasswordMgrWithDefaultRealm, HTTPDigestAuthHandler, Request, HTTPRedirectHandler
@@ -7,6 +7,43 @@ import xml.etree.ElementTree as ET
 import update_check
 
 ROOT = Path(__file__).parent
+STATE_LIMIT = 16 * 1024 * 1024
+STATE_PATH = (Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "MiroNetworkPro" /
+              ("state-preview.sqlite3" if "--dev-isolated" in sys.argv and "--desktop" not in sys.argv else "state.sqlite3"))
+
+def state_connection():
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(STATE_PATH, timeout=5)
+    con.execute("CREATE TABLE IF NOT EXISTS network_state (uid TEXT PRIMARY KEY, payload TEXT NOT NULL)")
+    return con
+
+def state_read(uid):
+    con = state_connection()
+    try:
+        row = con.execute("SELECT payload FROM network_state WHERE uid=?", (uid,)).fetchone()
+        return json.loads(row[0]) if row else None
+    finally:
+        con.close()
+
+def state_write(uid, state):
+    fields = {"alias", "catalogue", "dashLayout", "days", "favorites", "kids", "logs", "name",
+              "read", "removed", "routerSeen", "rules", "scheduleNames", "seen", "speedHistory",
+              "traffic", "types"}
+    if not isinstance(state, dict) or set(state) - fields:
+        raise ValueError("Invalid local network state")
+    if any(not isinstance(state.get(k), t) for k,t in
+           {"logs":list,"rules":list,"kids":list,"alias":dict,"seen":dict,"name":str}.items()):
+        raise ValueError("Invalid local network state")
+    payload = json.dumps(state, ensure_ascii=False, allow_nan=False, separators=(",",":"))
+    if len(payload.encode("utf-8")) > STATE_LIMIT - 1024:
+        raise ValueError("Local network state exceeds storage limit")
+    con = state_connection()
+    try:
+        with con:
+            con.execute("INSERT INTO network_state(uid,payload) VALUES(?,?) ON CONFLICT(uid) DO UPDATE SET payload=excluded.payload", (uid,payload))
+    finally:
+        con.close()
+
 KEY = secrets.token_urlsafe(32)
 lock = threading.Lock()
 session = {}
@@ -343,10 +380,18 @@ def handle(d):
     if "pin" in session:raise ValueError("الجلسة مقفلة")
     call=session["call"]
     session["last"]=time.monotonic()
+    if op=="saveLocalState":
+        state_write(session["uid"],d.get("state"))
+        return {"saved":True}
     def state(ip):
         r=call("x_hostfilter","GetWANAccessByIP",NewIPv4Address=ip)
         return dict(wan=r.get("NewWANAccess","").lower(),flag=r.get("NewDisallow","").lower())
-    if op=="radios": return dict(rows=radios(call),plan=plan_view())
+    if op=="radios":
+        result=dict(rows=radios(call),plan=plan_view())
+        if d.get("checkCable") is True and not result["plan"]:
+            try: result["wiredReady"]=bool(wired(session))
+            except (OSError,ValueError,KeyError,ET.ParseError): result["wiredReady"]=False
+        return result
     if op=="guest":
         rows=radios(call)
         matches=[r for r in rows if r["role"]=="guest" and r["ssid"]==d["ssid"]]
@@ -487,11 +532,15 @@ class Handler(BaseHTTPRequestHandler):
             or self.headers.get("X-Key")!=KEY): return self.send_error(403)
         try:
             n=int(self.headers.get("Content-Length",0))
-            if not 0<n<8192: raise ValueError("طلب غير صالح")
+            if not 0<n<=STATE_LIMIT: raise ValueError("طلب غير صالح")
             d=json.loads(self.rfile.read(n))
+            if n>=8192 and d.get("op")!="saveLocalState": raise ValueError("طلب غير صالح")
             if d.get("op")=="checkUpdate": result=update_check.check()
             else:
-                with lock: result=handle(d)
+                with lock:
+                    result=handle(d)
+                    if d.get("op")=="login":
+                        result["localState"]=state_read(session["uid"])
         except ValueError as exc: result={"error":str(exc)}
         except KeyError as exc: result={"error":"بيانات ناقصة في الرد · "+str(exc)}
         except Exception as exc: result={"error":"تعذّر إتمام الطلب · "+type(exc).__name__}

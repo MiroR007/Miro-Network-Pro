@@ -6,7 +6,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import network
 import update_check
-assert update_check.VERSION == "1.9.0"
+assert update_check.VERSION == "1.9.1"
 url = network.start_server((0,)).split("#")[0].rstrip("/")
 opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 for path, needle in (

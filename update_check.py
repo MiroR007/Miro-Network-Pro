@@ -4,7 +4,7 @@ import re
 from urllib.request import build_opener, ProxyHandler, Request, HTTPRedirectHandler
 
 REPO = "MiroR007/Miro-Network-Pro"
-VERSION = "1.9.0"
+VERSION = "1.9.1"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=50"
 
 class NoRedirect(HTTPRedirectHandler):

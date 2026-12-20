@@ -24,50 +24,52 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+      - run: node test_groups191.js
       - name: Build installer and test bundled runtime
         shell: pwsh
         run: ./packaging/build-windows.ps1
-      - name: Install previous preview for in-place upgrade test
-        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release v1.9.0]')
+      - name: Install previous release for in-place upgrade test
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release v1.9.1]')
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
           $old = Join-Path $env:RUNNER_TEMP 'Miro-Previous-Preview'
-          gh run download 50635061064 --name Miro-Network-Pro-Setup-1.9-dev --dir $old --repo "${{ github.repository }}"
+          gh release download v1.9.0 --pattern Miro-Network-Pro-Setup-1.9.0.exe --dir $old --repo "${{ github.repository }}"
           if ($LASTEXITCODE -ne 0) { throw 'Previous installer download failed' }
-          $exe = Join-Path $old 'Miro-Network-Pro-Setup-1.9-dev.exe'
+          $exe = Join-Path $old 'Miro-Network-Pro-Setup-1.9.0.exe'
+          if ((Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5bed3a2322cf215767a1bb9379dd0a53317a8809de7589a13ec7f35156a18b01') { throw 'Previous installer checksum mismatch' }
           $target = Join-Path $env:RUNNER_TEMP 'Miro-Preview-Install'
-          $p = Start-Process $exe -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$target`"") -PassThru -Wait
+          $p = Start-Process $exe -WindowStyle Hidden -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$target`"") -PassThru -Wait
           if ($p.ExitCode -ne 0 -or !(Test-Path "$target\MiroNetworkPro.exe")) { throw 'Previous installer failed' }
-          & "$target\runtime\python.exe" -X utf8 -c "import sys; sys.path.insert(0,r'$target'); import update_check; assert update_check.VERSION == '1.9.0-dev'"
+          & "$target\runtime\python.exe" -X utf8 -c "import sys; sys.path.insert(0,r'$target'); import update_check; assert update_check.VERSION == '1.9.0'"
           if ($LASTEXITCODE -ne 0) { throw 'Previous version verification failed' }
       - name: Install, verify and uninstall in runner
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $target = Join-Path $env:RUNNER_TEMP 'Miro-Preview-Install'
-          $setup = Join-Path (Get-Location) 'dist\Miro-Network-Pro-Setup-1.9.0.exe'
-          $p = Start-Process $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$target`"") -PassThru -Wait
+          $setup = Join-Path (Get-Location) 'dist\Miro-Network-Pro-Setup-1.9.1.exe'
+          $p = Start-Process $setup -WindowStyle Hidden -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$target`"") -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Install failed: $($p.ExitCode)" }
           if (!(Test-Path "$target\MiroNetworkPro.exe")) { throw 'Launcher missing' }
           & "$target\runtime\python.exe" -X utf8 "$target\smoke_install.py"
           if ($LASTEXITCODE -ne 0) { throw 'Installed smoke test failed' }
-          $u = Start-Process "$target\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru -Wait
+          $u = Start-Process "$target\unins000.exe" -WindowStyle Hidden -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -PassThru -Wait
           if ($u.ExitCode -ne 0) { throw 'Uninstall failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: Miro-Network-Pro-Setup-1.9.0
+          name: Miro-Network-Pro-Setup-1.9.1
           path: |
-            dist/Miro-Network-Pro-Setup-1.9.0.exe
-            dist/Miro-Network-Pro-Setup-1.9.0.exe.sha256
+            dist/Miro-Network-Pro-Setup-1.9.1.exe
+            dist/Miro-Network-Pro-Setup-1.9.1.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
   publish:
     needs: build
-    if: github.ref == 'refs/heads/dev/1.9' && github.event_name == 'push' && contains(github.event.head_commit.message, '[release v1.9.0]')
+    if: github.ref == 'refs/heads/dev/1.9' && github.event_name == 'push' && contains(github.event.head_commit.message, '[release v1.9.1]')
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -76,7 +78,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: Miro-Network-Pro-Setup-1.9.0
+          name: Miro-Network-Pro-Setup-1.9.1
           path: release-assets
       - name: Publish only approved version
         env:
@@ -84,9 +86,9 @@ jobs:
         run: |
           set -euo pipefail
           cd release-assets
-          tr -d '\r' < Miro-Network-Pro-Setup-1.9.0.exe.sha256 | sha256sum -c -
-          if gh release view v1.9.0 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+          tr -d '\r' < Miro-Network-Pro-Setup-1.9.1.exe.sha256 | sha256sum -c -
+          if gh release view v1.9.1 --repo "${{ github.repository }}" >/dev/null 2>&1; then
             echo 'Release already exists; refusing to overwrite.'
             exit 1
           fi
-          gh release create v1.9.0 Miro-Network-Pro-Setup-1.9.0.exe Miro-Network-Pro-Setup-1.9.0.exe.sha256 --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Miro Network Pro 1.9.0" --notes-file ../RELEASE-1.9.0.md --latest
+          gh release create v1.9.1 Miro-Network-Pro-Setup-1.9.1.exe Miro-Network-Pro-Setup-1.9.1.exe.sha256 --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Miro Network Pro 1.9.1" --notes-file ../RELEASE-1.9.1.md --latest

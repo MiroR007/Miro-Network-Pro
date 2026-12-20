@@ -50,12 +50,32 @@ async function api(op,args={}){
  if(!res.ok)throw Error('افتح البرنامج من ملف التشغيل مجدداً');
  let r=await res.json();if(r.error)throw Error(r.error);return r
 }
-function save(){try{if(db.days)db.logs=db.logs.filter(l=>l.at>Date.now()-db.days*86400000);localStorage['net'+net.uid]=JSON.stringify(db)}catch{$('msg').textContent='تعذر حفظ السجل المحلي'}}
+let savedStateText='',savedStateUid='';
+function save(){
+ try{
+  if(db.days)db.logs=db.logs.filter(l=>l.at>Date.now()-db.days*86400000);
+  const data=JSON.stringify(db);
+  if(!window.demo&&(savedStateUid!==net.uid||savedStateText!==data)){
+   // A local, authenticated transaction must finish before the UI reports success.
+   const req=new XMLHttpRequest();
+   req.open('POST','/api',false);
+   req.setRequestHeader('X-Key',key);req.setRequestHeader('Content-Type','application/json');
+   req.send(JSON.stringify({op:'saveLocalState',sid:net.sid,state:db}));
+   if(req.status!==200||JSON.parse(req.responseText).saved!==true)throw Error('Local save failed');
+   savedStateUid=net.uid;savedStateText=data;
+  }
+  try{localStorage['net'+net.uid]=data}catch(e){if(window.demo)throw e}
+  return true
+ }catch(e){if($('msg'))$('msg').textContent='تعذر حفظ البيانات. أعد المحاولة.';return false}
+}
 function eventLog(d,type,silent=false){db.logs.unshift({silent,at:Math.max(Date.now(),(db.read||0)+1),name:title(d),id:id(d),type});db.logs.length=Math.min(5000,db.logs.length)}
 function apply(r){
  if(!net){const selected=$('known').value,alias=known[selected];
  if(alias&&alias.ip===r.ip&&!selected.startsWith('new')&&selected!==r.uid){api('logout').catch(()=>{});throw Error('هوية الراوتر مختلفة عن الشبكة المحفوظة. تحقق من اتصالك.')}
- db=JSON.parse(localStorage['net'+r.uid]||'null')||{logs:[],alias:{},rules:[],kids:[],seen:{},name:'شبكتي'};samples=[];
+ let old=null;try{old=JSON.parse(localStorage['net'+r.uid]||'null')}catch{}
+ db=r.localState||old||{logs:[],alias:{},rules:[],kids:[],seen:{},name:'شبكتي'};samples=[];
+ if(r.localState){savedStateUid=r.uid;savedStateText=JSON.stringify(r.localState)}
+ else{savedStateUid='';savedStateText=''}
  if(alias&&alias.ip===r.ip&&selected.startsWith('new')){db.name=alias.name;known[r.uid]=alias;delete known[selected]}
  }
  stamp=Date.now();stale=false;
@@ -90,7 +110,7 @@ for(let t of ['pointerdown','keydown','scroll'])addEventListener(t,()=>last=Date
 async function logout(){if(busy)return;speedRun?.abort();clearInterval(timer);busy=true;try{await api('logout')}finally{location.reload()}}
 async function refresh(auto=false){
  if(busy||!net||$('screenLock').open||$('miroDialog')?.open)return;busy=true;$('refreshBtn').disabled=true;$('refreshBtn').textContent='جارٍ التحديث…';const wasStale=stale;
- try{apply(await api('refresh'));if(!auto||wasStale)$('msg').textContent='';if(tab==='devices')list();else if(tab==='router')readRadios();else if(tab==='guest')wifiPage();else if(tab==='parental'&&!document.querySelector('.profiles[open]')&&!$('child').value)familyPanel();else if(tab==='logs')renderLogs();else if(['dashboard','stats','topology','notifications','diagnostics'].includes(tab))render()}
+ try{apply(await api('refresh'));if((!auto||wasStale)&&savedStateUid===net.uid&&savedStateText===JSON.stringify(db))$('msg').textContent='';if(tab==='devices')list();else if(tab==='router')readRadios();else if(tab==='guest')wifiPage();else if(tab==='parental'&&!document.querySelector('.profiles[open]')&&!$('child').value)familyPanel();else if(tab==='logs')renderLogs();else if(['dashboard','stats','topology','notifications','diagnostics'].includes(tab))render()}
  catch(e){stale=true;header();if(tab==='devices')list();else if(tab==='dashboard'||tab==='stats')render();$('msg').textContent=e.message}finally{busy=false;$('refreshBtn').disabled=false;$('refreshBtn').textContent='تحديث الأجهزة'}}
 async function showTab(t){if(tab==='speed'){if(t==='speed')return;speedRun?.abort()}if(tab==='filtering'&&t===tab)return;if(tab==='filtering'&&editing&&t!=='filtering'&&!await uiConfirm('تجاهل تعديلات المسودة؟'))return;tab=t;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===t||(x.dataset.tab==='settings'&&['notifications','router','security','backup','appearance','updates'].includes(t))));$('page').hidden=t==='filtering';$('filters').hidden=t!=='filtering';document.querySelector('main').scrollTop=0;render();$('settingsBack').hidden=!['notifications','router','security','backup','appearance','updates'].includes(t)}
 function logs(rows){return rows.map(l=>`<div class="rule-item"><strong data-no-i18n>${esc(l.name)}</strong><span ${l.source==='router'?'data-no-i18n':''}>${esc(l.type)}</span><small>${when(l.at)}</small></div>`).join('')||'لا توجد أحداث مطابقة'}
@@ -100,7 +120,7 @@ function pin(i){
  db.favorites=pinned(d)?db.favorites.filter(x=>x!==k):[...(db.favorites||[]),k];
  save();$('detail').close();if(tab==='devices')list();else render()
 }
-function details(i){if(busy)return;let d=net.devices[i];$('inside').innerHTML=`<div class="row spread"><h2>${identity(d)}</h2>${badge(d.online?'متصل':'غير متصل',d.online?'online':'offline')}</div><br><p dir="ltr">${esc(d.ip)} · ${esc(d.mac)}</p>${typePicker(d)}<p>الإنترنت · ${label(d)}</p>${meterInfo(d).html}<br><div class="row">${btn(pinned(d)?'إزالة التثبيت':'تثبيت في الأعلى','pin('+i+')')}${btn('تغيير الاسم' ,'renameDevice('+i+')')} ${btn(db.kids.includes(id(d))?'إزالة من الأطفال':'إضافة لمجموعة الأطفال','kid('+i+')')}${d.mac?btn('إعداد فلتر مواقع لهذا الجهاز','deviceRule('+i+')','btn-gold'):''}</div><br><h3>آخر نشاط مسجّل</h3><br>${logs(db.logs.filter(l=>l.id===id(d)).slice(0,20))}`;bindType(d);$('detail').showModal()}
+function details(i){if(busy)return;let d=net.devices[i];$('inside').innerHTML=`<div class="row spread"><h2>${identity(d)}</h2>${badge(d.online?'متصل':'غير متصل',d.online?'online':'offline')}</div><br><p dir="ltr">${esc(d.ip)} · ${esc(d.mac)}</p>${typePicker(d)}<p>الإنترنت · ${label(d)}</p>${meterInfo(d).html}<br><div class="row">${btn(pinned(d)?'إزالة التثبيت':'تثبيت في الأعلى','pin('+i+')')}${btn('تغيير الاسم' ,'renameDevice('+i+')')} ${btn(db.kids.includes(id(d))?'إزالة من الأطفال':'إضافة لمجموعة الأطفال','kid('+i+')')}${d.mac?btn('مجموعات الحجب','deviceGroups('+i+')','btn-gold')+btn('إعداد فلتر مواقع لهذا الجهاز','deviceRule('+i+')'):''}</div><br><h3>آخر نشاط مسجّل</h3><br>${logs(db.logs.filter(l=>l.id===id(d)).slice(0,20))}`;bindType(d);$('detail').showModal()}
 function kid(i){let k=id(net.devices[i]);db.kids=db.kids.includes(k)?db.kids.filter(a=>a!==k):db.kids.concat(k);save();$('detail').close();render()}
 async function renameDevice(i){let d=net.devices[i],v=await uiPrompt('تسمية محلية للجهاز',title(d));if(v?.trim()){db.alias[id(d)]=v.trim().slice(0,60);save();$('detail').close();render()}}
 function chooseFilter(f){$('f').value=f;list()}

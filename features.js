@@ -15,7 +15,7 @@ if(key){
 }
 function remember(){
  known[net.uid]={name:db.name,ip:net.ip,model:net.model,vpn:known[net.uid]?.vpn,remote:known[net.uid]?.remote||safeRemote($('loginRemoteUrl')?.value.trim()||'')||'',count:net.devices.length,rules:db.rules.length,logs:db.logs.length};
- localStorage.setItem('miroNetworks',JSON.stringify(known))
+ try{localStorage.setItem('miroNetworks',JSON.stringify(known))}catch{}
 }
 if(Object.keys(known).length){
  $('known').hidden=false;
@@ -77,7 +77,7 @@ function routerLink(){return `<a href="http://${esc(net.ip)}/#/filter" target="_
 function extra(t){
  let box=body=>'<div class="card">'+body+'</div>';
  if(t==='backup')return box('<h2>نسخة مشفّرة لهذه الشبكة</h2><p>تشمل السجل والأسماء والمجموعات ومسودات المواقع وتقديرات الاستهلاك. لا تتضمن كلمة مرور الراوتر أو إعداداته.</p><input class="input" type="password" id="phrase" autocomplete="new-password" placeholder="عبارة من ١٢ حرفاً على الأقل"><br><br>'+btn('حفظ نسخة','backup(false)','btn-gold')+' <input id="restoreFile" type="file" accept=".miro" hidden onchange="backup(true)">'+btn('استعادة نسخة',"document.getElementById('restoreFile').click()"));
- if(t==='security')return box('<div class="card-title">🔐 قفل الجلسة الحالية</div><p>اختر رمزاً مؤقتاً من ٦ إلى ١٢ رقماً لقفل هذه الجلسة. ينتهي الرمز عند الخروج. هذا القفل لا يشفّر سجل المتصفح.</p><div class="toolbar"><input id="sessionCode" class="input" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="رمز مؤقت">'+btn('قفل الآن','sessionPin(false)','btn-gold')+'</div><div class="switch-row">إنهاء الجلسة بعد ١٤ دقيقة من الخمول'+btn('إنهاء الجلسة','logout()')+'</div>')
+ if(t==='security')return sessionPanel()
  return card(net.model,net.version)+box(`<a href="http://${esc(net.ip)}/" target="_blank" rel="noopener noreferrer">إعدادات الراوتر ↗</a>`)+box(routerLink())
 }
 let targets=[],profiles=[],selectedLocalRule=null;
@@ -125,7 +125,7 @@ async function backup(restore){
  if((x.removed&&!Array.isArray(x.removed))||(x.favorites&&!Array.isArray(x.favorites))||typeof x.name!=='string'||!Array.isArray(x.logs)||!x.logs.every(l=>Number.isFinite(l.at)&&typeof l.type==='string')||!Array.isArray(x.kids)||!Array.isArray(x.rules)||!x.rules.every(r=>Array.isArray(r.ids)&&typeof r.domain==='string')||!x.seen||!x.alias||![0,7,30,90].includes(x.days||0))throw Error();
  if(!await uiConfirm('استبدال الأسماء والسجلات والمسودات المحلية بالنسخة المحفوظة؟'))return;
  for(let d of net.devices)x.seen[id(d)]=db.seen[id(d)];
- localStorage['net'+net.uid]=JSON.stringify(x);db=x;save();remember();header();uiAlert('تمت الاستعادة')
+ const previous=db;db=x;if(!save()){db=previous;throw Error('Local save failed')}remember();header();uiAlert('تمت الاستعادة')
  }
  pass.value=''
  }catch{uiAlert('تعذّرت العملية. تأكد من عبارة التشفير والشبكة والملف ومساحة التخزين.')}finally{file.value='';busy=false}
@@ -138,8 +138,9 @@ async function archive(i,undo=false){
  if(!rows.length)return uiAlert('لا توجد أجهزة مطابقة');
  if(!undo&&!await uiConfirm('حذف '+(i<0?rows.length+' من الأجهزة غير المتصلة':title(rows[0]))+' من قائمة البرنامج؟ يبقى السجل محفوظاً ويعود الجهاز عند اتصاله. لن تتغير إعدادات الراوتر.'))return;
  const keys=new Set(rows.map(id));
+ const before=db.removed;
  db.removed=undo?(db.removed||[]).filter(k=>!keys.has(k)):[...new Set([...(db.removed||[]),...keys])];
- save();list()
+ if(!save()){db.removed=before;return uiAlert('تعذر حفظ البيانات. أعد المحاولة.')}list()
 }
 function ingest(d){
  const m=d.meter;if(!m||!d.mac)return;
@@ -368,13 +369,14 @@ function mapDevices(){
 
 async function sessionPin(unlock){
  if(busy)return;
- const el=$(unlock?'unlockCode':'sessionCode'),code=el.value;
+ const el=$(unlock?'unlockCode':'sessionCode'),code=el.value.replace(/[٠-٩]/g,x=>String(x.charCodeAt(0)-1632));
+ if(!unlock&&!/^[0-9]{6,12}$/.test(code)){ $('pinError').textContent='أدخل من ٦ إلى ١٢ رقماً';el.focus();return }
  busy=true;
  try{
  await api(unlock?'unlock':'lock',{code});el.value='';$('lockMsg').textContent='';
  if(unlock){$('screenLock').close();last=Date.now();$('appFrame').hidden=false}
  else{$('appFrame').hidden=true;$('screenLock').showModal();$('unlockCode').focus()}
- }catch(e){$(unlock?'lockMsg':'msg').textContent=e.message}finally{busy=false}
+ }catch(e){$(unlock?'lockMsg':'pinError').textContent=e.message}finally{busy=false}
 }
 async function readRadios(){
  const box=$('radioInfo');box.textContent='جارٍ قراءة إعدادات الشبكات اللاسلكية…';
@@ -429,7 +431,7 @@ async function wifiPage(){
  const area=$('wifiBody'),guest=tab==='guest';
  area.textContent='جارٍ قراءة الشبكات…';
  try{
- const {rows,plan}=await api('radios');
+ const {rows,plan,wiredReady}=await api('radios',{checkCable:!guest});
  if(area!==$('wifiBody'))return;
  const choices=rows.filter(x=>x.role===(guest?'guest':'normal'));
  if(!choices.length){area.innerHTML='<div class="card-title">'+(guest?'شبكة الضيوف غير مؤكدة':'الشبكة الرئيسية غير مؤكدة')+'</div><p>لم يؤكد الراوتر نوع الشبكة، لذلك تم تعطيل التحكم حفاظاً على الاتصال.</p><p class="muted">افتح إعدادات FRITZ!Box ← WLAN ← Gastzugang للتحقق من شبكة الضيوف.</p><details><summary>القراءات المتاحة للتشخيص</summary>'+rows.map(wirelessRow).join('')+'</details>';return}
@@ -448,6 +450,10 @@ async function wifiPage(){
  <button id="planBtn" class="btn ${plan?'btn-danger':'btn-gold'}">${plan?'إلغاء الجدول وإعادة الشبكات التي أوقفها':'تفعيل التوقيت اليومي'}</button>`);
  for(const el of [$('offTime'),$('onTime')]){el.disabled=!!plan;el.oninput=previewWindow}
  previewWindow();
+ if(!plan&&wiredReady!==true){
+  $('planBtn').disabled=true;
+  $('planBtn').insertAdjacentHTML('beforebegin','<section class="lanHelp"><strong>لم يتأكد اتصال الكابل</strong><p>إذا أوقف الكمبيوتر الواي فاي، رح يفقد الاتصال بالراوتر وما بيقدر يشغّله من جديد. للجدولة بدون كابل، افتح صفحة الراوتر واختر WLAN ← Zeitschaltung.</p><div class="toolbar"><a class="btn btn-gold" target="_blank" rel="noopener noreferrer" href="http://'+esc(net.ip)+'/">فتح صفحة الراوتر</a>'+btn('إعادة فحص الكابل','wifiPage()')+'</div></section>');
+ }
  $('planBtn').onclick=()=>{
  const off=asMinutes($('offTime').value),on=asMinutes($('onTime').value);
  if(!plan&&(!Number.isFinite(off+on)||off===on))return uiAlert('اختر وقتين مختلفين');
@@ -762,11 +768,11 @@ function domainList(text){
 }
 function parseList(text){return domainList(text.split(/\r?\n/).map(x=>x.split('#')[0].trim()).join('\n'))}
 function catDomains(c){return [...new Set([...(c.manual||[]),...(c.fetched||[])])].filter(x=>!(c.excluded||[]).includes(x)).sort()}
-let proFilterTab='sites';
+let proFilterTab='categories';
 function filterWorkspace(){
  const filters=$('filters');if(!$('proFilterNav')){
   const host=document.createElement('div');host.id='proFilterNav';filters.insertBefore(host,$('filterContent'));
-  host.innerHTML='<div id="filterSummary" class="pro-event-summary"></div><div class="pro-tabs">'+[['sites','المواقع والقواعد'],['categories','التصنيفات'],['devices','الأجهزة والمجموعات'],['schedule','الجدولة'],['exceptions','الاستثناءات'],['history','سجل الحجب'],['sources','مصادر القوائم']].map(([k,t])=>'<button class="btn" data-policy="'+k+'" onclick="filterTab(\''+k+'\')">'+t+'</button>').join('')+'</div><div id="policyPanel"></div>';
+  host.innerHTML='<div id="filterSummary" class="pro-event-summary"></div><div class="pro-tabs">'+[['categories','مجموعات الحجب'],['sites','المواقع والقواعد'],['devices','الأجهزة والمجموعات'],['schedule','الجدولة'],['exceptions','الاستثناءات'],['history','سجل الحجب'],['sources','مصادر القوائم']].map(([k,t])=>'<button class="btn" data-policy="'+k+'" onclick="filterTab(\''+k+'\')">'+t+'</button>').join('')+'</div><div id="policyPanel"></div>';
   $('newDomain').outerHTML='<textarea class="input" dir="ltr" id="newDomain" rows="3" placeholder="example.com · موقع بكل سطر"></textarea>';
   $('newSchedule').insertAdjacentHTML('beforeend','<option value="custom">فترة مخصصة</option>');
   $('newSchedule').onchange=()=>{$('customPolicyTime').hidden=$('newSchedule').value!=='custom'};
@@ -778,9 +784,9 @@ function filterWorkspace(){
 function updateCategories(){const old=$('newCategory').value;$('newCategory').innerHTML=Object.keys(categoryData()).map(c=>'<option value="'+esc(c)+'" '+(Object.hasOwn(defaultCategories,c)?'':'data-no-i18n')+'>'+esc(c)+'</option>').join('');if(Object.hasOwn(categoryData(),old))$('newCategory').value=old}
 function filterTab(t){proFilterTab=t;$('filterContent').hidden=t!=='sites';$('policyPanel').hidden=t==='sites';document.querySelectorAll('[data-policy]').forEach(x=>x.classList.toggle('active',x.dataset.policy===t));filterSummary();
  const panel=$('policyPanel'),cats=Object.entries(categoryData());
- if(t==='categories')panel.innerHTML='<div class="card"><div class="row spread"><h3>مكتبة التصنيفات</h3>'+btn('تصنيف جديد','newCat()','btn-gold')+'</div><div class="pro-cat-grid">'+cats.map(([n,c],i)=>'<div class="pro-mini"><strong '+(Object.hasOwn(defaultCategories,n)?'':'data-no-i18n')+'>'+esc(n)+'</strong><p>'+catDomains(c).length+' موقع</p>'+btn('إدارة المواقع','editCat('+i+')')+btn('إعداد قاعدة','categoryRule('+i+')','btn-gold')+'</div>').join('')+'</div></div>';
+ if(t==='categories')renderBlockGroups(panel,cats);
  if(t==='sources')panel.innerHTML='<div class="card"><h3>مصادر القوائم</h3><p class="muted">ملفات TXT من GitHub Raw أو استيراد محلي. التحديث يغيّر المكتبة فقط، ولا يغيّر الراوتر أو القواعد المحفوظة تلقائياً.</p><div class="pro-cat-grid">'+cats.map(([n,c],i)=>'<div class="pro-mini"><strong '+(Object.hasOwn(defaultCategories,n)?'':'data-no-i18n')+'>'+esc(n)+'</strong><small>'+esc(c.url||'لا يوجد مصدر خارجي')+'</small><p>'+esc(c.status||'لم يتم التحديث')+(c.updated?' · '+esc(when(c.updated)):'')+'</p>'+btn('إعداد المصدر','sourceSettings('+i+')')+btn('تحديث الآن','updateSource('+i+')')+'</div>').join('')+'</div></div>';
- if(t==='devices')panel.innerHTML='<div class="card"><h3>الأجهزة والقواعد المرتبطة</h3>'+net.devices.filter(d=>!removed(d)&&d.mac).map(d=>'<div class="switch-row"><strong>'+identity(d)+'</strong><span>'+db.rules.filter(r=>!r.ids.length||r.ids.includes(id(d))).length+' قاعدة محلية</span>'+btn('إضافة قاعدة','deviceRule('+net.devices.indexOf(d)+')')+'</div>').join('')+'</div>';
+ if(t==='devices')panel.innerHTML=groupTable()
  if(t==='schedule'||t==='exceptions')panel.innerHTML='<div class="card"><h3>'+(t==='schedule'?'جداول القواعد المحلية':'استثناءات المواقع المحلية')+'</h3>'+db.rules.map((r,i)=>({r,i})).filter(({r})=>t==='schedule'?r.time!=='حجب دائم (24/7)':r.action==='allow').map(({r,i})=>'<div class="switch-row"><strong>'+esc(r.domain)+'</strong><span>'+esc(r.time)+'</span>'+btn('تعديل','openRule('+i+')')+'</div>').join('')+'</div>';
  if(t==='history')panel.innerHTML='<div class="card"><div class="row spread"><h3>أحداث الفلترة المسجلة</h3>'+btn('السجل الكامل',"showTab('logs')")+'</div>'+logs(db.logs.filter(l=>eventKind(l)==='site_block').slice(0,100))+'</div>';
 }
@@ -789,9 +795,9 @@ async function newCat(){const n=(await uiPrompt('اسم التصنيف'))?.trim(
 function catAt(i){return Object.entries(categoryData())[i]}
 function editCat(i){const [n,c]=catAt(i);popup('<h2 '+(Object.hasOwn(defaultCategories,n)?'':'data-no-i18n')+'>'+esc(n)+'</h2><p>'+catDomains(c).length+' موقع · يمكن تعديل القائمة المجمعة محلياً</p><textarea id="catText" class="input" dir="ltr" rows="14" style="width:100%">'+esc(catDomains(c).join('\n'))+'</textarea><div class="row"><input type="file" id="catFile" accept=".txt,.csv" onchange="importCatFile()">'+btn('حفظ القائمة','saveCat('+i+')','btn-gold')+btn('تصدير','exportCat('+i+')')+'</div>')}
 async function importCatFile(){const f=$('catFile').files[0];if(!f||f.size>1000000)return uiAlert('الحد الأقصى للملف 1 MB');$('catText').value+='\n'+(await f.text())}
-function saveCat(i){const [n,c]=catAt(i),list=parseList($('catText').value);if(list.length>10000)return uiAlert('حد التصنيف 10000 موقع');if(Object.values(categoryData()).reduce((a,x)=>a+(x===c?0:catDomains(x).length),0)+list.length>20000)return uiAlert('حد المكتبة 20000 موقع');c.manual=list.filter(x=>!c.fetched.includes(x));c.excluded=c.fetched.filter(x=>!list.includes(x));save();$('detail').close();filterTab('categories')}
+function saveCat(i){const [n,c]=catAt(i),list=parseList($('catText').value);if(list.length>10000)return uiAlert('حد التصنيف 10000 موقع');if(Object.values(categoryData()).reduce((a,x)=>a+(x===c?0:catDomains(x).length),0)+list.length>20000)return uiAlert('حد المكتبة 20000 موقع');const before={manual:c.manual,excluded:c.excluded};c.manual=list.filter(x=>!c.fetched.includes(x));c.excluded=c.fetched.filter(x=>!list.includes(x));if(!save()){Object.assign(c,before);return uiAlert('تعذر حفظ البيانات. أعد المحاولة.')}$('detail').close();filterTab('categories')}
 function exportCat(i){downloadLocal('Miro-category.txt',catDomains(catAt(i)[1]).join('\n'),'text/plain')}
-function categoryRule(i){const [n,c]=catAt(i),list=catDomains(c);if(!list.length)return uiAlert('أضف مواقع إلى التصنيف أولاً');if(list.length>100)return uiAlert('اختر حتى 100 موقع في القاعدة الواحدة لتجنب تجاوز سعة التخزين');filterTab('sites');resetRule();$('newCategory').value=n;$('newDomain').value=list.join('\n');$('newDomain').focus()}
+function categoryRule(i){const [n,c]=catAt(i),list=catDomains(c);if(!list.length)return uiAlert('أضف مواقع إلى التصنيف أولاً');if(list.length>500)return uiAlert('اختر حتى 500 موقع في القاعدة الواحدة');filterTab('sites');resetRule();$('newCategory').value=n;$('newDomain').value=list.join('\n');$('newDomain').focus()}
 function openRule(i){filterTab('sites');editRule(i)}
 function sourceURL(raw){if(!raw)return '';try{const u=new URL(raw);return u.protocol==='https:'&&u.hostname==='raw.githubusercontent.com'&&!u.port&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/[\w.-]+\/[\w.-]+\/[\w./-]+\.txt$/.test(u.pathname)?u.href:null}catch{return null}}
 function sourceSettings(i){const [n,c]=catAt(i);popup('<h2>مصدر '+esc(n)+'</h2><p>اختر قائمة نصية مجانية مرخّصة. مصدر جاهز للتواصل الاجتماعي: <a target="_blank" rel="noopener noreferrer" href="https://github.com/hagezi/dns-blocklists">HaGeZi</a>. راجع الترخيص والمحتوى قبل الاستخدام.</p><input class="input" id="sourceURL" dir="ltr" style="width:100%" value="'+esc(c.url||'')+'" placeholder="https://raw.githubusercontent.com/.../list.txt"><button class="btn" onclick="document.getElementById(&quot;sourceURL&quot;).value=&quot;https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/social-onlydomains.txt&quot;">اختيار HaGeZi Social (GPL-3.0)</button><label>التحديث <select class="select" id="sourceHours">'+[0,24,168,720].map(h=>'<option value="'+h+'" '+(h===(c.hours||0)?'selected':'')+'>'+({0:'يدوي',24:'يومي',168:'أسبوعي',720:'شهري'})[h]+'</option>').join('')+'</select></label>'+btn('حفظ المصدر','saveSource('+i+')','btn-gold'))}
@@ -808,7 +814,7 @@ function refreshDueSources(){if(sourceBusy)return;const i=Object.values(category
 resetRule=function(){baseReset();if($('policyPriority'))$('policyPriority').value='0';if($('customPolicyTime'))$('customPolicyTime').hidden=true;if($('newSchedule').value==='custom')$('newSchedule').selectedIndex=0};
 editRule=function(i){baseEdit(i);const r=db.rules[i];if($('policyPriority'))$('policyPriority').value=String(r.priority||0);if(r.custom&&$('customPolicyTime')){$('newSchedule').value='custom';$('customPolicyTime').hidden=false;$('policyStart').value=r.custom.start;$('policyEnd').value=r.custom.end;document.querySelectorAll('[name=policyDay]').forEach(x=>x.checked=r.custom.days.includes(+x.value))}};
 addFilterRule=async function(){
- const domains=domainList($('newDomain').value);if(!domains.length||domains.length>100)return uiAlert('أدخل من 1 إلى 100 اسم موقع صحيح');
+ const domains=domainList($('newDomain').value);if(!domains.length||domains.length>500)return uiAlert('أدخل من 1 إلى 500 اسم موقع صحيح');
  const all=document.querySelector('[name=targetScope]:checked').value==='all',ids=all?[]:[...document.querySelectorAll('#filterDevicePicker input:checked')].map(x=>x.value);
  if(!all&&!ids.length)return uiAlert('اختر جهازاً واحداً على الأقل');
  if(editing&&domains.length!==1)return uiAlert('تعديل قاعدة واحدة يقبل موقعاً واحداً');
@@ -819,8 +825,11 @@ addFilterRule=async function(){
  if(db.rules.some(r=>overlaps(r)&&r.action===action&&r.time===time))return uiAlert('توجد قاعدة مطابقة، عدّلها أولاً');
  if(db.rules.some(r=>overlaps(r)&&r.action!==action)&&!await uiConfirm('يوجد تعارض في الحجب والسماح لنفس الموقع والأجهزة. الأولوية محلية ولا يتأكد تطبيقها في الراوتر. حفظ المسودة؟'))return;
  const entries=domains.map(domain=>({domain,ids,action,cat,time,priority,custom,at:Date.now()}));
+ const oldRules=db.rules.slice(),oldLogs=db.logs.slice();
  if(editing)db.rules[db.rules.indexOf(editing)]=entries[0];else db.rules.unshift(...entries);
- eventLog({name:domains.length===1?domains[0]:cat+' ('+domains.length+')'},'حفظ مسودة موقع');save();header();resetRule();$('ruleQuery').value='';rules()
+ eventLog({name:domains.length===1?domains[0]:cat+' ('+domains.length+')'},'حفظ مسودة موقع');
+ if(!save()){db.rules=oldRules;db.logs=oldLogs;return uiAlert('تعذر حفظ البيانات. أعد المحاولة.')}
+ header();resetRule();$('ruleQuery').value='';rules()
 };
 rules=function(){
  const q=$('ruleQuery').value.trim().toLowerCase();
@@ -849,3 +858,106 @@ window.miroLanguageChanged=()=>{
   else if(tab==='devices'&&$('q'))list();
  }catch(e){console.warn('Locale refresh:',e.message)}
 };
+
+// Each category is a reusable local policy group, not a claimed router rule.
+function blockGroup(c){return c.group||{ids:[],all:false,period:'always',start:'22:00',end:'06:00'}}
+function groupDevices(g){return net.devices.filter(d=>d.mac&&!removed(d)&&(g.all||g.ids.includes(id(d))))}
+function groupStatus(c){const g=blockGroup(c);return catDomains(c).length&&(g.all||g.ids.length)?'بانتظار التطبيق':'غير مكتملة'}
+function renderBlockGroups(panel,cats){
+ panel.innerHTML='<div class="card"><div class="row spread"><h3>مجموعات الحجب</h3>'+btn('مجموعة جديدة','newCat()','btn-gold')+'</div><p class="muted">اختر مجموعة، أضف المواقع والأجهزة، ثم تابع إعداد الحجب في الراوتر.</p><div class="pro-cat-grid">'+cats.map(([n,c],i)=>{
+  const g=blockGroup(c),count=g.all?'كل الأجهزة':String(g.ids.length);
+  return '<article class="pro-mini"><div class="row spread"><strong '+(Object.hasOwn(defaultCategories,n)?'':'data-no-i18n')+'>'+esc(n)+'</strong>'+badge(groupStatus(c),'amber')+'</div><div class="row spread"><div><small>المواقع</small><h2>'+catDomains(c).length+'</h2></div><div><small>الأجهزة</small><h2>'+esc(count)+'</h2></div></div><p class="muted">'+(g.period==='custom'?esc(g.start+' – '+g.end):'طوال اليوم')+'</p><div class="toolbar">'+btn('إدارة المجموعة','manageGroup('+i+')','btn-gold')+btn('تطبيق الحجب','applyGroup('+i+')')+'</div></article>'
+ }).join('')+'</div></div>'
+}
+function groupName(n){return '<span '+(Object.hasOwn(defaultCategories,n)?'':'data-no-i18n')+'>'+esc(n)+'</span>'}
+function memberships(k){return Object.entries(categoryData()).filter(([,c])=>{const g=blockGroup(c);return g.all||g.ids.includes(k)})}
+function groupTable(){
+ const rows=net.devices.map((d,i)=>({d,i})).filter(({d})=>d.mac&&!removed(d));
+ return '<div class="card"><div class="row spread"><h3>الأجهزة والمجموعات</h3><input class="input" placeholder="ابحث باسم الجهاز أو عنوانه" oninput="filterGroupRows(this.value)"></div><div class="gTable"><div class="gRow gHead"><span>الجهاز</span><span>مجموعات الحجب</span><span>قواعد فردية</span><span>إجراءات</span></div>'+rows.map(({d,i})=>{
+  const groups=memberships(id(d)),count=db.rules.filter(r=>!r.ids.length||r.ids.includes(id(d))).length;
+  return '<div class="gRow" data-search="'+esc([title(d),d.name,d.ip,d.mac,...groups.map(x=>x[0])].join(' ').toLowerCase())+'"><div>'+identity(d)+'<br><small dir="ltr">'+esc(d.ip||d.mac)+'</small></div><div class="gTags">'+(groups.map(([n])=>'<span class="gTag">'+groupName(n)+'</span>').join('')||'<small>لا توجد مجموعات</small>')+'</div><div class="gCount"><small>قواعد فردية</small> '+count+'</div><div class="gActions">'+btn(groups.length?'تعديل المجموعات':'إضافة لمجموعة','deviceGroups('+i+')','btn-gold')+btn('إضافة قاعدة','deviceRule('+i+')')+'</div></div>'
+ }).join('')+'</div><p id="gEmpty" '+(rows.length?'hidden':'')+'>لا توجد أجهزة مطابقة</p></div>'
+}
+function filterGroupRows(q){
+ let visible=0;for(const row of document.querySelectorAll('.gRow[data-search]')){row.hidden=!row.dataset.search.includes(q.trim().toLowerCase());if(!row.hidden)visible++}
+ $('gEmpty').hidden=!!visible
+}
+function groupSelection(g){
+ const current=net.devices.filter(d=>d.mac&&!removed(d)),knownIds=new Set(current.map(id));
+ function choice(k,d){
+  return '<label class="gChoice" data-search="'+esc([k,d?title(d):db.alias[k],d?.ip,d?.name].join(' ').toLowerCase())+'"><input type="checkbox" name="groupDevice" value="'+esc(k)+'" '+(g.ids.includes(k)?'checked':'')+' onchange="groupCount()"><span>'+(d?identity(d):'<bdi>'+esc(db.alias[k]||k)+'</bdi>')+'<br><small dir="ltr">'+esc(d?.ip||k)+'</small></span>'+badge(d?.online?'متصل':'غير متصل',d?.online?'online':'offline')+'</label>'
+ }
+ return current.map(d=>choice(id(d),d)).join('')+g.ids.filter(k=>!knownIds.has(k)).map(k=>choice(k)).join('')
+}
+function manageGroup(i){
+ const [n,c]=catAt(i),g=blockGroup(c),sites=catDomains(c);
+ popup('<div class="gEditor"><header><h2>'+groupName(n)+'</h2>'+badge(groupStatus(c),'amber')+'</header><div class="gBody"><section><div class="row spread"><h3>إضافة أجهزة للمجموعة</h3><b id="gSelected" aria-live="polite"></b></div><div class="gTools"><input class="input" id="groupSearch" placeholder="ابحث باسم الجهاز أو عنوانه" oninput="groupSearch()"><label><input id="groupAll" type="checkbox" '+(g.all?'checked':'')+' onchange="groupScope()"> كل الأجهزة</label></div><div id="groupPicker">'+groupSelection(g)+'</div><p id="groupEmpty" hidden>لا توجد أجهزة مطابقة</p><p id="groupAllNote" hidden>تشمل المجموعة كل الأجهزة الحالية والجديدة.</p></section>'+
+ '<section><div class="row spread"><h3>المواقع</h3><b id="siteCount">'+sites.length+'</b></div><textarea class="input" dir="ltr" id="groupSites" rows="6" oninput="updateSiteCount()" placeholder="example.com · موقع بكل سطر">'+esc(sites.join('\n'))+'</textarea><div class="toolbar"><input hidden type="file" id="groupFile" accept=".txt,.csv" onchange="readGroupFile(this)">'+btn('استيراد ملف',"$('groupFile').click()")+btn('تصدير','exportGroupDraft()')+'</div>'+
+ '<h3>وقت الحجب</h3><select id="groupPeriod" class="select" onchange="groupPeriod()"><option value="always" '+(g.period!=='custom'?'selected':'')+'>طوال اليوم</option><option value="custom" '+(g.period==='custom'?'selected':'')+'>فترة مخصصة</option></select><div id="groupTimes" class="row"><label>من <input id="groupStart" type="time" class="input" value="'+esc(g.start)+'"></label><label>إلى <input id="groupEnd" type="time" class="input" value="'+esc(g.end)+'"></label></div></section></div>'+
+ '<footer><small>حفظ المجموعة محلياً لا يغيّر الراوتر.</small><div class="toolbar">'+btn('إلغاء',"$('detail').close()")+'<button class="btn btn-gold" id="groupSave" onclick="saveBlockGroup('+i+')">حفظ المجموعة</button></div></footer></div>');
+ groupScope();groupPeriod()
+}
+function groupCount(){$('gSelected').textContent=$('groupAll').checked?'كل الأجهزة':document.querySelectorAll('[name=groupDevice]:checked').length+' / '+document.querySelectorAll('[name=groupDevice]').length}
+function groupScope(){const all=$('groupAll').checked;$('groupPicker').hidden=all;$('groupSearch').disabled=all;$('groupAllNote').hidden=!all;groupSearch();groupCount()}
+function groupPeriod(){$('groupTimes').hidden=$('groupPeriod').value!=='custom'}
+function groupSearch(){const q=$('groupSearch').value.trim().toLowerCase();let shown=0;for(const row of $('groupPicker').children){row.hidden=!row.dataset.search.includes(q);if(!row.hidden)shown++}$('groupEmpty').hidden=!!shown||$('groupAll').checked}
+function updateSiteCount(){$('siteCount').textContent=parseList($('groupSites').value).length}
+function exportGroupDraft(){downloadLocal('Miro-category.txt',parseList($('groupSites').value).join('\n'),'text/plain')}
+async function readGroupFile(input){
+ const f=input.files[0],box=$('groupSites'),saveButton=$('groupSave');if(!f)return;
+ input.value='';if(f.size>1000000)return uiAlert('الحد الأقصى للملف 1 MB');
+ input.disabled=saveButton.disabled=true;
+ try{
+  const data=await f.text();if($('groupSites')!==box)return;
+  const incoming=parseList(data.replace(/"/g,''));
+  if(!incoming.length)return uiAlert('أدخل اسم موقع صحيح');
+  box.value=[...new Set([...parseList(box.value),...incoming])].join('\n');updateSiteCount()
+ }catch{uiAlert('تعذّر قراءة الملف')}finally{input.disabled=saveButton.disabled=false}
+}
+function saveBlockGroup(i){
+ const c=catAt(i)[1],old={...c};
+ const g={all:$('groupAll').checked,ids:[...document.querySelectorAll('[name=groupDevice]:checked')].map(x=>x.value),period:$('groupPeriod').value,start:$('groupStart').value,end:$('groupEnd').value};
+ if(g.period==='custom'&&(!g.start||!g.end||g.start===g.end))return uiAlert('اختر وقتين مختلفين');
+ if($('groupSites')){
+  const raw=$('groupSites').value,list=parseList(raw);
+  if(raw.trim()&&!list.length)return uiAlert('أدخل اسم موقع صحيح');
+  if(list.length>10000)return uiAlert('حد التصنيف 10000 موقع');
+  if(Object.values(categoryData()).reduce((a,x)=>a+(x===c?0:catDomains(x).length),0)+list.length>20000)return uiAlert('حد المكتبة 20000 موقع');
+  const fetched=new Set(c.fetched||[]),keep=new Set(list);
+  c.manual=list.filter(x=>!fetched.has(x));c.excluded=[...fetched].filter(x=>!keep.has(x))
+ }
+ c.group=g;if(!save()){for(const k of Object.keys(c))if(!Object.hasOwn(old,k))delete c[k];Object.assign(c,old);return uiAlert('تعذر حفظ البيانات. أعد المحاولة.')}
+ $('detail').close();filterTab('categories')
+}
+function deviceGroups(i){
+ const d=net.devices[i];if(!d?.mac||removed(d))return uiAlert('استعد الجهاز من القائمة المحذوفة أولاً');
+ const k=id(d),cats=Object.entries(categoryData());
+ popup('<div class="gEditor"><header><h2>مجموعات الحجب</h2>'+identity(d)+'</header><div class="gChoices">'+cats.map(([n,c],j)=>{const g=blockGroup(c);return '<label class="gChoice"><input type="checkbox" name="deviceGroup" value="'+j+'" '+(g.all||g.ids.includes(k)?'checked':'')+' '+(g.all?'disabled':'')+'><span>'+groupName(n)+(g.all?'<br><small>كل الأجهزة</small>':'')+'</span><b>'+catDomains(c).length+'</b></label>'}).join('')+'</div><footer><small>حفظ المجموعة محلياً لا يغيّر الراوتر.</small><div class="toolbar">'+btn('إلغاء',"$('detail').close()")+btn('حفظ المجموعة','saveDeviceGroups('+i+')','btn-gold')+'</div></footer></div>')
+}
+function sessionPanel(){
+ return '<div class="sessionGrid"><section class="card"><h3>قفل الجلسة الحالية</h3><p>اختر رمزاً مؤقتاً من ٦ إلى ١٢ رقماً. ينتهي الرمز عند الخروج.</p><div class="toolbar"><input id="sessionCode" class="input" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="رمز مؤقت" onkeydown="if(event.key===\'Enter\')sessionPin(false)">'+btn('قفل الآن','sessionPin(false)','btn-gold')+'</div><div id="pinError" role="alert"></div><small>قفل الشاشة لا يشفّر البيانات المحلية.</small></section><section class="card"><h3>إنهاء الجلسة</h3><p>إنهاء الجلسة بعد ١٤ دقيقة من الخمول</p><p class="muted">ستحتاج إلى تسجيل الدخول مجدداً.</p>'+btn('إنهاء الجلسة','logout()','btn-danger')+'</section></div>'
+}
+
+function saveDeviceGroups(i){
+ const d=net.devices[i];if(!d?.mac)return;const k=id(d),cats=Object.values(categoryData()),before=cats.map(c=>c.group);
+ const selected=new Set([...document.querySelectorAll('[name=deviceGroup]:checked')].map(x=>+x.value));
+ cats.forEach((c,j)=>{const g=blockGroup(c);if(!g.all)c.group={...g,ids:[...new Set(g.ids.filter(x=>x!==k).concat(selected.has(j)?[k]:[]))]}});
+ if(!save()){cats.forEach((c,j)=>{if(before[j])c.group=before[j];else delete c.group});return uiAlert('تعذر حفظ البيانات. أعد المحاولة.')}
+ $('detail').close();if(tab==='filtering')filterTab('devices');else render()
+}
+function applyGroup(i){
+ const [n,c]=catAt(i),g=blockGroup(c),domains=catDomains(c);
+ if(!domains.length||(!g.all&&!g.ids.length))return manageGroup(i);
+ if(domains.length>500)return uiAlert('قائمة FRITZ!Box تقبل 500 موقع فقط. قلّل حجم المجموعة قبل التطبيق.');
+ popup('<h2>تطبيق الحجب</h2>'+badge('بانتظار التطبيق','amber')+'<p>الراوتر يستخدم قائمة حجب مشتركة بين ملفات الوصول. لا يمكن للبرنامج تأكيد حجب مواقع مختلفة لكل مجموعة أو تطبيق توقيتها تلقائياً.</p><h3>1. أضف المواقع إلى قائمة الراوتر</h3><textarea class="input" id="applyGroupDomains" dir="ltr" rows="7" style="width:100%" readonly>'+esc(domains.join('\n'))+'</textarea><div class="toolbar">'+btn('تحديد النص',"$('applyGroupDomains').select()")+btn('تصدير','exportCat('+i+')')+routerLink()+'</div><h3>2. اربط الأجهزة بملف الوصول المناسب</h3><p class="muted">فعّل حجب المواقع في ملف الوصول واضبط الوقت فيه أولاً. تعيين الملف يستبدل القيود السابقة للجهاز.</p><div class="toolbar">'+btn('ربط جهاز بملف وصول','linkGroupProfile('+i+')','btn-gold')+'</div><p>تحقق من الحجب على الجهاز نفسه بعد التطبيق.</p>')
+}
+async function linkGroupProfile(i){
+ if(window.demo||busy||stale)return uiAlert('حدّث القائمة بعد اكتمال الاتصال');
+ const c=catAt(i)[1],g=blockGroup(c);selectedLocalRule=null;
+ targets=groupDevices(g).filter(d=>d.online&&d.ip&&d.mac);
+ if(!targets.length)return uiAlert('لا يوجد جهاز محدد متصل حالياً');
+ busy=true;try{
+  profiles=(await api('profiles')).rows;if(!profiles.length)throw Error('لا يوجد ملف وصول متاح');
+  popup('<h2>ربط جهاز بملف وصول</h2><p>فعّل قائمة الحجب والوقت في ملف الوصول أولاً. هذا الإجراء لا يؤكد حجب المواقع.</p>'+routerLink()+'<div class="row"><select id="which" class="select">'+targets.map((d,n)=>'<option data-no-i18n value="'+n+'">'+esc(title(d))+' · '+esc(d.ip)+'</option>').join('')+'</select><select id="profile" class="select"><option value="">اختر ملفاً</option>'+profiles.map((p,n)=>'<option data-no-i18n value="'+n+'">'+esc(p.name)+'</option>').join('')+'</select></div>'+btn('مراجعة التغيير','assign()','btn-gold'))
+ }catch(e){uiAlert(e.message)}finally{busy=false}
+}
