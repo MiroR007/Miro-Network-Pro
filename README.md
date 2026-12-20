@@ -25,7 +25,29 @@ A local-first dashboard for supported FRITZ!Box routers using TR-064. Manage dev
 All preview images use synthetic demonstration data, never household device names or router credentials.
 
 <!-- PREVIEW_GALLERY_START -->
-The current gallery is being generated from the 1.9 demo. See [the screenshot workflow](https://github.com/MiroR007/Miro-Network-Pro/actions/workflows/preview-screenshots.yml) for its status.
+### Dashboard
+
+![Dashboard](docs/preview-dashboard.png)
+
+### Device management
+
+![Device management](docs/preview-devices.png)
+
+### Website policies
+
+![Website policies](docs/preview-filtering.png)
+
+### Event log
+
+![Event log](docs/preview-logs.png)
+
+### Guest network
+
+![Guest network](docs/preview-guest.png)
+
+### Internet speed test
+
+![Internet speed test](docs/preview-speed.png)
 <!-- PREVIEW_GALLERY_END -->
 
 ## Run the preview
