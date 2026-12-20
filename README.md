@@ -28,19 +28,23 @@ The preview is still being validated and does not replace the stable 1.8 release
 - Review events, notifications and the network map.
 - Organize website-filter drafts and device assignments.
 
-## Stable 1.8 screenshots
+## 1.9 preview screenshots
 
-These images show the previous stable interface with demonstration data. For the new English interface, see the [1.9 preview gallery](https://github.com/MiroR007/Miro-Network-Pro/tree/dev/1.9).
+Captured directly from the demonstration interface using synthetic data. The screenshots illustrate the development preview, not the stable 1.8 release.
 
-![Stable dashboard](docs/dashboard.jpg)
+![Network overview](https://raw.githubusercontent.com/MiroR007/Miro-Network-Pro/refs/heads/dev/1.9/docs/preview-dashboard.png)
 
-| Devices | Website policies |
+| Device management | Website policies |
 | --- | --- |
-| ![Devices](docs/devices.jpg) | ![Website policies](docs/filtering.jpg) |
-| **Parental controls** | **Guest Wi-Fi** |
-| ![Parental controls](docs/parental.jpg) | ![Guest Wi-Fi](docs/guest.jpg) |
-| **Wi-Fi schedule** | |
-| ![Wi-Fi schedule](docs/schedule.jpg) | |
+| ![Devices](https://raw.githubusercontent.com/MiroR007/Miro-Network-Pro/refs/heads/dev/1.9/docs/preview-devices.png) | ![Website policies](https://raw.githubusercontent.com/MiroR007/Miro-Network-Pro/refs/heads/dev/1.9/docs/preview-filtering.png) |
+| **Event log** | **Guest network** |
+| ![Event log](https://raw.githubusercontent.com/MiroR007/Miro-Network-Pro/refs/heads/dev/1.9/docs/preview-logs.png) | ![Guest Wi-Fi](https://raw.githubusercontent.com/MiroR007/Miro-Network-Pro/refs/heads/dev/1.9/docs/preview-guest.png) |
+
+### Internet speed test
+
+![Internet speed test — synthetic measurements](https://raw.githubusercontent.com/MiroR007/Miro-Network-Pro/refs/heads/dev/1.9/docs/preview-speed.png)
+
+[See the original 1.8 screenshots](docs/) · [Open the full preview gallery](https://github.com/MiroR007/Miro-Network-Pro/tree/dev/1.9#screenshots)
 
 ## Getting started
 
