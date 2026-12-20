@@ -1626,6 +1626,11 @@ example.com · موقع بكل سطر|example.com · One site per line|example.c
 أثناء الاختبار؛ لا يتضمن قياساً مستقلاً لفقد الحزم.|during the test; no independent packet loss measurement.|während des Tests; keine separate Paketverlustmessung.|di testê de; pîvana serbixwe ya windabûna paketan tune.
 التوقيت حسب ساعة الكمبيوتر. يلزم كابل شبكة وأن يبقى الكمبيوتر مستيقظاً والبرنامج قيد التشغيل حتى بعد تسجيل الخروج. إذا توقف البرنامج أثناء الإيقاف قد تحتاج زر الواي فاي في الراوتر لتشغيله. لجدول دائم افتح|Schedule follows the computer clock. A wired connection and an awake computer with the app running are required, even after sign-out. If the app stops while Wi-Fi is disabled, use the router's Wi-Fi button to restore it. For a permanent schedule, open|Zeitplan folgt der Computeruhr. LAN-Verbindung, wacher Computer und laufende App sind auch nach Abmeldung erforderlich. Stoppt die App bei deaktiviertem WLAN, die WLAN-Taste des Routers nutzen. Für dauerhaften Zeitplan öffnen|Bername li gorî saeta komputerê ye. Kablo, komputerê şiyar û bernameya çalak pêwîst in, heta piştî derketinê. Ger bername raweste, bişkoka Wi-Fi ya routerê bikar bîne. Ji bo bernameya domdar veke
 ؟ قد ينقطع اتصال الضيوف أيضاً. يبدأ فوراً إن كنت ضمن الفترة. سيحتفظ البرنامج باتصال الراوتر في الذاكرة حتى الإلغاء أو إنهاء البرنامج.|? Guest Wi-Fi may also disconnect. If within the scheduled period, the action starts immediately. The app retains the router connection in memory until cancellation or exit.|? Gast-WLAN kann ebenfalls getrennt werden. Innerhalb des Zeitraums beginnt die Aktion sofort. Die App hält die Routerverbindung bis Abbruch oder Beenden im Speicher.|? Tora mêvanan jî dibe ku qut bibe. Di heyamê de yekser dest pê dike. Bername girêdana routerê heta betal kirin an derketinê di bîrê de digire.
+إعادة المعاينة|Reset demo|Demo zurücksetzen|Pêşandanê ji nû ve bike
+رجوع للاتصال|Return to connection|Zurück zur Verbindung|Vegere girêdanê
+اتصل بالشبكة|Connected to the network|Mit dem Netzwerk verbunden|Bi torê ve girêdayî bû
+انقطع الاتصال|Connection lost|Verbindung getrennt|Girêdan qut bû
+المرجع|Reference|Referenz|Referans
 `.trim().split('\n').map(x=>x.split('|'));
 
 const catalog=new Map(rows.filter(r=>r.length===4&&r.every(v=>v.trim())).map(([ar,...v])=>[ar,v]));
@@ -2354,9 +2359,9 @@ async function wifiAction(op,args,message){
 
 document.addEventListener('click',e=>{if(e.target.closest('a')){e.preventDefault();uiAlert('روابط الراوتر متاحة فقط بعد الاتصال')}},true);
 $('login').hidden=true;$('appFrame').hidden=false;
-const t=Date.now(),devices=['هاتف المكتب','جهاز العمل','شاشة الصالة','جهاز لوحي','حاسوب محمول','هاتف الضيوف','طابعة المكتب','جهاز الألعاب','هاتف قديم'].map((name,i)=>({name,ip:'192.0.2.'+(i+11),mac:'02:00:00:00:00:0'+i,kind:[1,2,6].includes(i)?'LAN':'WLAN',online:i<7,wan:i>=7?'':i===3?'denied':'granted',flag:i===3?'1':'0'}));
+const t=Date.now(),devices=['Office Phone','Work Desktop','Living Room TV','Tablet','Laptop','Guest Phone','Office Printer','Game Console','Old Phone'].map((name,i)=>({name,ip:'192.0.2.'+(i+11),mac:'02:00:00:00:00:0'+i,kind:[1,2,6].includes(i)?'LAN':'WLAN',online:i<7,wan:i>=7?'':i===3?'denied':'granted',flag:i===3?'1':'0'}));
 apply({uid:'preview',ip:'192.0.2.1',model:'FRITZ!Box 7590 AX',version:'8.51',latency:8,devices,totals:[]});
-db.name='شبكة المنزل';db.kids=[id(devices[3])];db.rules=[{domain:'video.example',ids:db.kids,action:'block',cat:'فيديو وترفيه',time:'وقت النوم',at:t}];
+db.name='Home Network';db.kids=[id(devices[3])];db.rules=[{domain:'video.example',ids:db.kids,action:'block',cat:'فيديو وترفيه',time:'وقت النوم',at:t}];
 db.logs=['اتصل بالشبكة','حُجب الإنترنت','انقطع الاتصال'].map((type,i)=>({at:t-60000*(i+1),id:id(devices[[0,3,7][i]]),name:devices[[0,3,7][i]].name,type}));
 let down=0,up=0;
 samples=[0,19,22,14,18,42,38,51,46,26,34,32,55,68,64,76,45,33,49,61,57,84,92,79,63,64,76,72,80,85,78,94].map((v,i)=>[t-(31-i)*30000,down+=v*3750000,up+=(5+4*Math.sin(i)+i/4)*3750000]);

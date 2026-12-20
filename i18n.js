@@ -807,6 +807,11 @@ example.com · موقع بكل سطر|example.com · One site per line|example.c
 أثناء الاختبار؛ لا يتضمن قياساً مستقلاً لفقد الحزم.|during the test; no independent packet loss measurement.|während des Tests; keine separate Paketverlustmessung.|di testê de; pîvana serbixwe ya windabûna paketan tune.
 التوقيت حسب ساعة الكمبيوتر. يلزم كابل شبكة وأن يبقى الكمبيوتر مستيقظاً والبرنامج قيد التشغيل حتى بعد تسجيل الخروج. إذا توقف البرنامج أثناء الإيقاف قد تحتاج زر الواي فاي في الراوتر لتشغيله. لجدول دائم افتح|Schedule follows the computer clock. A wired connection and an awake computer with the app running are required, even after sign-out. If the app stops while Wi-Fi is disabled, use the router's Wi-Fi button to restore it. For a permanent schedule, open|Zeitplan folgt der Computeruhr. LAN-Verbindung, wacher Computer und laufende App sind auch nach Abmeldung erforderlich. Stoppt die App bei deaktiviertem WLAN, die WLAN-Taste des Routers nutzen. Für dauerhaften Zeitplan öffnen|Bername li gorî saeta komputerê ye. Kablo, komputerê şiyar û bernameya çalak pêwîst in, heta piştî derketinê. Ger bername raweste, bişkoka Wi-Fi ya routerê bikar bîne. Ji bo bernameya domdar veke
 ؟ قد ينقطع اتصال الضيوف أيضاً. يبدأ فوراً إن كنت ضمن الفترة. سيحتفظ البرنامج باتصال الراوتر في الذاكرة حتى الإلغاء أو إنهاء البرنامج.|? Guest Wi-Fi may also disconnect. If within the scheduled period, the action starts immediately. The app retains the router connection in memory until cancellation or exit.|? Gast-WLAN kann ebenfalls getrennt werden. Innerhalb des Zeitraums beginnt die Aktion sofort. Die App hält die Routerverbindung bis Abbruch oder Beenden im Speicher.|? Tora mêvanan jî dibe ku qut bibe. Di heyamê de yekser dest pê dike. Bername girêdana routerê heta betal kirin an derketinê di bîrê de digire.
+إعادة المعاينة|Reset demo|Demo zurücksetzen|Pêşandanê ji nû ve bike
+رجوع للاتصال|Return to connection|Zurück zur Verbindung|Vegere girêdanê
+اتصل بالشبكة|Connected to the network|Mit dem Netzwerk verbunden|Bi torê ve girêdayî bû
+انقطع الاتصال|Connection lost|Verbindung getrennt|Girêdan qut bû
+المرجع|Reference|Referenz|Referans
 `.trim().split('\n').map(x=>x.split('|'));
 
 const catalog=new Map(rows.filter(r=>r.length===4&&r.every(v=>v.trim())).map(([ar,...v])=>[ar,v]));

@@ -13,7 +13,7 @@ A local-first dashboard for supported FRITZ!Box routers using TR-064. Manage dev
 ## What's new in 1.9
 
 - Responsive navy-and-gold dashboard with configurable panels, larger controls and device icons.
-- Arabic, English, German and Kurdish (Kurmanji), with RTL/LTR switching and an expanded 790-entry translation catalog.
+- Arabic, English, German and Kurdish (Kurmanji), with RTL/LTR switching and an expanded 795-entry translation catalog.
 - Website policy drafts, category libraries, device groups, exceptions, schedules and list imports.
 - Improved event log, time filters, retention options and CSV export.
 - Guest network discovery, router diagnostics and locally stored network profiles.

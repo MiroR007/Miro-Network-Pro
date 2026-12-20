@@ -7,6 +7,13 @@ on:
       - '.github/workflows/windows-preview.yml'
       - 'Desktop.cs'
       - 'network.py'
+      - 'app.html'
+      - 'app.js'
+      - 'features.js'
+      - 'i18n.js'
+      - 'updater.js'
+      - 'Miro-Preview.html'
+      - 'update_check.py'
   workflow_dispatch:
 permissions:
   contents: read
