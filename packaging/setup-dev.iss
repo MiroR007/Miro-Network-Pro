@@ -1,7 +1,7 @@
 [Setup]
 AppId={{B1A0E407-07F0-4A22-9124-D05B37D1AF99}
-AppName=Miro Network Pro 1.9 Preview
-AppVersion=1.9.0-dev
+AppName=Miro Network Pro
+AppVersion=1.9.0
 AppPublisher=Miro Network
 AppPublisherURL=https://github.com/MiroR007/Miro-Network-Pro
 DefaultDirName={localappdata}\Programs\Miro Network Pro 1.9 Preview
@@ -10,7 +10,7 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist
-OutputBaseFilename=Miro-Network-Pro-Setup-1.9-dev
+OutputBaseFilename=Miro-Network-Pro-Setup-1.9.0
 SetupIconFile=..\Miro.ico
 UninstallDisplayIcon={app}\MiroNetworkPro.exe
 Compression=lzma2

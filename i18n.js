@@ -812,6 +812,8 @@ example.com · موقع بكل سطر|example.com · One site per line|example.c
 اتصل بالشبكة|Connected to the network|Mit dem Netzwerk verbunden|Bi torê ve girêdayî bû
 انقطع الاتصال|Connection lost|Verbindung getrennt|Girêdan qut bû
 المرجع|Reference|Referenz|Referans
+تنزيل التحديث|Download update|Update herunterladen|Nûvekirinê daxîne
+بصمة الملف SHA-256|File checksum SHA-256|Dateiprüfsumme SHA-256|Kontrola pelê SHA-256
 `.trim().split('\n').map(x=>x.split('|'));
 
 const catalog=new Map(rows.filter(r=>r.length===4&&r.every(v=>v.trim())).map(([ar,...v])=>[ar,v]));

@@ -2,18 +2,18 @@
 
 **Open-source network management for home and office.**
 
-[![Preview](https://img.shields.io/badge/preview-1.9.0--dev-d4ad38)](https://github.com/MiroR007/Miro-Network-Pro/tree/dev/1.9)
+[![Preview](https://img.shields.io/badge/preview-1.9.0-d4ad38)](https://github.com/MiroR007/Miro-Network-Pro/tree/dev/1.9)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
 [![Windows](https://img.shields.io/badge/platform-Windows-blue)](https://github.com/MiroR007/Miro-Network-Pro/releases)
 
 A local-first dashboard for supported FRITZ!Box routers using TR-064. Manage devices, monitor available traffic measurements and organize network policies from one interface.
 
-> **Development preview:** version 1.9 is not a stable release. [Stable releases](https://github.com/MiroR007/Miro-Network-Pro/releases) remain separate.
+> **Version 1.9.0:** public update approved after preview testing. Some router-dependent functions still need validation. [Stable releases](https://github.com/MiroR007/Miro-Network-Pro/releases) remain separate.
 
 ## What's new in 1.9
 
 - Responsive navy-and-gold dashboard with configurable panels, larger controls and device icons.
-- Arabic, English, German and Kurdish (Kurmanji), with RTL/LTR switching and an expanded 795-entry translation catalog.
+- Arabic, English, German and Kurdish (Kurmanji), with RTL/LTR switching and an expanded 797-entry translation catalog.
 - Website policy drafts, category libraries, device groups, exceptions, schedules and list imports.
 - Improved event log, time filters, retention options and CSV export.
 - Guest network discovery, router diagnostics and locally stored network profiles.
@@ -57,7 +57,7 @@ All preview images use synthetic demonstration data, never household device name
 3. Connect only to a router you are authorized to administer. Enable TR-064 on the router as needed.
 4. To explore without a router, open `Miro-Preview.html` in a browser and use the demonstration data.
 
-The Windows preview installer is built by [GitHub Actions](https://github.com/MiroR007/Miro-Network-Pro/actions/workflows/windows-preview.yml). The installer is unsigned and is not a stable release. Do not disable Windows security protections to install it.
+The Windows installer is built by [GitHub Actions](https://github.com/MiroR007/Miro-Network-Pro/actions/workflows/windows-preview.yml). The installer is unsigned. Do not disable Windows security protections to install it.
 
 ## Compatibility and limitations
 

@@ -17,6 +17,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   build:
     runs-on: windows-2025
@@ -26,12 +27,28 @@ jobs:
       - name: Build installer and test bundled runtime
         shell: pwsh
         run: ./packaging/build-windows.ps1
+      - name: Install previous preview for in-place upgrade test
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[release v1.9.0]')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $old = Join-Path $env:RUNNER_TEMP 'Miro-Previous-Preview'
+          gh run download 50635061064 --name Miro-Network-Pro-Setup-1.9-dev --dir $old --repo "${{ github.repository }}"
+          if ($LASTEXITCODE -ne 0) { throw 'Previous installer download failed' }
+          $exe = Join-Path $old 'Miro-Network-Pro-Setup-1.9-dev.exe'
+          $target = Join-Path $env:RUNNER_TEMP 'Miro-Preview-Install'
+          $p = Start-Process $exe -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$target`"") -PassThru -Wait
+          if ($p.ExitCode -ne 0 -or !(Test-Path "$target\MiroNetworkPro.exe")) { throw 'Previous installer failed' }
+          & "$target\runtime\python.exe" -X utf8 -c "import sys; sys.path.insert(0,r'$target'); import update_check; assert update_check.VERSION == '1.9.0-dev'"
+          if ($LASTEXITCODE -ne 0) { throw 'Previous version verification failed' }
       - name: Install, verify and uninstall in runner
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $target = Join-Path $env:RUNNER_TEMP 'Miro-Preview-Install'
-          $setup = Join-Path (Get-Location) 'dist\Miro-Network-Pro-Setup-1.9-dev.exe'
+          $setup = Join-Path (Get-Location) 'dist\Miro-Network-Pro-Setup-1.9.0.exe'
           $p = Start-Process $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=`"$target`"") -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Install failed: $($p.ExitCode)" }
           if (!(Test-Path "$target\MiroNetworkPro.exe")) { throw 'Launcher missing' }
@@ -41,9 +58,35 @@ jobs:
           if ($u.ExitCode -ne 0) { throw 'Uninstall failed' }
       - uses: actions/upload-artifact@v4
         with:
-          name: Miro-Network-Pro-Setup-1.9-dev
+          name: Miro-Network-Pro-Setup-1.9.0
           path: |
-            dist/Miro-Network-Pro-Setup-1.9-dev.exe
-            dist/Miro-Network-Pro-Setup-1.9-dev.exe.sha256
+            dist/Miro-Network-Pro-Setup-1.9.0.exe
+            dist/Miro-Network-Pro-Setup-1.9.0.exe.sha256
           if-no-files-found: error
           retention-days: 30
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/dev/1.9' && github.event_name == 'push' && contains(github.event.head_commit.message, '[release v1.9.0]')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Miro-Network-Pro-Setup-1.9.0
+          path: release-assets
+      - name: Publish only approved version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release-assets
+          tr -d '\r' < Miro-Network-Pro-Setup-1.9.0.exe.sha256 | sha256sum -c -
+          if gh release view v1.9.0 --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.'
+            exit 1
+          fi
+          gh release create v1.9.0 Miro-Network-Pro-Setup-1.9.0.exe Miro-Network-Pro-Setup-1.9.0.exe.sha256 --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Miro Network Pro 1.9.0" --notes-file ../RELEASE-1.9.0.md --latest

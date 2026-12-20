@@ -592,7 +592,7 @@ body[data-mode=light] .quality{--sea:#006956;--sun:#955400}
 <g fill="#72ecd2"><circle cx="244" cy="225" r="3"/><circle cx="256" cy="220" r="3"/><circle cx="268" cy="215" r="3"/></g>
 <path d="M153 201l44 20" stroke="#debc74" stroke-width="3" stroke-linecap="round"/>
 <g transform="translate(50 135)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M10 17H3V4h17v4 M7 17v3 M4 20h6 M14 10h7v11h-7z M17 18h1" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(379 130)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6z M8 12h8" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(76 258)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 3v18h18 M7 16v-5 M12 16V6 M17 16V9" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(358 261)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M3 12h18 M12 3q-8 9 0 18 8-9 0-18" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g></svg><div><h2>شبكتك تحت سيطرتك</h2><p>تابع الأجهزة، نظّم أوقات الاتصال وراجع نشاط الشبكة من مكان واحد.</p></div></div><div class="credentials">
-<div class="row spread"><b dir="ltr">FRITZ!Box</b><small>1.9.0-dev</small></div>
+<div class="row spread"><b dir="ltr">FRITZ!Box</b><small>1.9.0</small></div>
 <h2>الاتصال بالراوتر</h2>
 <p class="muted">أدخل بيانات حساب الراوتر على شبكتك المحلية.</p>
 <select id="known" class="select" hidden></select>
@@ -607,7 +607,7 @@ body[data-mode=light] .quality{--sea:#006956;--sun:#955400}
 <aside class="nav-container">
           <div class="brand">
             <div class="brand-logo">M</div>
-            <div><h1>Miro Network</h1><span>1.9.0-dev</span></div>
+            <div><h1>Miro Network</h1><span>1.9.0</span></div>
           </div>
 
           <div class="nav-section-label">الرئيسية</div>
@@ -1631,6 +1631,8 @@ example.com · موقع بكل سطر|example.com · One site per line|example.c
 اتصل بالشبكة|Connected to the network|Mit dem Netzwerk verbunden|Bi torê ve girêdayî bû
 انقطع الاتصال|Connection lost|Verbindung getrennt|Girêdan qut bû
 المرجع|Reference|Referenz|Referans
+تنزيل التحديث|Download update|Update herunterladen|Nûvekirinê daxîne
+بصمة الملف SHA-256|File checksum SHA-256|Dateiprüfsumme SHA-256|Kontrola pelê SHA-256
 `.trim().split('\n').map(x=>x.split('|'));
 
 const catalog=new Map(rows.filter(r=>r.length===4&&r.every(v=>v.trim())).map(([ar,...v])=>[ar,v]));
@@ -1680,9 +1682,9 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script><script>let updateState=null, updateBusy=false;
 function updatePanel(){
  const panel=document.getElementById('updatePanel');if(!panel)return;
- const r=updateState;
- panel.innerHTML='<div class="card"><h3>الإصدار الحالي</h3><p dir="ltr">1.9.0-dev</p><p>التثبيت يحتاج موافقتك. لا يتم تنزيل أو تشغيل ملفات تلقائياً.</p><button class="btn btn-gold" onclick="checkUpdates()" '+(updateBusy?'disabled':'')+'>التحقق من التحديثات</button><p role="status">'+(window.demo?'التحقق متاح في البرنامج الحقيقي فقط.':updateBusy?'جارٍ التحقق…':r?.error?'تعذّر التحقق من التحديثات.':r?.status==='available'?'يتوفر إصدار جديد':r?'لا يوجد إصدار مستقر أحدث.':'')+'</p>'+
- (r?.status==='available'&&/^v?\d+\.\d+\.\d+$/.test(r.latest)?'<p dir="ltr">'+esc(r.latest)+'</p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/MiroR007/Miro-Network-Pro/releases/tag/'+esc(r.latest)+'">فتح صفحة الإصدار الرسمية</a>':'')+'</div>';
+ const r=updateState; const tag=r?.status==='available'&&/^v?\d+\.\d+\.\d+$/.test(r.latest)?r.latest:null; const download=tag&&r.download===true?'https://github.com/MiroR007/Miro-Network-Pro/releases/download/'+tag+'/Miro-Network-Pro-Setup-'+tag.replace(/^v/,'')+'.exe':null;
+ panel.innerHTML='<div class="card"><h3>الإصدار الحالي</h3><p dir="ltr">1.9.0</p><p>التثبيت يحتاج موافقتك. لا يتم تنزيل أو تشغيل ملفات تلقائياً.</p><button class="btn btn-gold" onclick="checkUpdates()" '+(updateBusy?'disabled':'')+'>التحقق من التحديثات</button><p role="status">'+(window.demo?'التحقق متاح في البرنامج الحقيقي فقط.':updateBusy?'جارٍ التحقق…':r?.error?'تعذّر التحقق من التحديثات.':r?.status==='available'?'يتوفر إصدار جديد':r?'لا يوجد إصدار مستقر أحدث.':'')+'</p>'+
+ (r?.status==='available'&&/^v?\d+\.\d+\.\d+$/.test(r.latest)?'<p dir="ltr">'+esc(r.latest)+'</p><a class="btn" target="_blank" rel="noopener noreferrer" href="https://github.com/MiroR007/Miro-Network-Pro/releases/tag/'+esc(r.latest)+'">فتح صفحة الإصدار الرسمية</a>':'')+(download?' <a class="btn btn-gold" target="_blank" rel="noopener noreferrer" href="'+download+'">تنزيل التحديث</a> <a class="btn" target="_blank" rel="noopener noreferrer" href="'+download+'.sha256">بصمة الملف SHA-256</a>':'')+'</div>';
 }
 async function checkUpdates(){
  if(window.demo||updateBusy)return;

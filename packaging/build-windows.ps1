@@ -36,8 +36,8 @@ if ($LASTEXITCODE -ne 0 -or !(Test-Path $launcher)) { throw 'Desktop launcher co
 $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
 if (!(Test-Path $compiler)) { throw 'Inno Setup 6 must be installed on the build machine' }
 & $compiler "$root\packaging\setup-dev.iss"
-$setup = Join-Path $dist 'Miro-Network-Pro-Setup-1.9-dev.exe'
+$setup = Join-Path $dist 'Miro-Network-Pro-Setup-1.9.0.exe'
 if ($LASTEXITCODE -ne 0 -or !(Test-Path $setup)) { throw 'Installer compile failed' }
 $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
-Set-Content -Path "$setup.sha256" -Encoding ascii -Value "$hash  Miro-Network-Pro-Setup-1.9-dev.exe"
+Set-Content -Path "$setup.sha256" -Encoding ascii -Value "$hash  Miro-Network-Pro-Setup-1.9.0.exe"
 Write-Host "Built: $setup"

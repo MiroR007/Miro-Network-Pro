@@ -4,7 +4,7 @@ import re
 from urllib.request import build_opener, ProxyHandler, Request, HTTPRedirectHandler
 
 REPO = "MiroR007/Miro-Network-Pro"
-VERSION = "1.9.0-dev"
+VERSION = "1.9.0"
 API = f"https://api.github.com/repos/{REPO}/releases?per_page=50"
 
 class NoRedirect(HTTPRedirectHandler):
@@ -24,12 +24,16 @@ def select_release(rows, current=VERSION):
         tag = row.get("tag_name")
         v = version(tag) if isinstance(tag, str) else None
         if v:
-            candidates.append((v, tag))
+            candidates.append((v, tag, row))
     if not candidates:
         return {"current": current, "status": "no_stable"}
-    v, tag = max(candidates)
+    v, tag, row = max(candidates, key=lambda x: (x[0], x[1]))
     available = v > base or (v == base and "-dev" in current)
-    return {"current": current, "status": "available" if available else "current", "latest": tag,
+    expected = "Miro-Network-Pro-Setup-" + ".".join(map(str, v)) + ".exe"
+    assets = row.get("assets", [])
+    names = {a.get("name") for a in assets if isinstance(a, dict) and isinstance(a.get("name"), str)} if isinstance(assets, list) else set()
+    download = available and expected in names and expected + ".sha256" in names
+    return {"current": current, "status": "available" if available else "current", "latest": tag, "download": download,
             "url": f"https://github.com/{REPO}/releases/tag/{tag}"}
 
 def check():
