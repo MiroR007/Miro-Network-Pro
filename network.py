@@ -1,4 +1,4 @@
-import json, secrets, time, threading, webbrowser, socket, ipaddress, os, subprocess
+import json, secrets, time, threading, webbrowser, socket, ipaddress, os, subprocess, re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.request import build_opener, ProxyHandler, HTTPPasswordMgrWithDefaultRealm, HTTPDigestAuthHandler, Request, HTTPRedirectHandler
@@ -12,7 +12,7 @@ lock = threading.Lock()
 session = {}
 services = {"deviceconfig":"DeviceConfig","hosts":"Hosts", "x_hostfilter":"X_AVM-DE_HostFilter",
             "deviceinfo":"DeviceInfo", "wancommonifconfig1":"WANCommonInterfaceConfig"}
-actions = {"GetFilterProfileByID","X_AVM-DE_CreateUrlSID","GetFilterProfiles","GetHostEntryByIP","AddHostEntryToFilterProfile",
+actions = {"GetDeviceLog","GetFilterProfileByID","X_AVM-DE_CreateUrlSID","GetFilterProfiles","GetHostEntryByIP","AddHostEntryToFilterProfile",
            "GetHostNumberOfEntries","GetGenericHostEntry","GetSpecificHostEntry",
            "GetWANAccessByIP","DisallowWANAccessByIP","GetInfo","GetTotalBytesReceived","GetTotalBytesSent"}
 
@@ -37,14 +37,33 @@ def router(ip,user,password):
     auth = HTTPPasswordMgrWithDefaultRealm()
     auth.add_password(None,base,user,password)
     opener = build_opener(ProxyHandler({}),Direct(),HTTPDigestAuthHandler(auth))
+    # Discover advertised WLAN endpoints; fallback remains the original local-only list.
+    wlan_endpoints={}
+    def discover_wlan():
+        if wlan_endpoints:return tuple(wlan_endpoints)
+        try:
+            with opener.open(base+"/tr64desc.xml",timeout=4) as res:
+                raw=res.read(524289)
+            if len(raw)>524288:raise ValueError("Description too large")
+            for svc in ET.fromstring(raw).iter():
+                if svc.tag.split("}")[-1]!="service":continue
+                fields={e.tag.split("}")[-1]:(e.text or "").strip() for e in svc}
+                urn=fields.get("serviceType","")
+                path=fields.get("controlURL","")
+                m=re.fullmatch(r"/upnp/control/(wlanconfig[1-9][0-9]?)",path)
+                if m and re.fullmatch(r"urn:dslforum-org:service:WLANConfiguration:[1-9][0-9]?",urn):
+                    wlan_endpoints[m.group(1)]=(urn,path)
+        except (OSError,ValueError,ET.ParseError):pass
+        return tuple(wlan_endpoints) or ("wlanconfig1","wlanconfig2","wlanconfig3")
     def call(service,action,**args):
         if action not in actions: raise ValueError("أمر غير مدعوم")
-        urn = "urn:dslforum-org:service:"+services[service]+":1"
+        urn, path = wlan_endpoints.get(service,(None,None))
+        if urn is None:urn,path="urn:dslforum-org:service:"+services[service]+":1","/upnp/control/"+service
         env = ET.Element("s:Envelope",{"xmlns:s":"http://schemas.xmlsoap.org/soap/envelope/",
                             "s:encodingStyle":"http://schemas.xmlsoap.org/soap/encoding/"})
         node = ET.SubElement(ET.SubElement(env,"s:Body"),"u:"+action,{"xmlns:u":urn})
         for k,v in args.items(): ET.SubElement(node,k).text=str(v)
-        req = Request(base+"/upnp/control/"+service,ET.tostring(env,encoding="utf-8"),
+        req = Request(base+path,ET.tostring(env,encoding="utf-8"),
                       {"Content-Type":"text/xml; charset=utf-8","SOAPAction":'"'+urn+"#"+action+'"'})
         try:
             with opener.open(req,timeout=8) as res: root=ET.fromstring(res.read(262144))
@@ -73,6 +92,7 @@ def router(ip,user,password):
             raise ValueError(action+" · رفض الراوتر الطلب "+data.get("errorCode","")+" "+data.get("errorDescription",""))
         if action+"Response" not in data: raise ValueError("رد غير متوقع من الراوتر")
         return data
+    call.wlan_services=discover_wlan
     return call
 
 def measure_devices(call,ip,devices):
@@ -166,13 +186,14 @@ radio_errors=(OSError,ValueError,ET.ParseError,KeyError)
 
 def radios(call):
     rows=[]
-    for n in range(1,4):
-        service="wlanconfig"+str(n)
+    for service in getattr(call,"wlan_services",lambda:("wlanconfig1","wlanconfig2","wlanconfig3"))():
         try: info=call(service,"GetInfo")
-        except radio_errors: continue
+        except radio_errors as e:
+            rows.append(dict(service=service,role="",ssid="",enabled="",count=None,error=str(e)[:160]));continue
         try: ext=call(service,"X_AVM-DE_GetWLANExtInfo")
         except radio_errors: ext={}
-        role=ext.get("NewX_AVM-DE_APType","").lower()
+        role=ext.get("NewX_AVM-DE_APType","").lower().strip()
+        if role not in ("guest","normal"):role=""
         count=None
         if role=="guest":
             try: count=int(call(service,"GetTotalAssociations")["NewTotalAssociations"])
@@ -438,14 +459,21 @@ def handle(d):
         totals=[]
         counter_error=name+" · "+(str(err) if isinstance(err,ValueError) else type(err).__name__)
     monitor=measure_devices(call,session["ip"],devices)
-    return dict({k:session[k] for k in ("model","version","uid","sid","ip")},devices=devices,latency=latency,totals=totals,missing=missing,monitor=monitor,counterError=counter_error)
+    if time.monotonic()-session.get("log_query", -10000)>300:
+        session["log_query"]=time.monotonic()
+        try:
+            session["router_log"]=call("deviceinfo","GetDeviceLog").get("NewDeviceLog","")[:150000]
+            session["router_log_status"]="ok"
+        except (OSError,ValueError,KeyError,ET.ParseError):
+            session["router_log_status"]="failed"
+    return dict({k:session[k] for k in ("model","version","uid","sid","ip")},devices=devices,latency=latency,totals=totals,missing=missing,monitor=monitor,counterError=counter_error,routerLog=session.get("router_log",""),routerLogStatus=session.get("router_log_status",""))
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
     def reply(self,body,mime="application/json"):
         self.send_response(200)
         for k,v in {"Cache-Control":"no-store","X-Frame-Options":"DENY","Referrer-Policy":"no-referrer",
-            "Content-Security-Policy":"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'",
+            "Content-Security-Policy":"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://locate.measurementlab.net wss://*.measurement-lab.org https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'",
             "Content-Type":mime+"; charset=utf-8","Content-Length":str(len(body))}.items(): self.send_header(k,v)
         self.end_headers()
         self.wfile.write(body)
@@ -498,26 +526,33 @@ def start_server(ports=(18759,18760,18761,0)):
     threading.Thread(target=serve,args=(server,),daemon=True).start()
     return "http://"+HOST+"/#"+KEY
 
-def windows(url):
+def windows(url, isolated=False):
     for base in ("ProgramFiles(x86)","ProgramFiles","LOCALAPPDATA"):
         for browser in ("Microsoft/Edge/Application/msedge.exe","Google/Chrome/Application/chrome.exe"):
             path=Path(os.environ.get(base,""))/browser
             if path.is_file():
                 try:
-                    child=subprocess.Popen([str(path),"--app="+url,"--window-size=1280,850"])
+                    args=[str(path),"--app="+url,"--window-size=1280,850"]
+                    if isolated:
+                        # Keep the application away from personal browser sign-in and password stores.
+                        # No Windows Hello or security settings are disabled.
+                        profile=Path(os.environ.get("LOCALAPPDATA",str(Path.home()))) / "MiroNetworkPro" / "PreviewBrowser" / ("Edge" if "msedge" in browser else "Chrome")
+                        args.extend(["--user-data-dir="+str(profile),"--no-first-run","--no-default-browser-check"])
+                    child=subprocess.Popen(args)
                     if child.wait(timeout=1)==0: return
                 except subprocess.TimeoutExpired: return
                 except OSError: pass
+    if isolated:raise RuntimeError("Unable to start isolated browser. Try the existing-profile launcher if needed.")
     if not webbrowser.open(url): raise RuntimeError("Unable to start browser")
 
 if __name__=="__main__":
     import sys
     url=start_server((18765,18766,18767,0) if "--dev-isolated" in sys.argv else (18759,18760,18761,0))
     if os.name=="nt":
-        windows(url)
+        windows(url,isolated="--isolated-browser" in sys.argv)
         if "--desktop" in sys.argv:
             for command in sys.stdin:
-                if command.strip()=="open": windows(url)
+                if command.strip()=="open": windows(url,isolated="--isolated-browser" in sys.argv)
                 else: break
             with lock:
                 for plan in plans.values(): restore_wifi(plan)

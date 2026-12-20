@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>معاينة تجريبية · Miro Network Pro</title>
+<title>Miro Network Pro</title>
 <style>
   :root {
     --bg-app: #070d19;
@@ -440,9 +440,139 @@ body[data-concept=concept1][data-mode=dark]{--gold:#d4af37;--bg-app:#070d19;--bg
 </style><style>
 #appFrame .nav-item{font-size:15px;min-height:42px;text-align:start}#appFrame .nav-container{width:clamp(235px,21vw,290px)}.language-choice{max-width:100%;margin-block:5px;font-size:14px}.device-id{text-align:start}html[dir=ltr] .nav-item.active{box-shadow:inset 3px 0 var(--gold)}html[dir=ltr] #login label:has(#ip) button{left:auto;right:0}
 @media(max-width:850px){#appFrame .nav-container{width:auto}#appFrame .nav-item{font-size:13px;min-height:44px}}
-</style></head>
+</style>
+<style>
+#appFrame .nav-item[hidden]{display:none!important}
+#filterDevicePicker{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:10px;max-height:430px;overflow:auto;align-items:stretch;padding:8px}
+#filterDevicePicker .pick-item{display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto auto;gap:8px 10px;align-items:center;min-height:92px;height:auto;padding:12px;border:1px solid var(--border-subtle);border-radius:10px;overflow:hidden}
+#filterDevicePicker .pick-item[hidden]{display:none!important}
+#filterDevicePicker input{grid-row:1 / 3;align-self:start;margin:5px 0;width:17px;height:17px;accent-color:var(--gold)}
+#filterDevicePicker .device-id{min-width:0;width:100%;display:flex;align-items:center;gap:9px}
+#filterDevicePicker .device-id>span{display:flex;flex-direction:column;min-width:0;gap:2px;overflow:hidden}
+#filterDevicePicker .device-id bdi{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.5}
+#filterDevicePicker .device-id small{display:block;line-height:1.4;white-space:normal}
+#filterDevicePicker .pick-meta{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px}
+#filterDevicePicker .pick-meta bdi{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;min-width:0}
+#filterDevicePicker .pick-item:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.settings-link{display:flex;align-items:center;justify-content:space-between;text-align:start;padding:20px;min-height:70px;font-size:15px}
+.net-field{display:flex;flex-direction:column;gap:7px;min-width:0}
+.net-field input,.net-field select{width:100%;min-width:0}
+.remote-field{grid-column:span 2}
+#wifiBody{width:100%;max-width:none;min-height:160px}
+@media(max-width:650px){.remote-field{grid-column:1}#filterDevicePicker{grid-template-columns:1fr}}
+</style>
+
+<style>
+.settings-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#appFrame .settings-link{color:var(--text-main);background:var(--bg-card);border:1px solid var(--border-subtle);cursor:pointer;min-height:110px;padding:20px;gap:14px;line-height:1.55}
+.settings-link:hover,.settings-link:focus-visible{border-color:var(--gold);background:var(--bg-card-alt);outline:none}
+.settings-link .setting-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px;background:var(--gold-soft);color:var(--gold);font-size:22px}
+.settings-link .setting-copy{display:grid;gap:5px;flex:1;min-width:0}
+.settings-link .setting-copy strong{font-size:16px;color:var(--text-main)}
+.settings-link .setting-copy small{color:var(--text-muted);font-size:12px;line-height:1.5}
+.settings-link .setting-arrow{color:var(--gold);font-size:24px;flex:none}
+.settings-language{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.settings-language .language-choice{min-width:200px}
+.diag-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.diag-card{display:flex;flex-direction:column;justify-content:space-between;min-height:126px;gap:8px}
+.diag-card .diag-number{font-size:27px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;line-height:1.3}
+.diag-card .diag-number bdi{direction:ltr}
+.diag-card .stat-label{font-size:14px!important;font-weight:600}
+.diag-summary,.diag-speed{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.diag-summary>div,.diag-speed>div{flex:1;min-width:min(100%,240px)}
+.diag-speed .btn{flex:none}
+.diag-note{margin-top:8px;overflow-wrap:anywhere}
+.login-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#login .login-modes .btn{font-size:13px;min-height:45px;padding:8px}
+#login .login-modes .active{border-color:var(--gold);background:var(--gold-soft);color:var(--gold)}
+#loginIpPanel,#loginLinkPanel{display:grid;gap:14px}
+#loginLinkPanel .muted{line-height:1.6;font-size:12px}
+#loginRemote{width:100%}
+@media(max-width:1100px){.settings-grid,.diag-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.settings-grid,.diag-grid{grid-template-columns:1fr}.settings-language .language-choice{width:100%}}
+</style>
+<style>
+.speed-box{max-width:1080px;margin-inline:auto;display:grid;gap:18px;padding:24px!important}
+#spStage{font-size:17px}#spServer{font-size:12px;color:var(--text-muted);overflow-wrap:anywhere}
+.sp-live{text-align:center;color:var(--text-muted);font-variant-numeric:tabular-nums}
+#spLive{font-size:48px;color:var(--gold);line-height:1.3}
+#spPlot{width:100%;height:160px;background:var(--bg-surface);border-radius:12px}
+.sp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sp-stats>div{background:var(--bg-surface);padding:16px;border-radius:12px;display:grid;gap:9px;color:var(--text-muted);font-size:13px}
+.sp-stats b{font-size:23px;color:var(--text-main)}#spDown{color:#38bfa1}#spUp{color:var(--gold)}
+.sp-agree{display:flex;align-items:center;gap:10px;line-height:1.8;cursor:pointer}.sp-agree input{width:20px;height:20px;flex-shrink:0;accent-color:var(--gold)}
+#spStart,#spStop{min-width:145px;min-height:44px}
+@media(max-width:850px){.sp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.speed-box{padding:14px!important}}
+</style><style>
+.quality{display:grid;gap:15px;max-width:1450px;margin-inline:auto;width:100%;--sea:#35d7b1;--sun:#efba54}
+body[data-mode=light] .quality{--sea:#006956;--sun:#955400}
+.quality .q-main,.quality .q-controls,.quality .usage-card{padding:20px!important;border-radius:16px;border:1px solid var(--border-subtle);background:var(--bg-card)}
+.q-board{display:grid;grid-template-columns:30% minmax(0,1fr);gap:20px;align-items:center;margin-block:16px}
+.q-hero{text-align:center;min-width:0;overflow-wrap:anywhere}.q-hero strong{font-size:clamp(35px,4vw,62px);color:var(--gold);font-variant-numeric:tabular-nums}
+.quality #spPlot{background:transparent;height:145px;width:100%;display:block}
+.q-axis{display:flex;justify-content:space-between;margin-left:6%;font-size:11px;color:var(--text-muted)}
+.q-curve{min-width:0}.q-metrics,.q-uses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.q-metrics>div{display:grid;gap:4px;padding:12px 16px;background:var(--bg-surface);border-radius:11px;font-size:12px}
+.q-metrics b{font-size:24px;color:var(--text-main)}.quality #spDown,.downDot{color:var(--sea)}.quality #spUp,.upDot{color:var(--sun)}
+.q-uses{grid-template-columns:repeat(3,minmax(0,1fr))}.usage-card{display:grid;gap:10px;align-content:start;--grade:var(--text-muted)}
+.q-title{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:600}.q-title svg{width:26px;height:26px;color:var(--gold)}
+.usage-card strong{font-size:20px;color:var(--grade)}.usage-card.level3{--grade:var(--sea)}.usage-card.level2{--grade:var(--sun)}.usage-card.level1{--grade:var(--red)}
+.quality small{font-size:13px;line-height:1.55}.q-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+@media(max-width:850px){.q-uses,.q-board{grid-template-columns:1fr}.q-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.quality #spPlot{height:105px}.quality .q-main{padding:12px!important}}
+</style>
+<style>
+.quality .q-controls{align-items:center;gap:14px;border:1px solid var(--border-subtle);padding:16px 20px!important}
+.quality .sp-agree{font-size:14px;font-weight:600;cursor:pointer}
+.quality .q-controls small{display:block;margin-inline-start:30px;margin-top:3px}
+.quality .q-controls:has(#spConsent:not(:checked)):has(#spRetry:not([hidden])) .sp-agree{color:var(--gold)}
+.quality #spRetry:enabled{background:var(--gold);color:#111b2b;font-weight:700}
+.quality .q-controls button:disabled{cursor:not-allowed;opacity:.65}
+</style>
+<style>
+.pro-title h2{margin:0}.pro-dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.pro-dashboard-grid>.pro-panel[data-section="0"],.pro-dashboard-grid>.pro-panel[data-section="3"]{grid-column:1/-1}.pro-dashboard-grid>.pro-panel[hidden]{display:none!important}.pro-dashboard-grid>.grid-4{margin:0!important}.pro-shortcuts{gap:10px!important}.pro-shortcuts .btn{min-height:48px;font-size:15px!important;font-weight:650}.pro-mini{border:1px solid var(--border-subtle);background:var(--bg-surface);border-radius:11px;padding:14px;min-width:0;margin-top:8px;overflow-wrap:anywhere}.pro-mini strong{font-size:15px}.pro-mini small{display:block;color:var(--text-muted);margin:5px 0}.pro-track{height:6px;border-radius:9px;background:var(--bg-app);overflow:hidden;margin-top:9px}.pro-track i{height:100%;display:block;background:var(--green)}.pro-rank{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-top:10px;align-items:center}.pro-rank .pro-track{grid-column:1/-1}.pro-event-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}.pro-event-summary .card{padding:16px}.pro-event-summary .stat-value{font-size:clamp(16px,1.3vw,25px)}.pro-log-tools,.pro-tabs{gap:8px;margin:12px 0;display:flex;flex-wrap:wrap}.pro-tabs .btn,.pro-log-tools .btn{min-height:42px;font-size:14px}.pro-tabs .active{border-color:var(--gold);color:var(--gold);background:var(--gold-soft)}.pro-date{display:grid;gap:4px;font-size:13px;color:var(--text-muted)}.pro-date input{min-height:44px;font-size:16px;color-scheme:dark;min-width:150px}.pro-empty{text-align:center;padding:35px 20px;color:var(--text-muted)}.pro-cat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.pro-cat-grid .btn{margin:5px 4px;min-height:38px}.policy:has(#policyPriority){grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.policy textarea{resize:vertical;min-height:74px}#customPolicyTime{margin:14px 0}.pro-mini .btn{color:var(--text-main)}#settingsGrid button,.settings-tile,.settings-card{color:var(--text-main)}@media(max-width:900px){.pro-dashboard-grid{grid-template-columns:1fr}.pro-event-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.settings-link{color:var(--text-main)!important}.settings-link .setting-copy strong{color:var(--text-main)!important}.settings-link .setting-arrow{color:var(--text-muted)!important}.pro-cat-grid .pro-mini small{overflow-wrap:anywhere}</style>
+<style id="review4-style">
+#miroDialog{margin:auto;inset:0;padding:0!important;width:min(460px,calc(100vw - 32px));max-width:460px;max-height:85vh;border:1px solid var(--border-subtle);border-radius:16px;background:var(--bg-card);color:var(--text-main);box-shadow:0 24px 90px #0009;overflow:auto}
+#miroDialog::backdrop{background:#050a14b8;backdrop-filter:blur(3px)}
+#miroDialogForm{display:grid;gap:18px;padding:24px;margin:0}
+.miro-dialog-head{display:flex;align-items:center;gap:12px}
+#miroDialogMark{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--gold-soft);color:var(--gold);font-size:23px;font-weight:700;flex:none}
+#miroDialogTitle{font-size:20px;margin:0;color:var(--text-main)}
+#miroDialogMessage{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:15px;margin:0;color:var(--text-main)}
+#miroDialogInput{width:100%;min-height:48px;font-size:16px}
+.miro-dialog-actions{display:flex;justify-content:flex-end;gap:10px;padding-top:12px;border-top:1px solid var(--border-subtle)}
+.miro-dialog-actions .btn{min-width:105px;min-height:44px;font-size:14px}
+.pro-dashboard-grid{align-items:stretch;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pro-dashboard-grid>.pro-panel{margin:0;min-width:0}
+.pro-dashboard-grid>.pro-panel[data-section="0"],.pro-dashboard-grid>.pro-panel[data-section="3"]{grid-column:1/-1}
+.pro-dashboard-grid>.pro-panel[data-section="1"]{display:flex;flex-direction:column;justify-content:space-between}
+.pro-dashboard-grid>.pro-panel[data-section="2"]{display:flex;flex-direction:column;gap:15px}
+.pro-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:9px!important;margin:0!important}
+.pro-shortcuts .btn{display:flex;align-items:center;justify-content:center;min-height:56px;font-size:14px!important;padding:10px}
+.pro-status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pro-status-grid>div{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:9px;padding:10px 12px;display:grid;gap:3px}
+.pro-status-grid b{font-size:22px;color:var(--text-main)}
+.pro-status-grid small{font-size:12px}
+.pro-compact-rank{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,1fr) 100px;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border-subtle);width:100%}
+.pro-compact-rank:last-child{border-bottom:0}
+.pro-compact-rank>strong{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
+.pro-compact-rank .pro-track{margin:0;height:7px;direction:ltr}
+.pro-compact-rank bdi{font-size:13px;text-align:end;white-space:nowrap}
+.pro-compact-rank .device-name{min-width:0;flex:1}
+.pro-compact-rank .device-name strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pro-dash-activity{display:grid;gap:10px}
+.pro-dash-activity .rule-item{padding:7px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;font-size:13px}
+.pro-dash-activity .rule-item small{grid-column:1/-1}
+.pro-dash-status{border-top:1px solid var(--border-subtle);padding-top:10px;margin-top:8px}
+.pro-dash-status small{display:block}
+.pro-dash-activity .pro-empty{padding:14px 0;text-align:start}
+@media(max-width:1100px){.pro-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.pro-compact-rank{grid-template-columns:minmax(0,1fr) minmax(55px,.7fr) 85px}}
+@media(max-width:900px){.pro-dashboard-grid{grid-template-columns:1fr!important}.pro-dashboard-grid>.pro-panel{grid-column:1!important}.pro-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+</style>
+</head>
 <body data-mode="dark" data-concept="concept1">
-<form class="card" id="login" onsubmit="return false">
+<form class="card" id="login" autocomplete="off" onsubmit="return false">
 <div class="visual">
 <div class="row" dir="ltr"><div class="brand-logo"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 30V13L20 26L33 13V30 M14 10Q20 5 26 10 M18 14Q20 12 22 14"/></svg></div><b>Miro Network <em>PRO</em></b></div>
 <svg viewBox="0 0 440 330" width="100%" aria-hidden="true">
@@ -462,13 +592,16 @@ body[data-concept=concept1][data-mode=dark]{--gold:#d4af37;--bg-app:#070d19;--bg
 <g fill="#72ecd2"><circle cx="244" cy="225" r="3"/><circle cx="256" cy="220" r="3"/><circle cx="268" cy="215" r="3"/></g>
 <path d="M153 201l44 20" stroke="#debc74" stroke-width="3" stroke-linecap="round"/>
 <g transform="translate(50 135)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M10 17H3V4h17v4 M7 17v3 M4 20h6 M14 10h7v11h-7z M17 18h1" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(379 130)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6z M8 12h8" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(76 258)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 3v18h18 M7 16v-5 M12 16V6 M17 16V9" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g><g transform="translate(358 261)"><circle r="24" fill="#11253e" stroke="#406281"/><path transform="translate(-12 -12)" d="M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0 M3 12h18 M12 3q-8 9 0 18 8-9 0-18" stroke="#e4c37f" stroke-width="1.6" fill="none" stroke-linejoin="round"/></g></svg><div><h2>شبكتك تحت سيطرتك</h2><p>تابع الأجهزة، نظّم أوقات الاتصال وراجع نشاط الشبكة من مكان واحد.</p></div></div><div class="credentials">
-<div class="row spread"><b dir="ltr">FRITZ!Box</b><small>1.9.0-dev</small><select class="select language-choice" aria-label="Language"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option><option value="ku">Kurdî (Kurmancî)</option></select></div>
+<div class="row spread"><b dir="ltr">FRITZ!Box</b><small>1.9.0-dev</small></div>
 <h2>الاتصال بالراوتر</h2>
 <p class="muted">أدخل بيانات حساب الراوتر على شبكتك المحلية.</p>
-<select id="known" class="select" hidden></select><label>عنوان الراوتر<input class="input" id="ip" dir="ltr" value="192.168.178.1" required></label>
+<select id="known" class="select" hidden></select>
+<div class="login-modes" role="group" aria-label="طريقة الوصول"><button type="button" class="btn active" id="modeIp" onclick="loginMode('ip')">اتصال بعنوان IP</button><button type="button" class="btn" id="modeLink" onclick="loginMode('link')">دخول عبر رابط HTTPS</button></div>
+<div id="loginLinkPanel" hidden><label>رابط الراوتر الخارجي<input class="input" id="loginRemoteUrl" type="url" dir="ltr" placeholder="https://...myfritz.net:port/" autocomplete="off"></label><button class="btn btn-gold" id="loginRemote" type="button" onclick="openLoginRemote()">فتح صفحة الراوتر الخارجية ↗</button><p class="muted">يفتح الرابط صفحة الراوتر في المتصفح. للتحكم من اللوحة اتصل بـ VPN ثم اختر IP.</p></div>
+<div id="loginIpPanel"><label>عنوان الراوتر<input class="input" id="ip" dir="ltr" value="192.168.178.1" required></label>
 <label>اسم المستخدم<input class="input" id="user" dir="ltr" autocomplete="off" required></label>
 <label>كلمة المرور<input class="input" id="pass" type="password" dir="ltr" autocomplete="off" required></label>
-<label class="reveal"><input type="checkbox" onchange="document.getElementById('pass').type=this.checked?'text':'password'"> إظهار كلمة المرور</label><button class="btn btn-gold" id="connect">فتح لوحة التحكم</button><button class="btn" type="button" onclick="location.href='Miro-Preview.html'" id="previewButton">استعراض التصميم ببيانات تجريبية</button><div id="err" role="alert"></div>
+<label class="reveal"><input type="checkbox" onchange="document.getElementById('pass').type=this.checked?'text':'password'"> إظهار كلمة المرور</label><button class="btn btn-gold" id="connect">فتح لوحة التحكم</button></div><button class="btn" type="button" onclick="location.href='Miro-Preview.html'" id="previewButton">استعراض التصميم ببيانات تجريبية</button><div id="err" role="alert"></div>
 <small class="privacy"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v11H4z M7 10V7a5 5 0 0 1 10 0v3 M12 14v3"/></svg> كلمة المرور تبقى في الذاكرة أثناء الجلسة فقط.</small></div></form>
 <div id="appFrame" class="app-frame" hidden><div class="app-shell">
 <aside class="nav-container">
@@ -492,19 +625,20 @@ body[data-concept=concept1][data-mode=dark]{--gold:#d4af37;--bg-app:#070d19;--bg
           <button class="nav-item" data-tab="parental" onclick="showTab('parental')"><span data-ar-label="👨‍👩‍👧 الرقابة الأبوية">👨‍👩‍👧 الرقابة الأبوية</span></button>
           <button class="nav-item" data-tab="guest" onclick="showTab('guest')"><span data-ar-label="🛜 شبكة الضيوف">🛜 شبكة الضيوف</span></button>
           <button class="nav-item" data-tab="automation"  onclick="showTab('automation')"><span data-ar-label="⏱️ توقيت الواي فاي">⏱️ توقيت الواي فاي</span></button>
+          <button class="nav-item" data-tab="speed" onclick="showTab('speed')"><span data-ar-label="↕ اختبار سرعة الإنترنت">↕ اختبار سرعة الإنترنت</span></button>
           <button class="nav-item" data-tab="diagnostics" onclick="showTab('diagnostics')"><span data-ar-label="🩺 تشخيص الشبكة">🩺 تشخيص الشبكة</span></button>
-          <button class="nav-item" data-tab="notifications" onclick="showTab('notifications')"><span data-ar-label="🔔 الإشعارات">🔔 الإشعارات</span><span class="nav-badge" id="notifBadge">3</span></button>
-          <button class="nav-item" data-tab="router" onclick="showTab('router')"><span data-ar-label="📡 إعدادات الراوتر">📡 إعدادات الراوتر</span></button>
-          <button class="nav-item" data-tab="security" onclick="showTab('security')"><span data-ar-label="🔐 أمان الجلسة">🔐 أمان الجلسة</span></button>
-          <button class="nav-item" data-tab="backup" onclick="showTab('backup')"><span data-ar-label="💾 النسخ الاحتياطي">💾 النسخ الاحتياطي</span></button>
-          <button class="nav-item" data-tab="appearance" onclick="showTab('appearance')"><span data-ar-label="🎨 تخصيص المظهر">🎨 تخصيص المظهر</span></button>
+          <button class="nav-item" data-tab="notifications" hidden onclick="showTab('notifications')"><span data-ar-label="🔔 الإشعارات">🔔 الإشعارات</span><span class="nav-badge" id="notifBadge">3</span></button>
+          <button class="nav-item" data-tab="router" hidden onclick="showTab('router')"><span data-ar-label="📡 إعدادات الراوتر">📡 إعدادات الراوتر</span></button>
+          <button class="nav-item" data-tab="security" hidden onclick="showTab('security')"><span data-ar-label="🔐 أمان الجلسة">🔐 أمان الجلسة</span></button>
+          <button class="nav-item" data-tab="backup" hidden onclick="showTab('backup')"><span data-ar-label="💾 النسخ الاحتياطي">💾 النسخ الاحتياطي</span></button>
+          <button class="nav-item" data-tab="appearance" hidden onclick="showTab('appearance')"><span data-ar-label="🎨 تخصيص المظهر">🎨 تخصيص المظهر</span></button>
 
-          <button class="nav-item" data-tab="updates" onclick="showTab('updates')"><span data-ar-label="⬇️ التحديثات">⬇️ التحديثات</span><span class="nav-badge" id="updateBadge" hidden>●</span></button><select class="select language-choice" aria-label="Language"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option><option value="ku">Kurdî (Kurmancî)</option></select><div class="sidebar-footer"><strong id="sideModel" data-no-i18n></strong><br><span id="sideStatus"></span></div></aside>
+          <button class="nav-item" data-tab="updates" hidden onclick="showTab('updates')"><span data-ar-label="⬇️ التحديثات">⬇️ التحديثات</span><span class="nav-badge" id="updateBadge" hidden>●</span></button><button class="nav-item" data-tab="settings" onclick="showTab('settings')"><span data-ar-label="⚙️ الإعدادات">⚙️ الإعدادات</span></button><div class="sidebar-footer"><strong id="sideModel" data-no-i18n></strong><br><span id="sideStatus"></span></div></aside>
 <main class="main-area"><div class="top-header">
  <div><div class="network-pill"><i id="signal"></i><strong id="model" data-no-i18n></strong><span id="routerName" data-no-i18n></span><span class="badge badge-online" id="linkStatus">اتصال محلي</span></div><small id="stamp"></small></div>
- <div class="row"><button class="btn" onclick="showTab('notifications')">الإشعارات <b id="noticeTotal"></b></button><button class="btn btn-gold" id="refreshBtn" onclick="refresh()">تحديث</button><button class="btn" onclick="logout()">خروج</button></div></div>
- <div style="background:var(--gold-soft);color:var(--gold);padding:7px 12px;border-radius:8px;font-size:12px">معاينة التصميم · البيانات تجريبية ولا يتم الاتصال بالراوتر</div><div id="msg" role="status"></div>
-<section id="page"></section><section id="filters" hidden>
+ <div class="row"><button class="btn" onclick="showTab('notifications')">الإشعارات <b id="noticeTotal"></b></button><button class="btn btn-gold" id="refreshBtn" onclick="refresh()">تحديث الأجهزة</button><button class="btn" onclick="logout()">خروج</button></div></div>
+ <div id="msg" role="status"></div>
+<div id="settingsBack" hidden><button class="btn" onclick="showTab('settings')">العودة إلى الإعدادات</button></div><section id="page"></section><section id="filters" hidden>
 <div class="row spread"><h2>حجب المواقع</h2><button class="btn btn-gold" onclick="linkRule(-1)">تعيين ملف وصول من الراوتر</button></div>
 <div class="card tip">للحجب الفعلي، أضف المواقع إلى قائمة الراوتر ثم اربط الجهاز بملف الوصول المناسب. حفظ المسودة هنا لا يغيّر الراوتر. <a id="openFilters" target="_blank" rel="noopener noreferrer">فتح إعدادات الفلاتر ↗</a></div>
 <div id="filterContent">
@@ -525,7 +659,7 @@ body[data-concept=concept1][data-mode=dark]{--gold:#d4af37;--bg-app:#070d19;--bg
 <div class="card"><div class="row spread"><h3>مسودات المواقع</h3><input class="input" id="ruleQuery" placeholder="البحث عن موقع" oninput="rules()"></div><div id="rulesContainer"></div></div>
 </div></section>
 </main></div></div>
-<dialog id="screenLock" oncancel="event.preventDefault()"><h2>الجلسة مقفلة</h2><p>أدخل الرمز أو أنهِ الجلسة وسجّل الدخول مجدداً.</p><input class="input" type="password" id="unlockCode" inputmode="numeric" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')sessionPin(true)"><div id="lockMsg"></div><div class="toolbar"><button class="btn btn-gold" onclick="sessionPin(true)">فتح</button><button class="btn" onclick="logout()">إنهاء الجلسة</button></div></dialog><dialog id="detail"><div id="inside"></div><button class="btn" onclick="this.parentNode.close()">إغلاق</button></dialog>
+<dialog id="miroDialog" aria-labelledby="miroDialogTitle" aria-describedby="miroDialogMessage"><form id="miroDialogForm"><div class="miro-dialog-head"><span id="miroDialogMark" aria-hidden="true">!</span><h2 id="miroDialogTitle"></h2></div><p id="miroDialogMessage"></p><input id="miroDialogInput" class="input" type="text" autocomplete="off" aria-label="قيمة الإدخال" hidden><div class="miro-dialog-actions"><button type="button" class="btn" id="miroDialogCancel">إلغاء</button><button type="submit" class="btn btn-gold" id="miroDialogOk">تأكيد</button></div></form></dialog><dialog id="screenLock" oncancel="event.preventDefault()"><h2>الجلسة مقفلة</h2><p>أدخل الرمز أو أنهِ الجلسة وسجّل الدخول مجدداً.</p><input class="input" type="password" id="unlockCode" inputmode="numeric" maxlength="12" autocomplete="off" onkeydown="if(event.key==='Enter')sessionPin(true)"><div id="lockMsg"></div><div class="toolbar"><button class="btn btn-gold" onclick="sessionPin(true)">فتح</button><button class="btn" onclick="logout()">إنهاء الجلسة</button></div></dialog><dialog id="detail"><div id="inside"></div><button class="btn" onclick="this.parentNode.close()">إغلاق</button></dialog>
 <template id="homeV2">
             <div class="grid-4" style="margin-bottom:12px;">
               <div class="card">
@@ -641,16 +775,16 @@ body[data-concept=concept1][data-mode=dark]{--gold:#d4af37;--bg-app:#070d19;--bg
             <div class="card" style="margin-bottom:12px;">
               <div class="card-title"><span>➕ إضافة شبكة جديدة</span></div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-                <input class="input" id="newNetName" placeholder="اسم الشبكة (مثلاً: المنزل الثاني)" />
-                <input class="input" id="newNetRouter" placeholder="موديل الراوتر" value="FRITZ!Box" />
-                <input class="input" id="newIp" placeholder="192.168.178.1" dir="ltr"><select class="select" id="newNetConn">
+                <label class="net-field">اسم الشبكة<input class="input" id="newNetName" placeholder="المنزل / المكتب" /></label>
+                <label class="net-field">موديل الراوتر<input class="input" id="newNetRouter" value="FRITZ!Box" /></label>
+                <label class="net-field">عنوان الراوتر الداخلي<input class="input" id="newIp" placeholder="192.168.178.1" dir="ltr"></label><label class="net-field">طريقة الاتصال<select class="select" id="newNetConn">
                   <option value="محلي">اتصال محلي (LAN/Wi-Fi)</option>
                   <option value="عن بُعد">عبر VPN متصل مسبقاً</option>
-                </select>
-                <button class="btn btn-gold" onclick="addNetwork()">+ إضافة الشبكة</button>
+                </select></label>
+                <label class="net-field remote-field">رابط الراوتر الخارجي (اختياري)<input class="input" id="newRemote" type="url" dir="ltr" placeholder="https://...myfritz.net:port/"></label><button class="btn btn-gold" onclick="addNetwork()">+ إضافة الشبكة</button>
               </div>
             </div>
-            <div class="grid-cards" id="networksList"></div>
+            <p class="muted">للتحكم عن بعد اتصل أولاً بـ VPN إلى الشبكة. الرابط الخارجي يفتح صفحة الراوتر الرسمية فقط؛ لا ترسل اللوحة بيانات الدخول عبره.</p><div class="grid-cards" id="networksList"></div>
           </template><template id="v2-topology">
             <div class="card">
               <div class="card-title">
@@ -716,6 +850,35 @@ const rows = `
 أمان الجلسة|Session security|Sitzungssicherheit|Ewlehiya danişînê
 النسخ الاحتياطي|Backup|Datensicherung|Paşvekopî
 تخصيص المظهر|Appearance|Erscheinungsbild|Xuyabûn
+الإعدادات|Settings|Einstellungen|Mîheng
+اللغة|Language|Sprache|Ziman
+العودة إلى الإعدادات|Back to settings|Zurück zu Einstellungen|Vegere mîhengan
+تحديث الأجهزة|Refresh devices|Geräte aktualisieren|Amûran nû bike
+عنوان الراوتر الداخلي|Internal router address|Interne Router-Adresse|Navnîşana hundirîn
+اسم الشبكة|Network name|Netzwerkname|Navê torê
+موديل الراوتر|Router model|Router-Modell|Modela routerê
+طريقة الاتصال|Connection method|Verbindungsart|Awayê girêdanê
+رابط الراوتر الخارجي (اختياري)|External router link (optional)|Externer Router-Link (optional)|Girêdana derveyî (bijarte)
+فتح صفحة الراوتر الخارجية ↗|Open external router page ↗|Externe Router-Seite öffnen ↗|Rûpela derveyî veke ↗
+تعديل الرابط الخارجي|Edit external link|Externen Link bearbeiten|Girêdana derveyî biguherîne
+شبكة الضيوف غير مؤكدة|Guest network not confirmed|Gastnetz nicht bestätigt|Tora mêvanan nehat piştrastkirin
+نوع غير مؤكد|Unconfirmed type|Unbestätigter Typ|Cure nepiştrastkirî
+القراءات المتاحة للتشخيص|Available diagnostic readings|Verfügbare Diagnosedaten|Daneyên teşxîsê
+اتصال بعنوان IP|Connect by IP|Per IP verbinden|Bi IP ve girê bide
+دخول عبر رابط HTTPS|Open HTTPS link|HTTPS-Link öffnen|Girêdana HTTPS veke
+رابط الراوتر الخارجي|External router link|Externer Router-Link|Girêdana derveyî
+حالة الاتصال|Connection status|Verbindungsstatus|Rewşa girêdanê
+القراءة متاحة|Reading available|Messung verfügbar|Daneyên heyî
+الأجهزة المتصلة|Connected devices|Verbundene Geräte|Amûrên girêdayî
+اختبار سرعة الإنترنت|Internet speed test|Internet-Geschwindigkeitstest|Testa leza înternetê
+بدء اختبار السرعة ↗|Start speed test ↗|Geschwindigkeitstest starten ↗|Testa lezê dest pê bike ↗
+تفاصيل التشخيص|Diagnostic details|Diagnosedetails|Hûrguliyên teşxîsê
+مراجعة التنبيهات والأحداث الجديدة|Review alerts and recent events|Hinweise und neue Ereignisse|Agahdarî û bûyerên nû
+تفاصيل الاتصال وشبكات Wi-Fi|Connection and Wi-Fi details|Verbindung und WLAN-Details|Hûrguliyên girêdan û Wi-Fi
+إدارة قفل الجلسة|Manage session lock|Sitzungssperre verwalten|Qufla danişînê
+حفظ واستعادة إعدادات اللوحة|Save and restore dashboard settings|Dashboard-Einstellungen sichern und wiederherstellen|Mîhengan tomar û vegerîne
+الألوان ومظهر الواجهة|Colors and interface appearance|Farben und Oberfläche|Reng û xuyabûna rûkarê
+التحقق من إصدار البرنامج|Check program version|Programmversion prüfen|Guhertoya bernameyê kontrol bike
 التحديثات|Updates|Updates|Nûvekirin
 اتصال محلي|Local connection|Lokale Verbindung|Girêdana herêmî
 تحديث|Refresh|Aktualisieren|Nû bike
@@ -867,29 +1030,630 @@ const rows = `
 تعذّر التحقق من التحديثات.|Unable to check for updates.|Updates konnten nicht geprüft werden.|Kontrola nûvekirinan bi ser neket.
 التثبيت يحتاج موافقتك. لا يتم تنزيل أو تشغيل ملفات تلقائياً.|Installation requires your approval. No files are automatically downloaded or run.|Installation erfordert Ihre Zustimmung. Dateien werden nicht automatisch geladen oder ausgeführt.|Sazkirin destûra we dixwaze. Pel bixwe nayên daxistin an xebitandin.
 التحقق متاح في البرنامج الحقيقي فقط.|Update check is only available in the real app.|Updateprüfung nur in der echten App verfügbar.|Kontrol tenê di bernameya rastîn de ye.
+
+القواعد المحلية|Local rules|Lokale Regeln|Qaîdeyên herêmî
+التصنيفات|Categories|Kategorien|Kategorî
+استثناءات|Exceptions|Ausnahmen|Îstîsna
+تطبيق الحجب مؤكد|Verified blocking|Bestätigte Sperren|Astengkirina piştrastkirî
+غير متاح للتحقق|Verification unavailable|Überprüfung nicht verfügbar|Piştrastkirin neberdest e
+المواقع والقواعد|Websites & rules|Webseiten und Regeln|Malper û qaîde
+الأجهزة والمجموعات|Devices & groups|Geräte und Gruppen|Amûr û kom
+الجدولة|Scheduling|Zeitplanung|Bernamekirin
+الاستثناءات|Exceptions|Ausnahmen|Îstîsna
+سجل الحجب|Blocking log|Sperrprotokoll|Tomara astengkirinê
+مصادر القوائم|List sources|Listenquellen|Çavkaniyên lîsteyan
+الأولوية|Priority|Priorität|Pêşînî
+أولوية|Priority|Priorität|Pêşînî
+عادية|Normal|Normal|Asayî
+مرتفعة|High|Hoch|Bilind
+عاجلة|Urgent|Dringend|Lezgîn
+فترة مخصصة|Custom period|Benutzerdefinierter Zeitraum|Heyama taybet
+موقع بكل سطر|One website per line|Eine Webseite pro Zeile|Her rêzek malperek
+هاتف|Phone|Smartphone|Telefon
+كمبيوتر|Computer|Computer|Komputer
+حاسوب|Computer|Computer|Komputer
+حاسوب محمول|Laptop|Laptop|Laptop
+محمول|Laptop|Laptop|Laptop
+جهاز لوحي|Tablet|Tablet|Tablet
+لوحي|Tablet|Tablet|Tablet
+تلفزيون|TV|Fernseher|Televîzyon
+راوتر أو مقوّي|Router or extender|Router oder Repeater|Router an dubareker
+راوتر|Router|Router|Router
+غير محدد|Unidentified|Nicht bestimmt|Nenas
+منصة ألعاب|Game console|Spielkonsole|Konsola lîstikan
+طابعة|Printer|Drucker|Çapker
+كاميرا|Camera|Kamera|Kamera
+ساعة|Watch|Uhr|Saet
+جوال|Mobile phone|Mobiltelefon|Telefona destî
+شاشة|Display|Bildschirm|Ekran
+محتوى للبالغين|Adult content|Inhalte für Erwachsene|Naveroka mezinan
+مقامرة|Gambling|Glücksspiel|Qumar
+مكتبة التصنيفات|Category library|Kategorienbibliothek|Pirtûkxaneya kategoriyan
+تصنيف جديد|New category|Neue Kategorie|Kategoriya nû
+اسم التصنيف|Category name|Kategoriename|Navê kategoriyê
+إدارة المواقع|Manage websites|Webseiten verwalten|Malperan birêve bibe
+إعداد قاعدة|Create rule|Regel erstellen|Qaîde saz bike
+إضافة قاعدة|Add rule|Regel hinzufügen|Qaîde zêde bike
+موقع|Website|Webseite|Malper
+مواقع|Websites|Webseiten|Malper
+موقع · يمكن تعديل القائمة المجمعة محلياً|websites · Edit the combined list locally|Webseiten · Kombinierte Liste lokal bearbeiten|Malper · Lîsteya yekbûyî herêmî biguherîne
+حفظ القائمة|Save list|Liste speichern|Lîsteyê tomar bike
+حفظ المصدر|Save source|Quelle speichern|Çavkaniyê tomar bike
+تصدير|Export|Exportieren|Derxîne
+إعداد المصدر|Configure source|Quelle konfigurieren|Çavkaniyê saz bike
+تحديث الآن|Update now|Jetzt aktualisieren|Niha nû bike
+التحديث|Update|Aktualisierung|Nûvekirin
+لا يوجد مصدر خارجي|No external source|Keine externe Quelle|Çavkaniya derveyî tune
+لم يتم التحديث|Not updated yet|Noch nicht aktualisiert|Hê nehat nûkirin
+بانتظار تحديث|Awaiting update|Aktualisierung ausstehend|Li benda nûvekirinê
+تم تحديث المكتبة|Library updated|Bibliothek aktualisiert|Pirtûkxane hat nûkirin
+اضبط المصدر أولاً|Configure a source first|Zuerst eine Quelle konfigurieren|Pêşî çavkaniyê saz bike
+أضف مواقع إلى التصنيف أولاً|Add websites to the category first|Zuerst Webseiten zur Kategorie hinzufügen|Pêşî malperan li kategoriyê zêde bike
+أدخل اسم تصنيف جديد وغير مكرر|Enter a new, unique category name|Einen neuen, eindeutigen Kategorienamen eingeben|Navekî nû û yekta binivîse
+حد التصنيفات 30|Maximum 30 categories|Maximal 30 Kategorien|Herî zêde 30 kategorî
+حد التصنيف 10000 موقع|Maximum 10,000 websites per category|Maximal 10.000 Webseiten pro Kategorie|Her kategorî herî zêde 10.000 malper
+حد المكتبة 20000 موقع|Library limit: 20,000 websites|Bibliothekslimit: 20.000 Webseiten|Sînorê pirtûkxaneyê: 20.000 malper
+القائمة فارغة أو تتجاوز 10000 موقع|List is empty or exceeds 10,000 websites|Liste leer oder über 10.000 Webseiten|Lîste vala ye an ji 10.000 malperan zêdetir e
+اختر حتى 100 موقع في القاعدة الواحدة لتجنب تجاوز سعة التخزين|Select up to 100 websites per rule to stay within storage limits|Bis zu 100 Webseiten pro Regel auswählen|Her qaîde herî zêde 100 malper hilbijêre
+أدخل من 1 إلى 100 اسم موقع صحيح|Enter 1–100 valid website domains|1–100 gültige Webseitendomains eingeben|1–100 navnîşanên malperê yên derbasdar binivîse
+أدخل اسم موقع صحيح|Enter a valid website domain|Eine gültige Webseitendomain eingeben|Navnîşana malpereke derbasdar binivîse
+اختر جهازاً واحداً على الأقل|Select at least one device|Mindestens ein Gerät auswählen|Herî kêm amûrek hilbijêre
+حدد الأيام والوقت بشكل صحيح|Select valid days and times|Gültige Tage und Zeiten auswählen|Roj û demên derbasdar hilbijêre
+تعديل قاعدة واحدة يقبل موقعاً واحداً|Only one website can be edited per rule|Pro Regel kann nur eine Webseite bearbeitet werden|Di her qaîdeyê de tenê malperek biguherîne
+توجد قاعدة مطابقة، عدّلها أولاً|A matching rule already exists. Edit it first.|Eine passende Regel existiert bereits. Zuerst bearbeiten.|Qaîdeyeke wekhev heye. Pêşî biguherîne.
+لا توجد قواعد مطابقة|No matching rules|Keine passenden Regeln|Qaîdeyên guncaw tune
+مسودة حجب|Blocking draft|Sperrentwurf|Pêşnivîsa astengkirinê
+مسودة سماح|Allow draft|Freigabeentwurf|Pêşnivîsa destûrê
+مسودة|Draft|Entwurf|Pêşnivîs
+مسودات|Drafts|Entwürfe|Pêşnivîs
+حفظ التعديلات|Save changes|Änderungen speichern|Guhertinan tomar bike
+حفظ مسودة موقع|Website draft saved|Webseitenentwurf gespeichert|Pêşnivîsa malperê hat tomarkirin
+حذف المسودة؟|Delete draft?|Entwurf löschen?|Pêşnivîsê jê bibî?
+يوجد تعارض في الحجب والسماح لنفس الموقع والأجهزة. الأولوية محلية ولا يتأكد تطبيقها في الراوتر. حفظ المسودة؟|Blocking and allow rules conflict for this website and devices. Priority is local and router enforcement is unverified. Save draft?|Sperr- und Freigaberegeln für Webseite und Geräte widersprechen sich. Priorität gilt lokal; Umsetzung am Router ist unbestätigt. Entwurf speichern?|Qaîdeyên astengkirin û destûrê li hev nakin. Pêşînî herêmî ye û router nehat piştrastkirin. Pêşnivîs tomar bikî?
+توجد مسودة لنفس الموقع والتوقيت تشمل جهازاً من اختيارك. عدّل المسودة الحالية.|A draft for this website, time and device already exists. Edit the existing draft.|Ein Entwurf für Webseite, Zeitraum und Gerät existiert bereits. Vorhandenen Entwurf bearbeiten.|Pêşnivîsa vê malper, dem û amûrê heye. Pêşnivîsê biguherîne.
+ربط بملف الراوتر|Assign router profile|Routerprofil zuweisen|Profîla routerê tayîn bike
+ربط جهاز بملف وصول|Assign device access profile|Geräte-Zugangsprofil zuweisen|Profîla gihîştina amûrê tayîn bike
+راجع قيود ملف الوصول|Review access profile restrictions|Einschränkungen des Zugangsprofils prüfen|Sînorên profîlê kontrol bike
+اختر ملفاً|Select a profile|Profil auswählen|Profîlek hilbijêre
+مراجعة التغيير|Review change|Änderung prüfen|Guhertinê kontrol bike
+حجب الموقع نفسه غير متحقق|Website blocking itself is unverified|Webseitensperre selbst nicht verifiziert|Astengkirina malperê nehat piştrastkirin
+تعذّرت قراءة ملفات الوصول|Unable to read access profiles|Zugangsprofile konnten nicht gelesen werden|Profîlên gihîştinê nehatin xwendin
+لا يوجد ملف وصول متاح|No available access profile|Kein Zugangsprofil verfügbar|Profîla gihîştinê tune
+لا يوجد جهاز محدد متصل حالياً|No selected device is currently online|Kein ausgewähltes Gerät ist online|Amûra hilbijartî girêdayî nîne
+استثناءات المواقع المحلية|Local website exceptions|Lokale Webseiten-Ausnahmen|Îstîsnayên malperên herêmî
+جداول القواعد المحلية|Local rule schedules|Lokale Regelzeitpläne|Bernameyên qaîdeyên herêmî
+الأجهزة والقواعد المرتبطة|Devices and associated rules|Geräte und zugehörige Regeln|Amûr û qaîdeyên girêdayî
+قاعدة محلية|local rules|lokale Regeln|qaîdeyên herêmî
+أحداث الفلترة المسجلة|Recorded filtering events|Aufgezeichnete Filterereignisse|Bûyerên parzûnê yên tomarkirî
+السجل الكامل|Full event log|Vollständiges Protokoll|Tomara tevahî
+إثنين|Mon|Mo|Duş
+ثلاثاء|Tue|Di|Sêş
+أربعاء|Wed|Mi|Çarş
+خميس|Thu|Do|Pêncş
+جمعة|Fri|Fr|În
+سبت|Sat|Sa|Şemî
+أحد|Sun|So|Yekş
+الإثنين|Monday|Montag|Duşem
+الثلاثاء|Tuesday|Dienstag|Sêşem
+الأربعاء|Wednesday|Mittwoch|Çarşem
+الخميس|Thursday|Donnerstag|Pêncşem
+الجمعة|Friday|Freitag|În
+السبت|Saturday|Samstag|Şemî
+الأحد|Sunday|Sonntag|Yekşem
+من|From|Von|Ji
+إلى|To|Bis|Heta
+example.com · موقع بكل سطر|example.com · One site per line|example.com · Eine Webseite pro Zeile|example.com · Her rêzek malperek
+ملفات TXT من GitHub Raw أو استيراد محلي. التحديث يغيّر المكتبة فقط، ولا يغيّر الراوتر أو القواعد المحفوظة تلقائياً.|TXT files from GitHub Raw or local import. Updates affect the library only, not the router or saved rules.|TXT-Dateien von GitHub Raw oder lokaler Import. Updates ändern nur die Bibliothek, nicht Router oder gespeicherte Regeln.|Pelên TXT ji GitHub Raw an ji herêmê. Nûvekirin tenê pirtûkxaneyê diguherîne.
+أدخل رابط TXT من GitHub Raw عبر HTTPS|Enter a GitHub Raw TXT link over HTTPS|GitHub-Raw-TXT-Link über HTTPS eingeben|Girêdana TXT ya GitHub Raw bi HTTPS binivîse
+اختر قائمة نصية مجانية مرخّصة. مصدر جاهز للتواصل الاجتماعي:|Choose a free licensed text list. Social-network source:|Kostenlose lizenzierte Textliste auswählen. Quelle für soziale Netzwerke:|Lîsteya nivîsê ya belaş û lîsanskirî hilbijêre. Çavkaniya torên civakî:
+راجع الترخيص والمحتوى قبل الاستخدام.|Review the license and contents before use.|Lizenz und Inhalt vor Nutzung prüfen.|Berî bikaranînê lîsans û naverokê kontrol bike.
+اختيار HaGeZi Social (GPL-3.0)|Select HaGeZi Social (GPL-3.0)|HaGeZi Social auswählen (GPL-3.0)|HaGeZi Social hilbijêre (GPL-3.0)
+نظرة عامة على الشبكة|Network overview|Netzwerkübersicht|Nêrîna giştî ya torê
+تخصيص اللوحة|Customize dashboard|Übersicht anpassen|Panelê biguherîne
+تخصيص لوحة التحكم|Customize dashboard|Übersicht anpassen|Panelê biguherîne
+ملخص الشبكة|Network summary|Netzwerkzusammenfassung|Kurteya torê
+حركة الإنترنت|Internet traffic|Internetverkehr|Trafîka înternetê
+مركز التحكم|Control center|Kontrollzentrum|Navenda kontrolê
+أعلى استهلاك حالي|Top current usage|Höchster aktueller Verbrauch|Bikaranîna herî zêde ya niha
+آخر الأحداث وحالة الشبكة|Recent events & network status|Letzte Ereignisse und Netzwerkstatus|Bûyerên dawî û rewşa torê
+آخر الأحداث|Recent events|Letzte Ereignisse|Bûyerên dawî
+استعادة الترتيب الأصلي|Restore default layout|Standardlayout wiederherstellen|Rêza destpêkê vegerîne
+إظهار|Show|Anzeigen|Nîşan bide
+إخفاء|Hide|Ausblenden|Veşêre
+متصلة|Online|Verbunden|Girêdayî
+غير متصلة|Offline|Nicht verbunden|Ne girêdayî
+محجوبة|Blocked|Gesperrt|Astengkirî
+الأجهزة التي تتوفر لها عينات فقط|Only devices with available samples|Nur Geräte mit verfügbaren Messwerten|Tenê amûrên bi daneyên pîvanê
+كل القياسات|All measurements|Alle Messungen|Hemû pîvan
+لا توجد قياسات فردية حالياً|No per-device measurements currently available|Derzeit keine Einzelmessungen verfügbar|Niha pîvanên amûran tune
+ستظهر هنا عند توفرها من الراوتر.|Measurements appear here when the router provides them.|Messwerte erscheinen hier, sobald der Router sie liefert.|Gava router pîvanan bide, li vir xuya dibin.
+لا توجد أحداث مسجلة|No recorded events|Keine aufgezeichneten Ereignisse|Bûyerên tomarkirî tune
+فتح السجل|Open log|Protokoll öffnen|Tomarê veke
+تحتاج قراءة حالة الراوتر|Router status needs to be read|Routerstatus muss abgerufen werden|Rewşa routerê divê bê xwendin
+قراءة الحالة|Read status|Status abrufen|Rewşê bixwîne
+آخر اختبار للسرعة|Last speed test|Letzter Geschwindigkeitstest|Testa leza dawî
+لم يتم حفظ اختبار بعد|No test saved yet|Noch kein Test gespeichert|Hê test nehat tomarkirin
+لم يحدد الراوتر شبكة الضيوف|Router did not identify a guest network|Router hat kein Gastnetz erkannt|Router tora mêvanan nas nekir
+تعذر قراءة الحالة|Unable to read status|Status konnte nicht gelesen werden|Rewş nehat xwendin
+مفعلة|Enabled|Aktiv|Çalak
+متوقفة|Disabled|Deaktiviert|Neçalak
+الحالة غير معروفة|Unknown status|Unbekannter Status|Rewşa nenas
+مجموع العينات المعروضة|Total displayed samples|Summe der angezeigten Messwerte|Koma pîvanên nîşankirî
+ملفات الوصول من قسم الرقابة الأبوية|Access profiles in parental controls|Zugangsprofile in der Kindersicherung|Profîlên gihîştinê di kontrola dê û bav de
+بانتظار قراءتين من الراوتر|Waiting for two router readings|Warten auf zwei Routermessungen|Li benda du pîvanên routerê
+عدادات الشبكة غير متاحة حالياً|Network counters currently unavailable|Netzwerkzähler derzeit nicht verfügbar|Jimêrên torê niha neberdest in
+تظهر السرعة بعد التحديث التالي|Speed appears after the next refresh|Geschwindigkeit erscheint nach der nächsten Aktualisierung|Lez piştî nûvekirina din xuya dibe
+تقدير للأجهزة المقاسة فقط|Estimate for measured devices only|Schätzung nur für gemessene Geräte|Texmîn tenê ji bo amûrên pîvandî
+تقدير من|Estimate from|Schätzung aus|Texmîn ji
+أجهزة فقط|devices only|nur Geräte|tenê amûr
+جزئي|Partial|Teilweise|Beşî
+عرض التقارير الكاملة|View full reports|Vollständige Berichte anzeigen|Raporên tevahî bibîne
+عرض الكل|View all|Alle anzeigen|Hemû bibîne
+ملخص الأجهزة|Device summary|Geräteübersicht|Kurteya amûran
+الأحداث المطابقة|Matching events|Passende Ereignisse|Bûyerên guncaw
+تنفيذ وأخطاء|Actions & errors|Aktionen und Fehler|Çalakî û xeletî
+أخطاء|Errors|Fehler|Xeletî
+خطأ|Error|Fehler|Xeletî
+الأمس|Yesterday|Gestern|Duh
+اليوم|Today|Heute|Îro
+كل الفترات|All periods|Alle Zeiträume|Hemû heyam
+7 أيام|7 days|7 Tage|7 roj
+30 يوماً|30 days|30 Tage|30 roj
+من التاريخ|Start date|Von Datum|Ji dîrokê
+إلى التاريخ|End date|Bis Datum|Heta dîrokê
+تصدير النتائج CSV|Export results as CSV|Ergebnisse als CSV exportieren|Encaman wek CSV derxîne
+حذف المحدد|Delete selected|Auswahl löschen|Hilbijartiyan jê bibe
+تحديد الحدث|Select event|Ereignis auswählen|Bûyerê hilbijêre
+تحديد نتائج الصفحة|Select page results|Seitenergebnisse auswählen|Encamên rûpelê hilbijêre
+تاريخ النهاية أسبق من البداية|End date is before start date|Enddatum liegt vor dem Startdatum|Dîroka dawî berî destpêkê ye
+لا توجد أحداث في هذه الفترة|No events in this period|Keine Ereignisse in diesem Zeitraum|Di vê heyamê de bûyer tune
+غيّر الفلاتر أو انتظر نشاط الشبكة.|Change filters or wait for network activity.|Filter ändern oder Netzwerkaktivität abwarten.|Parzûnan biguherîne an li benda çalakiya torê bimîne.
+حذف الحدث|Delete event|Ereignis löschen|Bûyerê jê bibe
+حذف هذا الحدث؟|Delete this event?|Dieses Ereignis löschen?|Vê bûyerê jê bibî?
+حذف كل أحداث هذه الشبكة؟|Delete all events for this network?|Alle Ereignisse dieses Netzwerks löschen?|Hemû bûyerên vê torê jê bibî?
+حدثاً من السجل المحلي؟|events from the local log?|Ereignisse aus dem lokalen Protokoll?|bûyer ji tomara herêmî?
+تمت قراءة السجل المتاح من الراوتر|Available router log read|Verfügbares Routerprotokoll gelesen|Tomara routerê ya berdest hat xwendin
+تعذر قراءة سجل الراوتر|Unable to read router log|Routerprotokoll konnte nicht gelesen werden|Tomara routerê nehat xwendin
+سجل محلي حتى تتوفر قراءة الراوتر|Local log until router data is available|Lokales Protokoll bis Routerdaten verfügbar sind|Tomara herêmî heta daneyên routerê peyda bibin
+سجل الراوتر|Router log|Routerprotokoll|Tomara routerê
+الراوتر|Router|Router|Router
+البرنامج|Application|Anwendung|Bername
+رصد أولي|Initial observation|Erste Erfassung|Dîtina destpêkê
+أول رصد|First detected|Erstmals erkannt|Cara yekem hat dîtin
+تغيّر الاتصال|Connection changed|Verbindung geändert|Girêdan guherî
+فلترة|Filtering|Filterung|Parzûn
+رفع الحجب|Unblock|Entsperren|Astengê rake
+حجب الإنترنت|Block internet|Internet sperren|Înternetê asteng bike
+حذف السجلات الأقدم من المدة المحددة والاستمرار بذلك؟|Delete records older than the selected period automatically?|Einträge älter als den gewählten Zeitraum automatisch löschen?|Tomarên kevntir ji heyama hilbijartî bixweber jê bibî?
+حذف ما مضى عليه|Delete records older than|Einträge löschen, die älter sind als|Tomarên kevntir jê bibe
+يوماً والاستمرار بتنظيف السجل؟|days and keep cleaning the log?|Tage und Protokoll fortlaufend bereinigen?|roj û tomara xwe paqij bikî?
+إدخال البيانات|Enter information|Daten eingeben|Daneyan binivîse
+تنبيه|Notice|Hinweis|Agahdarî
+تأكيد الإجراء|Confirm action|Aktion bestätigen|Çalakiyê piştrast bike
+تأكيد|Confirm|Bestätigen|Piştrast bike
+حسناً|OK|OK|Temam
+قيمة الإدخال|Input value|Eingabewert|Nirxa têketinê
+تعديل اسم الجهاز|Edit device name|Gerätenamen ändern|Navê amûrê biguherîne
+تعديل اسم الشبكة|Edit network name|Netzwerknamen ändern|Navê torê biguherîne
+تسمية محلية للجهاز|Local device name|Lokaler Gerätename|Navê herêmî yê amûrê
+تعديل الاسم|Edit name|Namen ändern|Navê biguherîne
+إزالة|Remove|Entfernen|Rake
+استعادة|Restore|Wiederherstellen|Vegere
+استعد الجهاز من القائمة المحذوفة أولاً|Restore the device from the removed list first|Gerät zuerst aus der Liste entfernter Geräte wiederherstellen|Pêşî amûrê ji lîsteya jêbirî vegerîne
+بعض الأجهزة غير متاحة في القائمة الحالية. حدّث القائمة أولاً.|Some devices are missing from the current list. Refresh first.|Einige Geräte fehlen in der aktuellen Liste. Zuerst aktualisieren.|Hin amûr di lîsteyê de tune. Pêşî nû bike.
+لا توجد أجهزة مطابقة|No matching devices|Keine passenden Geräte|Amûrên guncaw tune
+أجهزة محجوبة عن الإنترنت|Devices blocked from internet access|Geräte mit gesperrtem Internetzugang|Amûrên ji înternetê astengkirî
+أجهزة لديها قياسات|Devices with measurements|Geräte mit Messwerten|Amûrên bi pîvan
+أجهزة الراوتر|Router devices|Routergeräte|Amûrên routerê
+السرعة والاستهلاك|Speed and usage|Geschwindigkeit und Verbrauch|Lez û bikaranîn
+نوع الجهاز|Device type|Gerätetyp|Cureya amûrê
+تلقائي حسب الاسم|Automatic by name|Automatisch nach Name|Bixweber li gorî nav
+تلقائي|Automatic|Automatisch|Bixweber
+استهلاك الأجهزة|Device usage|Geräteverbrauch|Bikaranîna amûran
+آخر سرعة رصدها الراوتر لكل جهاز|Last speed recorded by router per device|Zuletzt vom Router gemessene Geschwindigkeit pro Gerät|Leza dawî ya routerê ji bo her amûrê
+كيف أفعّل القياس؟|How do I enable measurements?|Wie aktiviere ich die Messung?|Çawa pîvanê çalak bikim?
+فتح مراقب الإنترنت ↗|Open internet monitor ↗|Internetmonitor öffnen ↗|Şopandina înternetê veke ↗
+لا توجد عيّنة حالية لهذا الجهاز|No current sample for this device|Keine aktuelle Messung für dieses Gerät|Pîvana niha ji bo vê amûrê tune
+غير متصل · لا توجد بيانات محفوظة|Offline · No saved data|Offline · Keine gespeicherten Daten|Ne girêdayî · Daneyên tomarkirî tune
+تعذّر تحديث القياسات|Unable to refresh measurements|Messwerte konnten nicht aktualisiert werden|Pîvan nehatin nûkirin
+بيانات قديمة|Stale data|Veraltete Daten|Daneyên kevn
+التنزيل|Download|Download|Daxistin
+تنزيل|Download|Download|Daxistin
+رفع|Upload|Upload|Barkirin
+المجموع|Total|Gesamt|Tevahî
+متوسط التحميل|Average download|Durchschnittlicher Download|Navîniya daxistinê
+متوسط الرفع|Average upload|Durchschnittlicher Upload|Navîniya barkirinê
+التحميل خلال الجلسة|Session download|Download während der Sitzung|Daxistina danişînê
+بانتظار القراءة التالية…|Waiting for next reading…|Warten auf nächste Messung…|Li benda pîvana din…
+لم تتوفر عدادات مرور البيانات.|Traffic counters are unavailable.|Datenverkehrszähler nicht verfügbar.|Jimêrên trafîkê neberdest in.
+تقدير من فرق عدادات الشبكة بين تحديثين.|Estimate from network counter differences between refreshes.|Schätzung aus der Differenz der Netzwerkzähler zwischen Aktualisierungen.|Texmîn ji ciyawaziya jimêrên torê di navbera nûvekirinan de.
+تقدير من العينات المسجلة فقط|Estimate from recorded samples only|Schätzung nur aus gespeicherten Messwerten|Texmîn tenê ji pîvanên tomarkirî
+بدون قياس في الفترة المحددة|No measurement in selected period|Keine Messung im gewählten Zeitraum|Di heyama hilbijartî de pîvan tune
+لا توجد قياسات فردية لهذه الفترة. تظهر سرعة الشبكة الكاملة في لوحة التحكم.|No device measurements for this period. Overall network speed is shown on the dashboard.|Keine Einzelmessungen für diesen Zeitraum. Gesamtgeschwindigkeit steht in der Übersicht.|Di vê heyamê de pîvanên amûran tune. Leza torê li panelê xuya ye.
+أجهزة|devices|Geräte|amûr
+أحداث|events|Ereignisse|bûyer
+قواعد|rules|Regeln|qaîde
+أيام|days|Tage|roj
+يوماً|days|Tage|roj
+دقيقة|minutes|Minuten|deqe
+غير مقروءة|unread|ungelesen|nexwendî
+تمت القراءة|Mark as read|Als gelesen markieren|Wek xwendî nîşan bike
+قرأت كل التنبيهات. سيظهر هنا أي نشاط جديد.|All notifications are read. New activity will appear here.|Alle Benachrichtigungen gelesen. Neue Aktivität erscheint hier.|Hemû agahdarî hatin xwendin. Çalakiya nû li vir xuya dibe.
+نشطة|Active|Aktiv|Çalak
+محلي|Local|Lokal|Herêmî
+بانتظار أول اتصال|Awaiting first connection|Warten auf erste Verbindung|Li benda girêdana yekem
+تفعيل الشبكة|Activate network|Netzwerk aktivieren|Torê çalak bike
+إزالة الاختصار فقط؟ تبقى سجلات الشبكة محفوظة.|Remove shortcut only? Network records remain saved.|Nur Verknüpfung entfernen? Netzwerkprotokolle bleiben gespeichert.|Tenê kurterê jê bibî? Tomarên torê dimînin.
+اختر اسماً مختلفاً للشبكة|Choose a different network name|Anderen Netzwerknamen wählen|Navekî din ji bo torê hilbijêre
+تبديل الراوتر متاح بعد تسجيل الدخول في البرنامج|Router switching is available after signing in|Routerwechsel nach Anmeldung verfügbar|Guhertina routerê piştî têketinê berdest e
+اسم الجهاز أو IP أو MAC|Device name, IP or MAC|Gerätename, IP oder MAC|Navê amûrê, IP an MAC
+بحث باسم الجهاز أو التفاصيل|Search device name or details|Gerätename oder Details suchen|Li navê amûrê an hûrguliyan bigere
+بدون اسم|Unnamed|Ohne Namen|Bê nav
+في القائمة|in the list|in der Liste|di lîsteyê de
+محذوفة محلياً|Removed locally|Lokal entfernt|Herêmî jêbirî
+شبكتي|My network|Mein Netzwerk|Tora min
+اختبار السرعة|Speed test|Geschwindigkeitstest|Testa lezê
+جاهز للاختبار|Ready to test|Bereit zum Test|Amade ye ji bo testê
+سرعة الاتصال|Connection speed|Verbindungsgeschwindigkeit|Leza girêdanê
+سرعة كل مرحلة مع الزمن|Speed over time for each phase|Geschwindigkeit je Phase im Zeitverlauf|Leza her qonaxê bi demê re
+أقل زمن استجابة|Minimum latency|Minimale Latenz|Dema bersivê ya herî kêm
+تغيّر الاستجابة|Latency variation|Latenzschwankung|Guherîna bersivê
+شو بتكفي سرعتك؟|What is your connection suitable for?|Wofür reicht Ihre Verbindung?|Girêdana we ji bo çi guncaw e?
+تقدير لاستخدام واحد على اتصال هذا الجهاز|Estimate for one activity on this device|Schätzung für eine Aktivität auf diesem Gerät|Texmîn ji bo çalakiyek li vê amûrê
+الألعاب أونلاين|Online gaming|Online-Gaming|Lîstikên serhêl
+الأفلام والمسلسلات|Movies & series|Filme und Serien|Fîlm û rêzefîlm
+البث المباشر من جهازك|Live streaming from your device|Livestreaming vom Gerät|Weşana zindî ji amûra we
+مكالمات الفيديو|Video calls|Videoanrufe|Bangên vîdyoyê
+بانتظار القياس|Awaiting measurement|Warten auf Messung|Li benda pîvanê
+بانتظار التنزيل|Awaiting download|Warten auf Download|Li benda daxistinê
+بانتظار الرفع|Awaiting upload|Warten auf Upload|Li benda barkirinê
+بانتظار الاستجابة|Awaiting latency measurement|Warten auf Latenzmessung|Li benda pîvana bersivê
+بانتظار قياس التنزيل والرفع|Awaiting download and upload measurements|Warten auf Download- und Uploadmessung|Li benda pîvana daxistin û barkirinê
+استجابة ممتازة|Excellent responsiveness|Sehr gute Reaktionszeit|Bersiva pir baş
+استجابة مقبولة|Good responsiveness|Akzeptable Reaktionszeit|Bersiva guncaw
+قد يظهر تأخير|Latency may be noticeable|Verzögerungen möglich|Derengî dibe
+جرّب اتصالاً سلكياً وأوقف التحميلات|Try a wired connection and pause downloads|Kabelverbindung verwenden und Downloads pausieren|Girêdana bi kablo biceribîne û daxistinan rawestîne
+يحتاج قياس التأخير وتغيّره|Requires latency and variation measurements|Latenz und Schwankung müssen gemessen werden|Pîvana derengî û guherînê pêwîst e
+رفع محدود|Limited upload|Begrenzter Upload|Barkirina sînordar
+سرعة محدودة|Limited speed|Begrenzte Geschwindigkeit|Leza sînordar
+خفّض الدقة ومعدل البث|Reduce resolution and streaming bitrate|Auflösung und Streaming-Bitrate reduzieren|Çareserî û rêjeya weşanê kêm bike
+خفّض دقة العرض لتقليل التقطيع|Reduce playback resolution to avoid buffering|Wiedergabeauflösung reduzieren, um Puffern zu vermeiden|Çareseriya lîstinê kêm bike
+يعتمد على سرعة التنزيل|Depends on download speed|Abhängig von Downloadgeschwindigkeit|Bi leza daxistinê ve girêdayî ye
+أكمل قياس الرفع لتحديد دقة البث|Complete upload test to estimate streaming quality|Uploadmessung abschließen, um Streamingqualität einzuschätzen|Testa barkirinê biqedîne ji bo kalîteya weşanê
+مناسب غالباً لمكالمات الفيديو عالية الدقة|Generally suitable for HD video calls|In der Regel für HD-Videoanrufe geeignet|Bi gelemperî ji bo bangên vîdyoyê yên HD guncaw e
+قد تحتاج لتقليل الدقة|Lower resolution may be needed|Geringere Auflösung möglicherweise erforderlich|Dibe ku çareseriya kêmtir pêwîst be
+نوع القياس|Test mode|Messmodus|Awayê pîvanê
+قياس أساسي · تنزيل ورفع|Basic · Download and upload|Basis · Download und Upload|Bingehîn · Daxistin û barkirin
+قياس شامل · إعادة محاولة الرفع عند التعذر|Extended · Retry upload if needed|Erweitert · Upload bei Bedarf erneut versuchen|Berfireh · Ger pêwîst be barkirinê dubare bike
+آخر اختبارات هذه الشبكة|Recent tests for this network|Letzte Tests dieses Netzwerks|Testên dawî yên vê torê
+لا توجد اختبارات محفوظة.|No saved tests.|Keine gespeicherten Tests.|Testên tomarkirî tune.
+بدء الاختبار|Start test|Test starten|Testê dest pê bike
+إعادة الرفع فقط|Retry upload only|Nur Upload wiederholen|Tenê barkirinê dubare bike
+اختيار خادم قريب…|Selecting a nearby server…|Nahegelegenen Server auswählen…|Servereke nêzîk tê hilbijartin…
+قياس التنزيل…|Measuring download…|Download wird gemessen…|Daxistin tê pîvandin…
+قياس الرفع…|Measuring upload…|Upload wird gemessen…|Barkirin tê pîvandin…
+إعادة محاولة الرفع من خادم آخر…|Retrying upload on another server…|Upload auf anderem Server erneut versuchen…|Barkirin li servereke din tê dubarekirin…
+رفع جارٍ · تقدير الجهاز|Uploading · Device estimate|Upload läuft · Geräteschätzung|Barkirin · Texmîna amûrê
+الرفع · تقدير محلي|Upload · Local estimate|Upload · Lokale Schätzung|Barkirin · Texmîna herêmî
+تأكيد الخادم|Server confirmed|Serverbestätigung|Server piştrast kir
+عداد TCP لدى الخادم|Server TCP counter|TCP-Zähler des Servers|Jimêra TCP ya serverê
+اكتمل القياس|Measurement completed|Messung abgeschlossen|Pîvan qediya
+اكتمل التنزيل · الرفع تقديري|Download completed · Estimated upload|Download abgeschlossen · Upload geschätzt|Daxistin qediya · Barkirin texmîn e
+لم يكتمل الرفع · احتفظنا بنتيجة التنزيل|Upload incomplete · Download result retained|Upload unvollständig · Downloadergebnis gespeichert|Barkirin neqediya · Encama daxistinê hat parastin
+تعذّر إكمال التنزيل|Unable to complete download|Download konnte nicht abgeschlossen werden|Daxistin neqediya
+تعذّر الوصول لخادم الاختبار|Unable to reach test server|Testserver nicht erreichbar|Servera testê nehat gihîştin
+توقف القياس · النتائج جزئية|Measurement stopped · Partial results|Messung gestoppt · Teilergebnisse|Pîvan rawestiya · Encam beşî ne
+انقطع اتصال الرفع|Upload connection interrupted|Uploadverbindung unterbrochen|Girêdana barkirinê qut bû
+لم يفتح اتصال الرفع|Upload connection did not open|Uploadverbindung nicht geöffnet|Girêdana barkirinê venebû
+لم تصل قراءة الرفع|No upload reading received|Kein Uploadmesswert empfangen|Pîvana barkirinê nehat
+أعد الرفع فقط لتجربة خادم آخر|Retry upload only to try another server|Nur Upload wiederholen, um anderen Server zu nutzen|Tenê barkirinê dubare bike ji bo servereke din
+تقدير من الجهاز بدون تأكيد الخادم|Device estimate without server confirmation|Geräteschätzung ohne Serverbestätigung|Texmîna amûrê bê piştrastkirina serverê
+الرفع غير مؤكد|Upload unverified|Upload unbestätigt|Barkirin nehat piştrastkirin
+قد يستهلك مئات الميغابايت أو أكثر. اختر الموافقة لتفعيل أزرار القياس.|May consume hundreds of MB or more. Consent is required to enable tests.|Kann Hunderte MB oder mehr verbrauchen. Zustimmung aktiviert Messung.|Dibe ku sed MB an zêdetir bikar bîne. Ji bo testê razî bibe.
+معاينة توضيحية · بيانات افتراضية|Illustrative preview · Sample data|Beispielvorschau · Testdaten|Pêşdîtina nimûne · Daneyên nimûne
+أوافق على نشر عنوان IP العام ونتائج الاختبار ضمن بيانات M-Lab البحثية.|I consent to publication of my public IP address and test results in M-Lab research data.|Ich stimme der Veröffentlichung meiner öffentlichen IP-Adresse und Testergebnisse in M-Lab-Forschungsdaten zu.|Ez razî me ku navnîşana IP-a giştî û encamên testê di daneyên lêkolîna M-Lab de bên weşandin.
+زمن الاستجابة المتاح من TCP أثناء الاختبار؛ لا يتضمن قياساً مستقلاً لفقد الحزم.|TCP latency during the test; no independent packet loss measurement.|TCP-Latenz während des Tests; keine separate Paketverlustmessung.|Dema bersiva TCP di testê de; pîvana serbixwe ya windabûna paketan tune.
+مناسب لـ|Suitable for|Geeignet für|Guncaw ji bo
+لفيديو|for video|für Video|ji bo vîdyo
+للفيديو|for video|für Video|ji bo vîdyo
+للفيديو مع هامش للرفع|for video with upload headroom|für Video mit Uploadreserve|ji bo vîdyo bi rezerva barkirinê
+متوسط|Average|Durchschnitt|Navîn
+بث|Stream|Stream|Weşan
+جرّب|Try|Versuchen Sie|Biceribîne
+جرّب دقة|Try resolution|Auflösung versuchen|Çareseriyê biceribîne
+فعّل الموافقة ثم اضغط|Enable consent, then select|Zustimmen und anschließend auswählen|Razî bibe û paşê hilbijêre
+إضافة إلى العائلة|Add to family|Zur Familie hinzufügen|Li malbatê zêde bike
+اختر جهازاً لإضافته|Select a device to add|Gerät zum Hinzufügen auswählen|Amûrek ji bo zêdekirinê hilbijêre
+أضف أجهزة الأطفال لتظهر هنا خيارات كل جهاز.|Add children's devices to see their options here.|Kindergeräte hinzufügen, um deren Optionen hier zu sehen.|Amûrên zarokan zêde bike da vebijarkên wan li vir xuya bibin.
+الجهاز المتصل|Connected device|Verbundenes Gerät|Amûra girêdayî
+الحد اليومي|Daily limit|Tageslimit|Sînorê rojane
+المستخدم اليوم|Used today|Heute genutzt|Îro hat bikaranîn
+الوقت مشترك بين أجهزة الملف|Time shared across profile devices|Zeit wird zwischen Profilgeräten geteilt|Dem di nav amûrên profîlê de tê parvekirin
+الوقت والقيود|Time and restrictions|Zeit und Einschränkungen|Dem û sînor
+تصفية المواقع لأجهزة الأطفال|Website filtering for children's devices|Webseitenfilter für Kindergeräte|Parzûna malperan ji bo amûrên zarokan
+لا توجد ملفات وصول متاحة|No access profiles available|Keine Zugangsprofile verfügbar|Profîlên gihîştinê tune
+تحديث الجداول|Refresh schedules|Zeitpläne aktualisieren|Bernameyan nû bike
+تسمية محلية اختيارية للجدول|Optional local schedule name|Optionaler lokaler Zeitplanname|Navê bernameyê yê herêmî (bijarte)
+عرض الأوقات|View times|Zeiten anzeigen|Deman bibîne
+بداية السماح|Access starts|Freigabe beginnt|Destpêka destûrê
+بداية الحجب|Blocking starts|Sperre beginnt|Destpêka astengkirinê
+لم يرسل الراوتر فترات زمنية لهذا الملف.|Router returned no time periods for this profile.|Router hat keine Zeiträume für dieses Profil geliefert.|Router dem ji bo vê profîlê neşand.
+اختر الجهاز المتصل والجدول|Select the connected device and schedule|Verbundenes Gerät und Zeitplan auswählen|Amûra girêdayî û bernameyê hilbijêre
+جارٍ قراءة جداول الراوتر…|Reading router schedules…|Routerzeitpläne werden gelesen…|Bernameyên routerê tên xwendin…
+أكد الراوتر تعيين الجدول|Router confirmed schedule assignment|Router hat Zeitplanzuordnung bestätigt|Router tayînkirina bernameyê piştrast kir
+لم يتأكد تعيين الجدول|Schedule assignment not confirmed|Zeitplanzuordnung nicht bestätigt|Tayînkirina bernameyê nehat piştrastkirin
+جارٍ قراءة إعدادات الشبكات اللاسلكية…|Reading wireless network settings…|WLAN-Einstellungen werden gelesen…|Mîhengên torên bêkablo tên xwendin…
+جارٍ قراءة الشبكات…|Reading networks…|Netzwerke werden gelesen…|Tor tên xwendin…
+الشبكة الرئيسية غير مؤكدة|Main network unconfirmed|Hauptnetz nicht bestätigt|Tora sereke nehat piştrastkirin
+لم يؤكد الراوتر نوع الشبكة، لذلك تم تعطيل التحكم حفاظاً على الاتصال.|Router did not confirm the network type, so control is disabled to protect connectivity.|Router hat den Netzwerktyp nicht bestätigt; Steuerung zum Schutz der Verbindung deaktiviert.|Router cureya torê piştrast nekir; kontrol ji bo parastina girêdanê neçalak e.
+الأجهزة المتصلة بشبكة الضيوف|Devices connected to guest network|Mit Gastnetz verbundene Geräte|Amûrên girêdayî bi tora mêvanan
+تشغيل|Enable|Aktivieren|Çalak bike
+إيقاف|Disable|Deaktivieren|Neçalak bike
+القناة|Channel|Kanal|Kanal
+رئيسية|Main|Hauptnetz|Sereke
+ضيوف|Guest|Gast|Mêvan
+لم يرسل الراوتر تفاصيل الشبكات|Router returned no network details|Router hat keine Netzwerkdetails geliefert|Router hûrguliyên torê neşand
+تفعيل التوقيت اليومي|Enable daily schedule|Täglichen Zeitplan aktivieren|Bernameya rojane çalak bike
+إلغاء الجدول وإعادة الشبكات التي أوقفها|Cancel schedule and restore affected networks|Zeitplan abbrechen und betroffene Netze wiederherstellen|Bernameyê betal bike û torên rawestiyayî vegerîne
+مدة التوقف اليومية|Daily downtime|Tägliche Ausfallzeit|Dema rawestanê ya rojane
+توقف يومي|Daily downtime|Tägliche Abschaltung|Rawestana rojane
+بانتظار موعد الإيقاف|Waiting for scheduled shutdown|Warten auf geplante Abschaltung|Li benda dema rawestanê
+تم الإيقاف مؤقتاً|Temporarily disabled|Vorübergehend deaktiviert|Demkî neçalak kirî
+توقف التنفيذ|Execution stopped|Ausführung gestoppt|Cîbicîkirin rawestiya
+بانتظار الموعد|Waiting for scheduled time|Warten auf geplanten Zeitpunkt|Li benda dema diyarkirî
+التشغيل في اليوم التالي|Enable next day|Am nächsten Tag einschalten|Roja din çalak bike
+اختر وقتين مختلفين|Choose two different times|Zwei unterschiedliche Zeiten auswählen|Du demên cuda hilbijêre
+إلغاء التوقيت وإعادة التشغيل الآن؟|Cancel schedule and re-enable now?|Zeitplan abbrechen und jetzt wieder einschalten?|Bernameyê betal bikî û niha çalak bikî?
+زمن استجابة الراوتر المحلي|Local router response time|Antwortzeit des lokalen Routers|Dema bersiva routera herêmî
+عدادات الشبكة|Network counters|Netzwerkzähler|Jimêrên torê
+عدادات رفع وتحميل الشبكة|Network upload and download counters|Upload- und Downloadzähler|Jimêrên barkirin û daxistina torê
+غير متاح|Unavailable|Nicht verfügbar|Neberdest
+غير معروفة|Unknown|Unbekannt|Nenas
+قفل الجلسة الحالية|Lock current session|Aktuelle Sitzung sperren|Danişîna niha kilît bike
+رمز مؤقت|Temporary code|Temporärer Code|Koda demkî
+قفل الآن|Lock now|Jetzt sperren|Niha kilît bike
+إنهاء الجلسة بعد ١٤ دقيقة من الخمول|End session after 14 minutes of inactivity|Sitzung nach 14 Minuten Inaktivität beenden|Piştî 14 deqeyên bêçalakiyê danişînê biqedîne
+أدخل الرمز أو أنهِ الجلسة وسجّل الدخول مجدداً|Enter the code or end the session and sign in again|Code eingeben oder Sitzung beenden und erneut anmelden|Kodê binivîse an danişînê biqedîne û dîsa têkeve
+الجلسة مقفلة|Session locked|Sitzung gesperrt|Danişîn kilîtkirî ye
+الرمز غير صحيح|Incorrect code|Falscher Code|Kod şaş e
+أدخل من ٦ إلى ١٢ رقماً|Enter 6–12 digits|6–12 Ziffern eingeben|6–12 hejmar binivîse
+نسخة مشفّرة لهذه الشبكة|Encrypted backup for this network|Verschlüsselte Sicherung für dieses Netzwerk|Paşvekopiya şîfrekirî ji bo vê torê
+عبارة من ١٢ حرفاً على الأقل|Passphrase of at least 12 characters|Passphrase mit mindestens 12 Zeichen|Peyva şîfreyê herî kêm 12 tîp
+حفظ نسخة|Save backup|Sicherung speichern|Paşvekopiyê tomar bike
+استعادة نسخة|Restore backup|Sicherung wiederherstellen|Paşvekopiyê vegerîne
+تمت الاستعادة|Backup restored|Sicherung wiederhergestellt|Paşvekopî hat vegerandin
+استبدال الأسماء والسجلات والمسودات المحلية بالنسخة المحفوظة؟|Replace local names, logs and drafts with the backup?|Lokale Namen, Protokolle und Entwürfe durch Sicherung ersetzen?|Nav, tomar û pêşnivîsên herêmî bi paşvekopiyê biguherînî?
+اكتب عبارة من ١٢ حرفاً على الأقل قبل اختيار الملف|Enter a passphrase of at least 12 characters before selecting the file|Vor der Dateiauswahl mindestens 12 Zeichen eingeben|Berî hilbijartina pelê peyveke herî kêm 12 tîp binivîse
+تعذّرت العملية. تأكد من عبارة التشفير والشبكة والملف ومساحة التخزين.|Operation failed. Check passphrase, network, file and storage space.|Vorgang fehlgeschlagen. Passphrase, Netzwerk, Datei und Speicherplatz prüfen.|Çalakî bi ser neket. Şîfre, tor, pel û cihê hilanînê kontrol bike.
+لون البطاقات|Card color|Kartenfarbe|Rengê kartan
+لون التمييز|Accent color|Akzentfarbe|Rengê nîşanê
+استعادة الذهبي|Restore gold|Gold wiederherstellen|Zêrîn vegerîne
+داكن|Dark|Dunkel|Tarî
+فاتح|Light|Hell|Ronî
+المعياري|Standard|Standard|Standard
+التنفيذي|Executive|Executive|Îdarî
+الزجاجي|Glass|Glas|Cam
+القراءات قديمة · حدّث القائمة|Data is stale · Refresh list|Daten veraltet · Liste aktualisieren|Daneyên kevn · Lîsteyê nû bike
+انتظر اكتمال التحديث أولاً|Wait until refresh completes|Aktualisierung abwarten|Li benda qedandina nûvekirinê bimîne
+حدّث القائمة أولاً|Refresh the list first|Zuerst Liste aktualisieren|Pêşî lîsteyê nû bike
+حدّث القائمة بعد اكتمال الاتصال|Refresh list after connection is restored|Liste nach Wiederherstellung der Verbindung aktualisieren|Piştî girêdanê lîsteyê nû bike
+حدّث الاتصال أولاً|Refresh connection first|Zuerst Verbindung aktualisieren|Pêşî girêdanê nû bike
+حدّث القائمة للتأكد|Refresh list to verify|Liste zur Überprüfung aktualisieren|Ji bo piştrastkirinê lîsteyê nû bike
+أعد التحديث|Refresh again|Erneut aktualisieren|Dîsa nû bike
+تغيّرت حالة الجهاز. حدّث القائمة أولاً.|Device status changed. Refresh first.|Gerätestatus geändert. Zuerst aktualisieren.|Rewşa amûrê guherî. Pêşî nû bike.
+جارٍ التأكد من هوية الجهاز وحالة الإنترنت…|Verifying device identity and internet status…|Geräteidentität und Internetstatus werden geprüft…|Nasname û rewşa înternetê tên kontrolkirin…
+أكّد الراوتر|Router confirmed|Router bestätigt|Router piştrast kir
+لم يؤكد الراوتر التغيير. الحالة|Router did not confirm change. Status|Router hat Änderung nicht bestätigt. Status|Router guhertinê piştrast nekir. Rewş
+تعذر التأكيد|Unable to confirm|Bestätigung fehlgeschlagen|Piştrastkirin bi ser neket
+تعذر حفظ السجل المحلي|Unable to save local log|Lokales Protokoll konnte nicht gespeichert werden|Tomara herêmî nehat tomarkirin
+افتح البرنامج من ملف التشغيل مجدداً|Reopen the app using the launcher|Anwendung über Startdatei erneut öffnen|Bernameyê ji pelê destpêkê dîsa veke
+أدخل عنوان الراوتر يدوياً|Enter router address manually|Router-Adresse manuell eingeben|Navnîşana routerê bi destê xwe binivîse
+عنوان البوابة المقترح|Suggested gateway address|Vorgeschlagene Gateway-Adresse|Navnîşana dergehê ya pêşniyarkirî
+تأكد منه قبل تسجيل الدخول|Verify it before signing in|Vor der Anmeldung prüfen|Berî têketinê piştrast bike
+هوية الراوتر مختلفة عن الشبكة المحفوظة. تحقق من اتصالك.|Router identity differs from saved network. Check your connection.|Routeridentität weicht vom gespeicherten Netzwerk ab. Verbindung prüfen.|Nasnameya routerê ji tora tomarkirî cuda ye. Girêdanê kontrol bike.
+أدخل عنوان الراوتر المحلي|Enter local router address|Lokale Router-Adresse eingeben|Navnîşana routera herêmî binivîse
+أمر غير مدعوم|Unsupported command|Nicht unterstützter Befehl|Fermana nepiştgirîkirî
+تحقق من حساب الراوتر وكلمة المرور|Check router account and password|Routerkonto und Passwort prüfen|Hesab û şîfreya routerê kontrol bike
+رد الراوتر غير قابل للقراءة|Router response is unreadable|Routerantwort nicht lesbar|Bersiva routerê nayê xwendin
+رفض الراوتر الطلب|Router rejected the request|Router hat Anfrage abgelehnt|Router daxwaz red kir
+رد غير متوقع من الراوتر|Unexpected router response|Unerwartete Routerantwort|Bersiva routerê ya neçaverêkirî
+تغيّر نوع الشبكة|Network type changed|Netzwerktyp geändert|Cureya torê guherî
+تغيّر اسم الشبكة|Network name changed|Netzwerkname geändert|Navê torê guherî
+لم يؤكد الراوتر الحالة الجديدة، حدّث القراءة|Router did not confirm the new state. Refresh status.|Router hat neuen Zustand nicht bestätigt. Status aktualisieren.|Router rewşa nû piştrast nekir. Rewşê nû bike.
+يلزم اتصال الكمبيوتر بكابل الشبكة لضمان إعادة التشغيل|A wired computer connection is required to ensure reactivation|Eine LAN-Verbindung des Computers ist für die Reaktivierung erforderlich|Girêdana komputerê bi kablo ji bo dîsa çalakirinê pêwîst e
+تحقق من الوقت|Check the time|Uhrzeit prüfen|Demê kontrol bike
+ألغِ الجدول السابق أولاً|Cancel the previous schedule first|Zuerst bisherigen Zeitplan abbrechen|Pêşî bernameya berê betal bike
+لم أجد شبكة منزلية مفعّلة ومؤكدة|No enabled, confirmed home network found|Kein aktives, bestätigtes Heimnetz gefunden|Tora malê ya çalak û piştrastkirî nehat dîtin
+تغيّرت الشبكات المنزلية|Home networks changed|Heimnetze geändert|Torên malê guherîn
+تعذر تمييز الراوتر|Unable to identify router|Router konnte nicht identifiziert werden|Router nehat naskirin
+انتهت الجلسة. سجّل الدخول مجدداً|Session expired. Sign in again.|Sitzung abgelaufen. Erneut anmelden.|Danişîn qediya. Dîsa têkeve.
+تعذر تغيير حالة القفل|Unable to change lock state|Sperrstatus konnte nicht geändert werden|Rewşa kilîtê nehat guherandin
+تعذّر تحديد شبكة الضيوف|Unable to identify guest network|Gastnetz konnte nicht identifiziert werden|Tora mêvanan nehat naskirin
+تغيّرت حالة الضيوف، حدّث الصفحة|Guest network status changed. Refresh page.|Gastnetzstatus geändert. Seite aktualisieren.|Rewşa tora mêvanan guherî. Rûpelê nû bike.
+اضبط حماية الضيوف في الراوتر أولاً|Configure guest Wi-Fi security in the router first|Zuerst Gast-WLAN-Sicherheit im Router konfigurieren|Pêşî ewlehiya tora mêvanan li routerê saz bike
+حدّث ملفات الوصول|Refresh access profiles|Zugangsprofile aktualisieren|Profîlên gihîştinê nû bike
+اختر جهازاً آخر|Select another device|Anderes Gerät auswählen|Amûreke din hilbijêre
+الجهاز غير متصل أو تغيّر عنوانه. حدّث القائمة|Device offline or address changed. Refresh list.|Gerät offline oder Adresse geändert. Liste aktualisieren.|Amûr ne girêdayî ye an navnîşan guherî. Lîsteyê nû bike.
+تغيّر ملف الوصول. حدّث القائمة|Access profile changed. Refresh list.|Zugangsprofil geändert. Liste aktualisieren.|Profîla gihîştinê guherî. Lîsteyê nû bike.
+حالة الحجب غير معروفة|Blocking status unknown|Sperrstatus unbekannt|Rewşa astengkirinê nenas e
+طلب غير معروف|Unknown request|Unbekannte Anfrage|Daxwaza nenas
+طلب غير صالح|Invalid request|Ungültige Anfrage|Daxwaza nederbasdar
+بيانات ناقصة في الرد|Incomplete response data|Unvollständige Antwortdaten|Daneyên bersivê kêm in
+تعذّر إتمام الطلب|Request could not be completed|Anfrage konnte nicht abgeschlossen werden|Daxwaz nehat qedandin
+تعذّرت قراءة جميع سجلات الأجهزة|Unable to read all device records|Nicht alle Geräteeinträge konnten gelesen werden|Hemû tomarên amûran nehatin xwendin
+تعذر الاتصال بالراوتر على الشبكة المحلية|Unable to connect to router on local network|Router im lokalen Netzwerk nicht erreichbar|Router li tora herêmî nehat gihîştin
+انتهت مهلة الاتصال. تأكد من اتصال الكمبيوتر بشبكة الراوتر ومن عنوانه|Connection timed out. Check the computer's network connection and router address.|Zeitüberschreitung. Netzwerkverbindung des Computers und Router-Adresse prüfen.|Dema girêdanê qediya. Girêdan û navnîşana routerê kontrol bike.
+تعذّرت قراءة سجل الجهاز|Unable to read device record|Geräteeintrag konnte nicht gelesen werden|Tomara amûrê nehat xwendin
+لم يؤكد|Not confirmed|Nicht bestätigt|Nehat piştrastkirin
+لم يتأكد|Not verified|Nicht verifiziert|Nehat piştrastkirin
+أكد الراوتر تعيين الملف|Router confirmed profile assignment|Router hat Profilzuordnung bestätigt|Router tayînkirina profîlê piştrast kir
+لم يتأكد تعيين الملف|Profile assignment unconfirmed|Profilzuordnung unbestätigt|Tayînkirina profîlê nehat piştrastkirin
+الخاص بها|for that network|für dieses Netzwerk|ji bo wê torê
+استبدال ملف|Replace profile|Profil ersetzen|Profîlê biguherîne
+بملف|with profile|durch Profil|bi profîlê
+بكل قيوده؟|with all its restrictions?|mit allen Einschränkungen?|bi hemû sînorên wê?
+حجب دائم (24/7)|Always blocked (24/7)|Dauerhaft gesperrt (24/7)|Her dem astengkirî (24/7)
+شخصي|Personal|Persönlich|Kesane
+مهني|Work|Beruflich|Karî
+تعذّر إتمام|Unable to complete|Konnte nicht abgeschlossen werden|Nehat qedandin
+تعذّر التحديث|Refresh failed|Aktualisierung fehlgeschlagen|Nûvekirin bi ser neket
+تعذّر|Failed|Fehlgeschlagen|Bi ser neket
+تعذر|Failed|Fehlgeschlagen|Bi ser neket
+تغيّر|Changed|Geändert|Guherî
+تغيّرت|Changed|Geändert|Guherî
+أدخل رابط HTTPS دون كلمة مرور أو رمز وصول|Enter an HTTPS link without password or access token|HTTPS-Link ohne Passwort oder Zugriffstoken eingeben|Girêdana HTTPS bê şîfre an koda gihîştinê binivîse
+أدخل الاسم والموديل وعنوان الراوتر الداخلي الصحيح|Enter the name, model and valid internal router address|Name, Modell und gültige interne Router-Adresse eingeben|Nav, model û navnîşana hundirîn a rast binivîse
+رابط الراوتر الخارجي HTTPS (اتركه فارغاً لإزالته)|External HTTPS router address (leave empty to remove)|Externe HTTPS-Router-Adresse (leer lassen zum Entfernen)|Navnîşana HTTPS ya routerê (vala bihêle ji bo rakirinê)
+حدّث القائمة|Refresh list|Liste aktualisieren|Lîsteyê nû bike
+عرض|Showing|Anzeige|Nîşandan
+من أصل|of|von|ji
+حذف|Delete|Löschen|Jê bibe
+في الراوتر|in the router|im Router|di routerê de
+جهاز|device|Gerät|amûr
+أجهزة محددة|selected devices|ausgewählte Geräte|amûrên hilbijartî
+عينة قصيرة|Short sample|Kurze Messung|Pîvana kurt
+إغلاق|Close|Schließen|Bigire
+قائمة جزئية، سجلات متخطاة|Partial list, skipped records|Teilliste, übersprungene Einträge|Lîsteya beşî, tomarên derbasbûyî
+سجلات متخطاة|Skipped records|Übersprungene Einträge|Tomarên derbasbûyî
+لا توجد مسودات مطابقة|No matching drafts|Keine passenden Entwürfe|Pêşnivîsên guncaw tune
+ملفات|Profiles|Profile|Profîl
+ملف الوصول|Access profile|Zugangsprofil|Profîla gihîştinê
+فتح الراوتر ↗|Open router ↗|Router öffnen ↗|Routerê veke ↗
+فتح الفلاتر في الراوتر ↗|Open router filters ↗|Routerfilter öffnen ↗|Parzûnên routerê veke ↗
+فتح اختبار السرعة|Open speed test|Geschwindigkeitstest öffnen|Testa lezê veke
+مراقب الراوتر لا يرسل بيانات للأجهزة. تحقق من تفعيل حفظ معدلات الإنترنت لكل جهاز|Router monitor provides no device data. Check whether internet rates are enabled for each device.|Routermonitor liefert keine Gerätedaten. Speicherung der Internet-Datenraten pro Gerät prüfen.|Şopandina routerê daneyên amûran nade. Tomarkirina rêjeyên înternetê kontrol bike.
+لم تتطابق سجلات القياس مع الأجهزة المتصلة. راجع اختيار الأجهزة في مراقب الإنترنت|Measurements do not match connected devices. Review device selection in the internet monitor.|Messwerte passen nicht zu verbundenen Geräten. Geräteauswahl im Internetmonitor prüfen.|Pîvan li amûrên girêdayî nakin. Hilbijartina amûran kontrol bike.
+لم تتجدد قراءة الراوتر منذ أكثر من ٩٠ ثانية|Router data has not refreshed for more than 90 seconds|Routerdaten seit über 90 Sekunden nicht aktualisiert|Daneyên routerê ji 90 saniye zêdetir nehatin nûkirin
+تعرّف الراوتر على الأجهزة ولم تصل عينات تنزيل ورفع صالحة بعد|Router identified devices but no valid traffic samples are available yet|Router hat Geräte erkannt, aber noch keine gültigen Verkehrsmesswerte erhalten|Router amûr nas kir lê pîvanên derbasdar hê tune ne
+تقديرات من العينات المتاحة أثناء التشغيل. قد تكون ناقصة. الشرطة تعني غياب القياس.|Estimates from available samples during operation. Values may be incomplete. A dash indicates missing data.|Schätzungen aus verfügbaren Messwerten im Betrieb. Werte können unvollständig sein. Ein Strich bedeutet fehlende Daten.|Texmîn ji pîvanên berdest. Dibe ku kêm bin. Xêz wateya nebûna pîvanê ye.
+قراءة مراقب الإنترنت|Read internet monitor|Internetmonitor lesen|Şopandina înternetê bixwîne
+انتظر وصول العينات وحدّث القائمة|Wait for samples and refresh the list|Auf Messwerte warten und Liste aktualisieren|Li benda pîvanan bimîne û lîsteyê nû bike
+الأجهزة الظاهرة في آخر قراءة|Devices shown in last reading|Geräte der letzten Messung|Amûrên pîvana dawî
+متصلة حالياً حسب الراوتر|Currently online according to router|Laut Router aktuell verbunden|Li gorî routerê niha girêdayî
+سجل محلي حتى تتوفر قراءة الراوتر|Local log until router data is available|Lokales Protokoll bis Routerdaten verfügbar sind|Tomara herêmî heta daneyên routerê
+الأحداث|Events|Ereignisse|Bûyer
+نوع الحدث|Event type|Ereignistyp|Cureya bûyerê
+التاريخ|Date|Datum|Dîrok
+المصدر|Source|Quelle|Çavkanî
+اختيار|Select|Auswählen|Hilbijêre
+يدوي|Manual|Manuell|Bi destî
+مراجعة التغيير|Review change|Änderung prüfen|Guhertinê kontrol bike
+حدّد الأجهزة المطلوبة، ثم|Select the required devices, then|Gewünschte Geräte auswählen, dann|Amûrên pêwîst hilbijêre, paşê
+يجب إعداد|Configure|Konfigurieren|Saz bike
+داخل ملف الراوتر أولاً. تطبيق الملف يستبدل قيود الجهاز الحالية كلها. لا يضيف الموقع تلقائياً.|in the router profile first. Assigning the profile replaces all current device restrictions. It does not automatically add the website.|zuerst im Routerprofil. Die Profilzuweisung ersetzt alle aktuellen Gerätebeschränkungen. Webseite wird nicht automatisch hinzugefügt.|pêşî di profîla routerê de. Tayînkirina profîlê hemû sînorên berê diguherîne. Malper bixweber zêde nabe.
+تحقق من فتح الموقع على الجهاز نفسه.|Check the website on the device itself.|Webseite direkt am Gerät prüfen.|Malperê li ser amûrê bixwe kontrol bike.
+لتغيير كلمة المرور افتح إعدادات الراوتر|To change the password, open router settings|Zum Ändern des Passworts Routereinstellungen öffnen|Ji bo guhertina şîfreyê mîhengên routerê veke
+تحكّم بشبكة الضيوف من قسم شبكة الضيوف.|Manage guest Wi-Fi from the guest network section.|Gast-WLAN im Bereich Gastnetz verwalten.|Tora mêvanan ji beşa tora mêvanan birêve bibe.
+سيُسمح باتصال الضيوف على|Guest access will be enabled on|Gastzugang wird aktiviert auf|Destûra mêvanan li ser tê çalakirin
+سيُفصل جميع الضيوف عن|All guests will be disconnected from|Alle Gäste werden getrennt von|Hemû mêvan ji têne veqetandin
+متابعة؟|Continue?|Fortfahren?|Berdewam bikî?
+تعيين جدول|Assign schedule|Zeitplan zuweisen|Bername tayîn bike
+لجهاز|for device|für Gerät|ji bo amûrê
+سيستبدل كل قيود ملف|Replaces all restrictions of profile|Ersetzt alle Einschränkungen des Profils|Hemû sînorên profîlê diguherîne
+إنهاء الجلسة الحالية والاتصال بـ|End current session and connect to|Aktuelle Sitzung beenden und verbinden mit|Danişîna niha biqedîne û girêdayî bibe bi
+يستمر حتى ترفعه يدوياً.|Remains active until manually unblocked.|Bleibt bis zur manuellen Entsperrung aktiv.|Heta bi destî rakirinê çalak dimîne.
+حذف من القائمة|Remove from list|Aus Liste entfernen|Ji lîsteyê rake
+من الأجهزة غير المتصلة|offline devices|Offline-Geräte|amûrên ne girêdayî
+من قائمة البرنامج؟ يبقى السجل محفوظاً ويعود الجهاز عند اتصاله. لن تتغير إعدادات الراوتر.|from the app list? The log remains saved and the device returns when connected. Router settings will not change.|aus der App-Liste entfernen? Das Protokoll bleibt gespeichert, Gerät erscheint bei Verbindung wieder. Routereinstellungen bleiben unverändert.|ji lîsteya bernameyê? Tomar dimîne û amûr vedigere gava girêdayî be. Mîhengên routerê naguherin.
+حذف الأحداث الأقدم من ٧ أيام لهذه الشبكة؟|Delete events older than 7 days for this network?|Ereignisse älter als 7 Tage für dieses Netzwerk löschen?|Bûyerên kevntir ji 7 rojan ji vê torê jê bibî?
+حذف تلقائي أقدم من|Auto-delete older than|Automatisch löschen älter als|Bixweber jê bibe kevntir ji
+الحذف التلقائي: معطّل|Automatic deletion disabled|Automatisches Löschen deaktiviert|Jêbirina bixweber neçalak e
+تطبيق التنظيف|Apply retention|Aufbewahrung anwenden|Parastina tomaran bicî bîne
+مسح الكل|Clear all|Alles löschen|Hemû jê bibe
+تسمية محلية اختيارية|Optional local label|Optionaler lokaler Name|Navê herêmî yê bijarte
+عن بُعد|Remote|Fernzugriff|Ji dûr ve
+المنزل / المكتب|Home / office|Zuhause / Büro|Mal / nivîsgeh
+كابل|Cable|Kabel|Kablo
+لاسلكي|Wireless|Drahtlos|Bêkablo
+
+إجراءات|Actions|Aktionen|Çalakî
+إدارة المواقع المحجوبة|Manage blocked websites|Gesperrte Webseiten verwalten|Malperên astengkirî birêve bibe
+إضافة جهاز للمجموعة لا تفرض قيوداً تلقائياً. حد الوقت يخص الإنترنت على الجهاز بأكمله.|Adding a device to a group does not automatically restrict it. The time limit applies to all internet access on the device.|Das Hinzufügen zur Gruppe aktiviert keine Einschränkungen. Das Zeitlimit gilt für den gesamten Internetzugang des Geräts.|Zêdekirina amûrê li komê sînor bixweber çênake. Sînorê demê ji bo hemû înterneta amûrê ye.
+إعدادات الراوتر ↗|Router settings ↗|Router-Einstellungen ↗|Mîhengên routerê ↗
+إلى الشبكة. الرابط الخارجي يفتح صفحة الراوتر الرسمية فقط؛ لا ترسل اللوحة بيانات الدخول عبره.|to the network. The external link only opens the router's official page; the app does not send login details through it.|zum Netzwerk. Der externe Link öffnet nur die offizielle Routerseite; Zugangsdaten werden nicht darüber gesendet.|bi torê re. Girêdana derveyî tenê rûpela fermî ya routerê vedike; bername daneyên têketinê naşîne.
+إيقاف الواي فاي المنزلي يومياً من|Disable home Wi-Fi daily from|Heim-WLAN täglich deaktivieren von|Wi-Fi ya malê her roj neçalak bike ji
+اتركه فارغاً لإزالته|Leave empty to remove|Leer lassen zum Entfernen|Vala bihêle ji bo rakirinê
+اتصل|Connect|Verbinden|Girê bide
+اختر رمزاً مؤقتاً من ٦ إلى ١٢ رقماً لقفل هذه الجلسة. ينتهي الرمز عند الخروج. هذا القفل لا يشفّر سجل المتصفح.|Choose a temporary 6–12 digit code to lock this session. It expires on sign-out. This lock does not encrypt browser records.|Temporären Code mit 6–12 Ziffern zum Sperren wählen. Er verfällt bei Abmeldung. Die Sperre verschlüsselt Browserdaten nicht.|Ji bo kilîtkirina danişînê kodeke demkî ya 6–12 hejmar hilbijêre. Kod di derketinê de diqede. Kilît tomara gerokê şîfre nake.
+افتح الشبكة المنزلية في الراوتر ثم تفاصيل الجهاز وفعّل|Open the router's home network, then device details and enable|Heimnetz im Router öffnen, dann Gerätedetails und aktivieren|Tora malê li routerê veke, paşê hûrguliyên amûrê û çalak bike
+إذا توفر. ارجع وحدّث القائمة.|if available. Return and refresh the list.|falls verfügbar. Zurückkehren und Liste aktualisieren.|heke berdest be. Vegere û lîsteyê nû bike.
+الإنترنت|Internet|Internet|Înternet
+الجهاز|Device|Gerät|Amûr
+الشبكة|Network|Netzwerk|Tor
+القياس الحالي|Current measurement|Aktuelle Messung|Pîvana niha
+المواقع والجدول|Websites and schedule|Webseiten und Zeitplan|Malper û bername
+انقطع|Disconnected|Unterbrochen|Qut bû
+بنفسك من سطح المكتب|manually from the desktop|manuell vom Desktop|bi destê xwe ji sermaseyê
+تشمل السجل والأسماء والمجموعات ومسودات المواقع وتقديرات الاستهلاك. لا تتضمن كلمة مرور الراوتر أو إعداداته.|Includes logs, names, groups, website drafts and usage estimates. Router password and settings are not included.|Enthält Protokolle, Namen, Gruppen, Webseitenentwürfe und Verbrauchsschätzungen. Routerpasswort und Einstellungen sind nicht enthalten.|Tomar, nav, kom, pêşnivîs û texmînên bikaranînê dihewîne. Şîfre û mîhengên routerê tê de nînin.
+تعذّرت إعادة التشغيل، ستتكرر المحاولة. تحقق من زر الواي فاي في الراوتر|Reactivation failed; the app will retry. Check the Wi-Fi button on the router.|Wiedereinschalten fehlgeschlagen; erneuter Versuch folgt. WLAN-Taste am Router prüfen.|Dîsa çalakirin bi ser neket; bername dîsa diceribîne. Bişkoka Wi-Fi ya routerê kontrol bike.
+تفسير بيانات استهلاك الأجهزة|Understanding device usage data|Geräteverbrauchsdaten verstehen|Têgihiştina daneyên bikaranîna amûran
+ثم اختر|Then select|Dann auswählen|Paşê hilbijêre
+جلسة مراقب الراوتر|Router monitor session|Routermonitor-Sitzung|Danişîna şopandina routerê
+جهاز العمل|Work device|Arbeitsgerät|Amûra karê
+جهاز واحد|One device|Ein Gerät|Amûrek
+جهازاً|devices|Geräte|amûr
+حتى|until|bis|heta
+حجب|Block|Sperren|Asteng bike
+دون كلمة مرور أو رمز وصول|without password or access token|ohne Passwort oder Zugriffstoken|bê şîfre an koda gihîştinê
+رُفض الاتصال بالمنفذ 49000. تحقق من السماح للتطبيقات بالوصول إلى الراوتر عبر|Connection to port 49000 refused. Check that applications are allowed to access the router via|Verbindung zu Port 49000 abgelehnt. Anwendungszugriff am Router prüfen über|Girêdana porta 49000 hat redkirin. Destûra gihîştina bernameyan kontrol bike bi
+زمن طلب|Request latency|Anfragelatenz|Dema daxwazê
+سرعة الشبكة بالميغابت في الثانية|Network speed in megabits per second|Netzwerkgeschwindigkeit in Megabit pro Sekunde|Leza torê bi megabît di saniyeyê de
+شبكات|Networks|Netzwerke|Tor
+طريقة الوصول|Access method|Zugriffsart|Awayê gihîştinê
+عبر|Via|Über|Bi
+عداد|Counter|Zähler|Jimêr
+على الراوتر|on the router|am Router|li routerê
+عن|for|für|ji bo
+غير مفعّل في البرنامج|Not enabled in the application|In der Anwendung nicht aktiviert|Di bernameyê de neçalak e
+فتح إعدادات|Open settings|Einstellungen öffnen|Mîhengan veke
+فشل|Failed|Fehlgeschlagen|Bi ser neket
+فلتر المواقع|Website filter|Webseitenfilter|Parzûna malperan
+لون التمييز (الذهبي)|Accent color (gold)|Akzentfarbe (Gold)|Rengê nîşanê (zêrîn)
+لدى الخادم|on the server|am Server|li serverê
+للتحقق من شبكة الضيوف|to verify guest network|zur Überprüfung des Gastnetzes|ji bo piştrastkirina tora mêvanan
+للتحكم عن بعد اتصل أولاً بـ|For remote control, first connect to|Für Fernzugriff zuerst verbinden mit|Ji bo kontrola dûr pêşî girêdayî bibe bi
+لم تظهر أجهزة متصلة في آخر قراءة.|No connected devices in the latest reading.|Keine verbundenen Geräte in der letzten Messung.|Di pîvana dawî de amûra girêdayî tune.
+متصل مسبقاً|Already connected|Bereits verbunden|Jixwe girêdayî
+مصدر|Source|Quelle|Çavkanî
+ملف|Profile|Profil|Profîl
+يفتح الرابط صفحة الراوتر في المتصفح. للتحكم من اللوحة اتصل بـ|The link opens the router page in your browser. To control it from the dashboard, connect to|Der Link öffnet die Routerseite im Browser. Zur Steuerung über die Übersicht verbinden mit|Girêdan rûpela routerê di gerokê de vedike. Ji bo kontrolê ji panelê girêdayî bibe bi
+٧ أيام|7 days|7 Tage|7 roj
+أدخل رابط|Enter link|Link eingeben|Girêdanê binivîse
+أعد فتح البرنامج عبر|Reopen the app using|Anwendung erneut öffnen über|Bernameyê dîsa veke bi
+الحد الأقصى للملف 1 MB|Maximum file size: 1 MB|Maximale Dateigröße: 1 MB|Mezinahiya herî zêde: 1 MB
+القائمة أكبر من 1 MB|List exceeds 1 MB|Liste überschreitet 1 MB|Lîste ji 1 MB zêdetir e
+زمن الاستجابة المتاح من|Latency available from|Verfügbare Latenz aus|Dema bersiva berdest ji
+أثناء الاختبار؛ لا يتضمن قياساً مستقلاً لفقد الحزم.|during the test; no independent packet loss measurement.|während des Tests; keine separate Paketverlustmessung.|di testê de; pîvana serbixwe ya windabûna paketan tune.
+التوقيت حسب ساعة الكمبيوتر. يلزم كابل شبكة وأن يبقى الكمبيوتر مستيقظاً والبرنامج قيد التشغيل حتى بعد تسجيل الخروج. إذا توقف البرنامج أثناء الإيقاف قد تحتاج زر الواي فاي في الراوتر لتشغيله. لجدول دائم افتح|Schedule follows the computer clock. A wired connection and an awake computer with the app running are required, even after sign-out. If the app stops while Wi-Fi is disabled, use the router's Wi-Fi button to restore it. For a permanent schedule, open|Zeitplan folgt der Computeruhr. LAN-Verbindung, wacher Computer und laufende App sind auch nach Abmeldung erforderlich. Stoppt die App bei deaktiviertem WLAN, die WLAN-Taste des Routers nutzen. Für dauerhaften Zeitplan öffnen|Bername li gorî saeta komputerê ye. Kablo, komputerê şiyar û bernameya çalak pêwîst in, heta piştî derketinê. Ger bername raweste, bişkoka Wi-Fi ya routerê bikar bîne. Ji bo bernameya domdar veke
+؟ قد ينقطع اتصال الضيوف أيضاً. يبدأ فوراً إن كنت ضمن الفترة. سيحتفظ البرنامج باتصال الراوتر في الذاكرة حتى الإلغاء أو إنهاء البرنامج.|? Guest Wi-Fi may also disconnect. If within the scheduled period, the action starts immediately. The app retains the router connection in memory until cancellation or exit.|? Gast-WLAN kann ebenfalls getrennt werden. Innerhalb des Zeitraums beginnt die Aktion sofort. Die App hält die Routerverbindung bis Abbruch oder Beenden im Speicher.|? Tora mêvanan jî dibe ku qut bibe. Di heyamê de yekser dest pê dike. Bername girêdana routerê heta betal kirin an derketinê di bîrê de digire.
 `.trim().split('\n').map(x=>x.split('|'));
-const catalog=new Map(rows.map(([ar,...v])=>[ar,v]));
+
+const catalog=new Map(rows.filter(r=>r.length===4&&r.every(v=>v.trim())).map(([ar,...v])=>[ar,v]));
 const original=new WeakMap(), attributes=new WeakMap();
 let lang='ar';try{lang=localStorage.getItem('miroLanguage')||'ar'}catch{}
 const langs=['ar','en','de','ku'];if(!langs.includes(lang))lang='ar';
+const normalize=s=>s.normalize('NFC').replace(/[\u064B-\u065F\u0670]/g,'').trim().replace(/\s+/g,' ');
+const canonical=new Map([...catalog].map(([k,v])=>[normalize(k),v]));
+const escapePattern=s=>s.replace(/[.*+?^\${}()|[\]\\]/g,'\\$&');
+const keys=[...catalog.keys()].sort((a,b)=>b.length-a.length);
+const phrases=new RegExp('(?<![\\p{L}\\p{M}])(?:'+keys.map(escapePattern).join('|')+')(?![\\p{L}\\p{M}])','gu');
 function tr(value){
- const s=String(value??'');if(lang==='ar')return s;
- const trim=s.trim(), prefix=trim.match(/^[^\p{L}\p{N}]+\s*/u)?.[0]||'';
- const entry=catalog.get(trim)||catalog.get(trim.slice(prefix.length));
- if(!entry)return s;
- return s.replace(trim,(catalog.has(trim)?'':prefix)+entry[langs.indexOf(lang)-1]);
+ const s=String(value??'');if(lang==='ar'||!/\p{Script=Arabic}/u.test(s))return s;
+ const idx=langs.indexOf(lang)-1,trim=s.trim(),direct=catalog.get(trim)||canonical.get(normalize(trim));
+ if(direct)return s.replace(trim,direct[idx]);
+ return s.replace(phrases,k=>catalog.get(k)[idx]);
 }
 window.miroT=tr;window.miroLocale=()=>({ar:'ar-EG',en:'en-GB',de:'de-DE',ku:'ku-TR'})[lang];
-const skip='script,style,textarea,bdi,[data-no-i18n],svg';
+const skip='script,style,bdi,[data-no-i18n],svg';
 function translate(root){
- if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest(skip))return;
+ if(root.nodeType===3){const p=root.parentElement;if(!p||p.closest(skip)||p.closest('textarea,input'))return;
   const prev=original.get(root), source=prev&&root.data===prev.last?prev.source:root.data;
   if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.value=p.value;
   const next=tr(source);original.set(root,{source,last:next});if(root.data!==next)root.data=next;return;
  }
  if(root.nodeType!==1||root.closest(skip))return;
  const prev=attributes.get(root)||{};
- for(const a of ['title','placeholder','aria-label']){
+ for(const a of ['title','placeholder','aria-label','alt','aria-description']){
   if(!root.hasAttribute(a))continue;
   const v=root.getAttribute(a),s=prev[a]&&v===prev[a].last?prev[a].source:v,n=tr(s);
   prev[a]={source:s,last:n};if(n!==v)root.setAttribute(a,n);
@@ -900,12 +1664,12 @@ function translate(root){
 function setLanguage(v){if(!langs.includes(v))return;lang=v;try{localStorage.setItem('miroLanguage',v)}catch{}
  document.documentElement.lang=v;document.documentElement.dir=v==='ar'?'rtl':'ltr';
  for(const el of document.querySelectorAll('.language-choice'))el.value=v;
- translate(document.body);
+ translate(document.body);window.miroLanguageChanged?.(v);
 }
+window.miroSetLanguage=setLanguage;window.miroLocaleCatalogSize=catalog.size;
 function start(){setLanguage(lang);document.addEventListener('change',e=>{if(e.target.matches('.language-choice'))setLanguage(e.target.value)});
- new MutationObserver(records=>{for(const r of records){if(r.type==='characterData'||r.type==='attributes')translate(r.target);else for(const n of r.addedNodes)translate(n)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label']});
+ new MutationObserver(records=>{for(const r of records){if(r.type==='characterData'||r.type==='attributes')translate(r.target);else for(const n of r.addedNodes)translate(n)}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','placeholder','aria-label','alt','aria-description']});
 }
-for(const type of ['alert','confirm','prompt']){const fn=window[type].bind(window);window[type]=(message,...args)=>fn(tr(message),...args)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script><script>let updateState=null, updateBusy=false;
@@ -922,6 +1686,37 @@ async function checkUpdates(){
  finally{updateBusy=false;const badge=document.getElementById('updateBadge');badge.hidden=updateState?.status!=='available';updatePanel()}
 }
 </script><script>window.demo=true;
+
+function miroDialog(kind,message,initial=''){
+ const d=$('miroDialog');
+ if(!d||d.open)return Promise.resolve(kind==='prompt'?null:false);
+ return new Promise(resolve=>{
+  const field=$('miroDialogInput'),form=$('miroDialogForm'),ok=$('miroDialogOk'),cancel=$('miroDialogCancel');
+  const promptMode=kind==='prompt',notice=kind==='notice';
+  $('miroDialogTitle').textContent=promptMode?(message==='اسم التصنيف'?'تصنيف جديد':message==='اسم الشبكة'?'تعديل اسم الشبكة':message==='تسمية محلية للجهاز'?'تعديل اسم الجهاز':'إدخال البيانات'):notice?'تنبيه':'تأكيد الإجراء';
+  $('miroDialogMessage').textContent=String(message);
+  $('miroDialogMark').textContent=promptMode?'✎':notice?'!':'?';
+  field.hidden=!promptMode;field.disabled=!promptMode;field.value=promptMode?String(initial??''):'';
+  field.maxLength=message==='اسم التصنيف'?60:2048;
+  cancel.hidden=notice;ok.textContent=promptMode?'حفظ':notice?'حسناً':'تأكيد';
+  let completed=false;
+  const finish=value=>{
+   if(completed)return;completed=true;
+   form.onsubmit=null;cancel.onclick=null;d.oncancel=null;d.onclose=null;
+   if(d.open)d.close();resolve(value)
+  };
+  form.onsubmit=e=>{e.preventDefault();finish(promptMode?field.value:true)};
+  cancel.onclick=()=>finish(promptMode?null:false);
+  d.oncancel=e=>{e.preventDefault();finish(promptMode?null:false)};
+  d.onclose=()=>finish(promptMode?null:false);
+  d.showModal();
+  if(promptMode){field.focus();field.select()}else if(notice)ok.focus();else cancel.focus()
+ })
+}
+function uiPrompt(message,initial=''){return miroDialog('prompt',message,initial)}
+function uiConfirm(message){return miroDialog('confirm',message)}
+function uiAlert(message){return miroDialog('notice',message)}
+
 const $=id=>document.getElementById(id),key=null;
 const memory={getItem(k){return this[k]||null},setItem(k,v){this[k]=v}};
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
@@ -965,7 +1760,7 @@ function header(){
  $('signal').classList.toggle('old',stale||!!net.missing);
  if($('fresh'))$('fresh').textContent=stale?'تعذّر التحديث':net.missing?'قراءة جزئية':'تحديث تلقائي كل ٣٠ ثانية أثناء العرض';
 
- $('model').textContent=db.name;
+ $('model').toggleAttribute('data-no-i18n',db.name!=='شبكتي');$('model').textContent=db.name;
  $('routerName').textContent=$('sideModel').textContent=net.model;
  $('linkStatus').textContent=$('sideStatus').textContent=window.demo?'معاينة تجريبية':stale?'تعذّر التحديث':net.missing?'قراءة جزئية':'اتصال محلي';
  $('linkStatus').className='badge '+(stale||net.missing||window.demo?'badge-amber':'badge-online');
@@ -981,13 +1776,13 @@ $('login').onsubmit=async e=>{e.preventDefault();if(busy)return;busy=true;$('con
  try{apply(await api('login',{ip:$('ip').value.trim(),user:$('user').value.trim(),password:$('pass').value}));$('pass').value='';$('login').hidden=true;$('appFrame').hidden=false;last=Date.now();showTab('dashboard');checkUpdates();timer=setInterval(()=>{if(Date.now()-last>840000)logout();else if(!document.hidden&&!$('detail').open)refresh(true)},30000)}
  catch(e){$('err').textContent=e.message}finally{busy=false;$('connect').disabled=false}}
 for(let t of ['pointerdown','keydown','scroll'])addEventListener(t,()=>last=Date.now(),true);
-async function logout(){if(busy)return;clearInterval(timer);busy=true;try{await api('logout')}finally{if(location.protocol==='file:'){location.reload()}else{history.back()}}}
+async function logout(){if(busy)return;speedRun?.abort();clearInterval(timer);busy=true;try{await api('logout')}finally{if(location.protocol==='file:'){location.reload()}else{history.back()}}}
 async function refresh(auto=false){
- if(busy||!net||$('screenLock').open)return;busy=true;$('refreshBtn').disabled=true;$('refreshBtn').textContent='جارٍ التحديث…';const wasStale=stale;
+ if(busy||!net||$('screenLock').open||$('miroDialog')?.open)return;busy=true;$('refreshBtn').disabled=true;$('refreshBtn').textContent='جارٍ التحديث…';const wasStale=stale;
  try{apply(await api('refresh'));if(!auto||wasStale)$('msg').textContent='';if(tab==='devices')list();else if(tab==='router')readRadios();else if(tab==='guest')wifiPage();else if(tab==='parental'&&!document.querySelector('.profiles[open]')&&!$('child').value)familyPanel();else if(tab==='logs')renderLogs();else if(['dashboard','stats','topology','notifications','diagnostics'].includes(tab))render()}
  catch(e){stale=true;header();if(tab==='devices')list();else if(tab==='dashboard'||tab==='stats')render();$('msg').textContent=e.message}finally{busy=false;$('refreshBtn').disabled=false;$('refreshBtn').textContent='تحديث'}}
-function showTab(t){if(tab==='filtering'&&t===tab)return;if(tab==='filtering'&&editing&&t!=='filtering'&&!confirm('تجاهل تعديلات المسودة؟'))return;tab=t;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===t));$('page').hidden=t==='filtering';$('filters').hidden=t!=='filtering';document.querySelector('main').scrollTop=0;render()}
-function logs(rows){return rows.map(l=>`<div class="rule-item"><strong data-no-i18n>${esc(l.name)}</strong><span>${esc(l.type)}</span><small>${when(l.at)}</small></div>`).join('')||'لا توجد أحداث مطابقة'}
+async function showTab(t){if(tab==='speed'){if(t==='speed')return;speedRun?.abort()}if(tab==='filtering'&&t===tab)return;if(tab==='filtering'&&editing&&t!=='filtering'&&!await uiConfirm('تجاهل تعديلات المسودة؟'))return;tab=t;document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===t||(x.dataset.tab==='settings'&&['notifications','router','security','backup','appearance','updates'].includes(t))));$('page').hidden=t==='filtering';$('filters').hidden=t!=='filtering';document.querySelector('main').scrollTop=0;render();$('settingsBack').hidden=!['notifications','router','security','backup','appearance','updates'].includes(t)}
+function logs(rows){return rows.map(l=>`<div class="rule-item"><strong data-no-i18n>${esc(l.name)}</strong><span ${l.source==='router'?'data-no-i18n':''}>${esc(l.type)}</span><small>${when(l.at)}</small></div>`).join('')||'لا توجد أحداث مطابقة'}
 function pinned(d){return (db.favorites||[]).includes(id(d))}
 function pin(i){
  const d=net.devices[i],k=id(d);
@@ -996,7 +1791,7 @@ function pin(i){
 }
 function details(i){if(busy)return;let d=net.devices[i];$('inside').innerHTML=`<div class="row spread"><h2>${identity(d)}</h2>${badge(d.online?'متصل':'غير متصل',d.online?'online':'offline')}</div><br><p dir="ltr">${esc(d.ip)} · ${esc(d.mac)}</p>${typePicker(d)}<p>الإنترنت · ${label(d)}</p>${meterInfo(d).html}<br><div class="row">${btn(pinned(d)?'إزالة التثبيت':'تثبيت في الأعلى','pin('+i+')')}${btn('تغيير الاسم' ,'renameDevice('+i+')')} ${btn(db.kids.includes(id(d))?'إزالة من الأطفال':'إضافة لمجموعة الأطفال','kid('+i+')')}${d.mac?btn('إعداد فلتر مواقع لهذا الجهاز','deviceRule('+i+')','btn-gold'):''}</div><br><h3>آخر نشاط مسجّل</h3><br>${logs(db.logs.filter(l=>l.id===id(d)).slice(0,20))}`;bindType(d);$('detail').showModal()}
 function kid(i){let k=id(net.devices[i]);db.kids=db.kids.includes(k)?db.kids.filter(a=>a!==k):db.kids.concat(k);save();$('detail').close();render()}
-function renameDevice(i){let d=net.devices[i],v=prompt('تسمية محلية للجهاز',title(d));if(v?.trim()){db.alias[id(d)]=v.trim().slice(0,60);save();$('detail').close();render()}}
+async function renameDevice(i){let d=net.devices[i],v=await uiPrompt('تسمية محلية للجهاز',title(d));if(v?.trim()){db.alias[id(d)]=v.trim().slice(0,60);save();$('detail').close();render()}}
 function chooseFilter(f){$('f').value=f;list()}
 function list(){
  document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.filter===$('f').value)));
@@ -1017,14 +1812,14 @@ function list(){
 async function change(i,block){
  if(busy||stale)return;
  let d=net.devices[i],verb=block?'حجب الإنترنت':'رفع الحجب';
- if(!confirm(verb+' عن '+title(d)+'؟\n'+d.ip+' · '+d.mac+'\n'+(block?'يستمر حتى ترفعه يدوياً.':'')))return;
- busy=true;$('msg').textContent='جارٍ التأكد من هوية الجهاز وحالة الإنترنت…';
+ if(!await uiConfirm(verb+' عن '+title(d)+'؟\n'+d.ip+' · '+d.mac+'\n'+(block?'يستمر حتى ترفعه يدوياً.':'')))return;
+ if(busy||stale||!net.devices.some(x=>x.mac===d.mac&&x.ip===d.ip&&x.online))return uiAlert('تغيّرت حالة الجهاز. حدّث القائمة أولاً.');busy=true;$('msg').textContent='جارٍ التأكد من هوية الجهاز وحالة الإنترنت…';
  try{let r=await api('access',{ip:d.ip,mac:d.mac,block});Object.assign(d,r);let result=r.confirmed?'أكّد الراوتر '+verb:'لم يؤكد الراوتر التغيير. الحالة '+label(d);eventLog(d,result);$('msg').textContent=title(d)+' · '+result}
  catch(e){d.wan=d.flag='';eventLog(d,'تعذر التأكيد · '+verb);$('msg').textContent=e.message+' — حدّث القائمة للتأكد'}
  finally{busy=false;save();header();if(tab==='devices')list();else render()}}
 function deviceRule(i){resetRule();
  const d=net.devices[i];
- if(!d.mac||removed(d))return alert('استعد الجهاز من القائمة المحذوفة أولاً');
+ if(!d.mac||removed(d))return uiAlert('استعد الجهاز من القائمة المحذوفة أولاً');
  $('detail').close();
  showTab('filtering');
  document.querySelector('[name=targetScope][value=selected]').checked=true;
@@ -1036,20 +1831,20 @@ function togglePicker(v){$('filterDevicePicker').hidden=!v;$('pickerSearch').hid
 function selectGroupDevices(g){document.querySelector('[name=targetScope][value=selected]').checked=true;document.querySelectorAll('#filterDevicePicker input').forEach(x=>x.checked=g==='kids'&&db.kids.includes(x.value));togglePicker(true)}
 function addFilterRule(){
  let domain=$('newDomain').value.trim().toLowerCase();
- try{domain=new URL(domain.includes('://')?domain:'https://'+domain).hostname;if(domain.length>253||!domain.includes('.')||!domain.split('.').every(x=>/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(x)))throw Error()}catch{return alert('أدخل اسم موقع صحيح')}
+ try{domain=new URL(domain.includes('://')?domain:'https://'+domain).hostname;if(domain.length>253||!domain.includes('.')||!domain.split('.').every(x=>/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?$/.test(x)))throw Error()}catch{return uiAlert('أدخل اسم موقع صحيح')}
  const all=document.querySelector('[name=targetScope]:checked').value==='all',ids=all?[]:Array.from(document.querySelectorAll('#filterDevicePicker input:checked'),x=>x.value);
- if(!all&&!ids.length)return alert('اختر جهازاً واحداً على الأقل');
+ if(!all&&!ids.length)return uiAlert('اختر جهازاً واحداً على الأقل');
  const entry={domain,ids,action:$('newRuleAction').value,cat:$('newCategory').value,time:$('newSchedule').value,at:Date.now()};
  const same=r=>r!==editing&&r.domain===domain&&r.time===entry.time&&(!ids.length||!r.ids.length||r.ids.some(k=>ids.includes(k)));
- if(db.rules.some(same))return alert('توجد مسودة لنفس الموقع والتوقيت تشمل جهازاً من اختيارك. عدّل المسودة الحالية.');
+ if(db.rules.some(same))return uiAlert('توجد مسودة لنفس الموقع والتوقيت تشمل جهازاً من اختيارك. عدّل المسودة الحالية.');
  if(editing)db.rules[db.rules.indexOf(editing)]=entry;else db.rules.unshift(entry);eventLog({name:domain},'حفظ مسودة موقع');header();
  save();resetRule();$('ruleQuery').value='';rules()
 }
-function removeRule(i){if(confirm('حذف المسودة؟')){if(editing===db.rules[i])resetRule();db.rules.splice(i,1);save();rules()}}
+async function removeRule(i){const r=db.rules[i];if(r&&await uiConfirm('حذف المسودة؟')){const at=db.rules.indexOf(r);if(at<0)return;if(editing===r)resetRule();db.rules.splice(at,1);save();rules()}}
 function rules(){$('rulesContainer').innerHTML=db.rules.map((r,i)=>!r.domain.includes($('ruleQuery').value.toLowerCase().trim())?'':`<div class="rule-item"><div><strong>${esc(r.domain)}</strong> ${badge(r.action==='block'?'مسودة حجب':'مسودة سماح','amber')}<p>${esc(r.ids.length?r.ids.map(k=>db.alias[k]||net.devices.find(d=>id(d)===k)?.name||k).join('، '):'كل الأجهزة')}</p><small>${esc(r.cat+' · '+(r.time==='حجب دائم (24/7)'?'طوال اليوم':r.time))} · ${when(r.at)}</small></div><div class="row">${btn('تعديل','editRule('+i+')')+btn('ربط بملف الراوتر','linkRule('+i+')')+btn('حذف','removeRule('+i+')','btn-danger')}</div></div>`).join('')||'لا توجد مسودات مطابقة'}
 function filterLogs(){const q=$('search').value.toLowerCase(),day=$('day').value;$('history').innerHTML=logs(db.logs.filter(l=>(l.name+' '+l.type).toLowerCase().includes(q)&&(!day||new Date(l.at).toDateString()===new Date(day+'T12:00').toDateString())))}
-function prune(){if(confirm('حذف الأحداث الأقدم من ٧ أيام لهذه الشبكة؟')){db.logs=db.logs.filter(l=>Date.now()-l.at<604800000);save();header();filterLogs()}}
-function renameNet(){let n=prompt('اسم الشبكة',db.name);if(n?.trim()){db.name=n.trim().slice(0,48);save();header();render()}}
+async function prune(){if(await uiConfirm('حذف الأحداث الأقدم من ٧ أيام لهذه الشبكة؟')){db.logs=db.logs.filter(l=>Date.now()-l.at<604800000);save();header();filterLogs()}}
+async function renameNet(){let n=await uiPrompt('اسم الشبكة',db.name);if(n?.trim()){db.name=n.trim().slice(0,48);save();header();render()}}
 function readAll(){for(const l of db.logs)l.read=true;db.read=Math.max(db.read||0,...db.logs.map(l=>l.at));save();header();render()}
 function appearance(k,v){memory[k]=v;theme()}
 function stats(){
@@ -1058,7 +1853,7 @@ function stats(){
  return `<div class="grid-2">${card('متوسط التحميل',speed(1))}${card('متوسط الرفع',speed(2))}</div><div class="card"><div class="card-title">التحميل خلال الجلسة</div>${rates.length?'<div dir="ltr" style="display:flex;align-items:end;gap:3px;height:110px">'+rates.map(v=>'<div title="'+v.toFixed(2)+' Mbps" style="flex:1;background:var(--gold);height:'+Math.max(1,v/Math.max(1,...rates)*100)+'%"></div>').join('')+'</div>':b?'بانتظار القراءة التالية…':'لم تتوفر عدادات مرور البيانات.'}<small>تقدير من فرق عدادات الشبكة بين تحديثين.</small></div>`
 }
 function render(){
- let p=$('page'),on=net.devices.filter(d=>d.online),blocked=on.filter(d=>d.wan==='denied'),router=`<a href="#" target="_blank" rel="noopener noreferrer">فتح إعدادات FRITZ!Box ↗</a>`;
+ let p=$('page'),on=net.devices.filter(d=>d.online),blocked=on.filter(d=>d.wan==='denied'),router=`<a href="http://${esc(net.ip)}/" target="_blank" rel="noopener noreferrer">فتح إعدادات FRITZ!Box ↗</a>`;
  let name=document.querySelector('[data-tab="'+tab+'"] span').dataset.arLabel||document.querySelector('[data-tab="'+tab+'"] span').textContent;
  let html=`<h2>${esc(name)}</h2>`;
  const tmpl=$('v2-'+tab);
@@ -1075,9 +1870,11 @@ function render(){
  switch(tab){
  case 'dashboard':dashboard(p);return;
  case 'devices':p.innerHTML=html+`<div class="row"><input class="input" style="flex:1" id="q" oninput="list()" placeholder="اسم الجهاز أو IP أو MAC"><select class="select" id="f" onchange="list()"><option value="">كل الأجهزة</option><option value="pinned">المثبّتة</option><option value="kids">مجموعة الأطفال</option><option value="on">متصل</option><option value="off">غير متصل</option><option value="removed">المحذوفة محلياً</option><option value="denied">محجوب</option><option value="granted">مسموح</option></select><select id="orderBy" class="select" aria-label="ترتيب الأجهزة" onchange="list()"><option value="">المثبّتة أولاً</option><option value="speed">الأعلى سحباً الآن</option><option value="week">الأعلى استهلاكاً خلال ٧ أيام</option></select></div><div class="row spread"><div class="segments"><button data-filter="" onclick="chooseFilter('')">الكل</button><button data-filter="on" onclick="chooseFilter('on')">متصل</button><button data-filter="off" onclick="chooseFilter('off')">غير متصل</button><button data-filter="denied" onclick="chooseFilter('denied')">محجوب</button></div><div class="segments"><button id="gridBtn" onclick="view='grid';list()">بطاقات</button><button id="listBtn" onclick="view='list';list()">جدول</button></div></div><div class="row spread"><div id="deviceCoverage"></div><div id="cleanup"></div></div><p class="muted" id="matches"  aria-live="polite"></p><div id="items"></div>`;list();return;
- case 'filtering':$('openFilters').href='http://'+net.ip+'/#/filter';editing=null;$('filterDevicePicker').innerHTML=net.devices.filter(d=>d.mac&&!removed(d)).sort((a,b)=>Number(b.online)-Number(a.online)).map(d=>`<label class="pick-item"><input type="checkbox" value="${esc(id(d))}">${identity(d)} <bdi>${esc(d.ip||d.mac)}</bdi>${d.online?' · متصل':''}</label>`).join('');resetRule();rules();return;
+ case 'filtering':$('openFilters').href='http://'+net.ip+'/#/filter';editing=null;$('filterDevicePicker').innerHTML=net.devices.filter(d=>d.mac&&!removed(d)).sort((a,b)=>Number(b.online)-Number(a.online)).map(d=>`<label class="pick-item"><input type="checkbox" value="${esc(id(d))}">${identity(d)}<span class="pick-meta"><bdi>${esc(d.ip||d.mac)}</bdi>${badge(d.online?'متصل':'غير متصل',d.online?'online':'offline')}</span></label>`).join('');resetRule();rules();return;
  case 'appearance':html+=`<div class="card row">${['تلقائي','داكن','فاتح'].map((t,i)=>btn(t,"appearance('mode','"+['system','dark','light'][i]+"')")).join('')}<label>لون التمييز <input type="color" value="${esc(memory.gold||'#d4af37')}" oninput="appearance('gold',this.value)"></label>${btn('استعادة الذهبي',"appearance('gold','')")}</div><div class="card row">${['التنفيذي','الزجاجي','المعياري'].map((t,i)=>btn(t,"appearance('concept','concept"+(i+1)+"')")).join('')}</div>`;break;
- case 'diagnostics':html+='<div class="card"><div class="card-title">تشخيص القراءات</div><div class="switch-row">أجهزة الراوتر <b>'+net.devices.length+'</b></div><div class="switch-row">عدادات الشبكة <b>'+(net.totals.length===2?'متاحة':esc(net.counterError||'غير متاحة'))+'</b></div><div class="switch-row">أجهزة لديها قياسات <b>'+net.devices.filter(x=>x.meter).length+'</b></div><p>'+esc(net.monitor||'')+'</p></div>'+card('زمن استجابة طلب الراوتر المحلي',net.latency+' ms')+card('إصدار النظام',net.version)+btn('إعادة القياس','refresh()');break;
+ case 'speed':p.innerHTML=html;speedView(p);return;
+ case 'diagnostics':p.innerHTML=html;renderDiagnostics(p);return;
+ case 'settings':p.innerHTML=html;renderSettings(p);return;
  case 'updates':p.innerHTML=html+'<div id="updatePanel"></div>';updatePanel();return;
  case 'security':html+=extra(tab);break;
  case 'backup':html+=extra(tab);break;
@@ -1087,7 +1884,6 @@ function render(){
  }
  if(tab==='appearance')p.insertAdjacentHTML('beforeend',html);else p.innerHTML=html
 }
-
 const known=JSON.parse(memory.getItem('miroNetworks')||'{}');
 if(key){
  const ipInput=$('ip');
@@ -1104,12 +1900,12 @@ if(key){
  }
 }
 function remember(){
- known[net.uid]={name:db.name,ip:net.ip,model:net.model,vpn:known[net.uid]?.vpn,count:net.devices.length,rules:db.rules.length,logs:db.logs.length};
+ known[net.uid]={name:db.name,ip:net.ip,model:net.model,vpn:known[net.uid]?.vpn,remote:known[net.uid]?.remote||'',count:net.devices.length,rules:db.rules.length,logs:db.logs.length};
  memory.setItem('miroNetworks',JSON.stringify(known))
 }
 if(Object.keys(known).length){
  $('known').hidden=false;
- $('known').innerHTML='<option value="">شبكة محفوظة أو عنوان جديد</option>'+Object.entries(known).map(([k,x])=>`<option value="${esc(k)}">${esc(x.name)} · ${esc(x.ip)}</option>`).join('');
+ $('known').innerHTML='<option value="">شبكة محفوظة أو عنوان جديد</option>'+Object.entries(known).map(([k,x])=>`<option data-no-i18n value="${esc(k)}">${esc(x.name)} · ${esc(x.ip)}</option>`).join('');
  $('known').onchange=()=>{if($('known').value)$('ip').value=known[$('known').value].ip;$('pass').value=''}
 }
 if(!window.demo&&known[sessionStorage.nextNetwork]){$('known').value=sessionStorage.nextNetwork;$('known').onchange();sessionStorage.removeItem('nextNetwork')}
@@ -1156,8 +1952,8 @@ function dashboard(p){
  ).join('')||'<p class="muted">لم تظهر أجهزة متصلة في آخر قراءة.</p>';
  header()
 }
-function retention(el){
- if(+el.value&&!confirm('حذف السجلات الأقدم من المدة المحددة والاستمرار بذلك؟')){el.value=db.days||0;return}
+async function retention(el){
+ if(+el.value&&!await uiConfirm('حذف السجلات الأقدم من المدة المحددة والاستمرار بذلك؟')){el.value=db.days||0;return}
  db.days=+el.value;save();header();filterLogs()
 }
 function popup(body){
@@ -1170,17 +1966,17 @@ function extra(t){
  if(t==='security')return box('<div class="card-title">🔐 قفل الجلسة الحالية</div><p>اختر رمزاً مؤقتاً من ٦ إلى ١٢ رقماً لقفل هذه الجلسة. ينتهي الرمز عند الخروج. هذا القفل لا يشفّر سجل المتصفح.</p><div class="toolbar"><input id="sessionCode" class="input" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="رمز مؤقت">'+btn('قفل الآن','sessionPin(false)','btn-gold')+'</div><div class="switch-row">إنهاء الجلسة بعد ١٤ دقيقة من الخمول'+btn('إنهاء الجلسة','logout()')+'</div>')
  return card(net.model,net.version)+box(`<a href="#" target="_blank" rel="noopener noreferrer">إعدادات الراوتر ↗</a>`)+box(routerLink())
 }
-let targets=[],profiles=[];
+let targets=[],profiles=[],selectedLocalRule=null;
 async function linkRule(i){
- if(busy||stale)return alert('حدّث القائمة بعد اكتمال الاتصال');
- const rule=db.rules[i];
+ if(busy||stale)return uiAlert('حدّث القائمة بعد اكتمال الاتصال');
+ const rule=db.rules[i];selectedLocalRule=rule||null;
  targets=net.devices.filter(d=>d.online&&d.ip&&d.mac&&(!rule?.ids.length||rule.ids.includes(id(d))));
- if(!targets.length)return alert('لا يوجد جهاز محدد متصل حالياً');
+ if(!targets.length)return uiAlert('لا يوجد جهاز محدد متصل حالياً');
  busy=true;
  try{
  profiles=(await api('profiles')).rows;
  if(!profiles.length)throw Error('لا يوجد ملف وصول متاح');
- popup(`<h2>ربط جهاز بملف وصول</h2><p>يجب إعداد ${esc(rule?.domain||'المواقع والجدول')} داخل ملف الراوتر أولاً. تطبيق الملف يستبدل قيود الجهاز الحالية كلها. لا يضيف الموقع تلقائياً.</p>${routerLink()}<br><br><select class="select" id="which">${targets.map((d,n)=>`<option value="${n}">${esc(title(d))} · ${esc(d.ip)}</option>`).join('')}</select><select id="profile" class="select"><option value="">اختر ملفاً</option>${profiles.map((x,n)=>`<option value="${n}">${esc(x.name)}</option>`).join('')}</select><br><br>${btn('مراجعة التغيير','assign()','btn-gold')}`)
+ popup(`<h2>ربط جهاز بملف وصول</h2><p>يجب إعداد ${esc(rule?.domain||'المواقع والجدول')} داخل ملف الراوتر أولاً. تطبيق الملف يستبدل قيود الجهاز الحالية كلها. لا يضيف الموقع تلقائياً.</p>${routerLink()}<br><br><select class="select" id="which">${targets.map((d,n)=>`<option data-no-i18n value="${n}">${esc(title(d))} · ${esc(d.ip)}</option>`).join('')}</select><select id="profile" class="select"><option value="">اختر ملفاً</option>${profiles.map((x,n)=>`<option data-no-i18n value="${n}">${esc(x.name)}</option>`).join('')}</select><br><br>${btn('مراجعة التغيير','assign()','btn-gold')}`)
  }catch(e){popup('<p>تعذّرت قراءة ملفات الوصول. '+esc(e.message)+'</p>'+routerLink())}finally{busy=false}
 }
 async function assign(){
@@ -1188,17 +1984,17 @@ async function assign(){
  busy=true;let d=targets[+$('which').value],p=profiles[+$('profile').value],args={ip:d.ip,mac:d.mac};
  try{
  let prev=(await api('current',args)).pid;
- if(!confirm(title(d)+' · '+d.ip+'\nاستبدال ملف '+(profiles.find(x=>x.pid===prev)?.name||prev)+' بملف '+p.name+' بكل قيوده؟'))return;
+ if(!await uiConfirm(title(d)+' · '+d.ip+'\nاستبدال ملف '+(profiles.find(x=>x.pid===prev)?.name||prev)+' بملف '+p.name+' بكل قيوده؟'))return;
  let r=await api('assign',{...args,pid:p.pid,previous:prev});
  const result=r.confirmed?'أكد الراوتر تعيين الملف '+p.name:'لم يتأكد تعيين الملف';
- eventLog(d,result);save();header();popup(esc(result)+'<br>تحقق من فتح الموقع على الجهاز نفسه.')
+ if(selectedLocalRule&&db.rules.includes(selectedLocalRule))selectedLocalRule.profileNote=result+' · '+title(d)+' · حجب الموقع نفسه غير متحقق';eventLog(d,result);save();header();if(tab==='filtering')rules();popup(esc(result)+'<br>تحقق من فتح الموقع على الجهاز نفسه.')
  }catch(e){popup(esc(e.message))}finally{busy=false}
 }
 
 async function backup(restore){
  const pass=$('phrase'),file=$('restoreFile'),enc=new TextEncoder();
  if(busy)return;
- if(pass.value.length<12){file.value='';return alert('اكتب عبارة من ١٢ حرفاً على الأقل قبل اختيار الملف')}
+ if(pass.value.length<12){file.value='';return uiAlert('اكتب عبارة من ١٢ حرفاً على الأقل قبل اختيار الملف')}
  busy=true;
  try{
  const data=restore?file.files[0]:null;
@@ -1213,20 +2009,20 @@ async function backup(restore){
  }else{
  const x=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt(alg,k,bytes.slice(28))));
  if((x.removed&&!Array.isArray(x.removed))||(x.favorites&&!Array.isArray(x.favorites))||typeof x.name!=='string'||!Array.isArray(x.logs)||!x.logs.every(l=>Number.isFinite(l.at)&&typeof l.type==='string')||!Array.isArray(x.kids)||!Array.isArray(x.rules)||!x.rules.every(r=>Array.isArray(r.ids)&&typeof r.domain==='string')||!x.seen||!x.alias||![0,7,30,90].includes(x.days||0))throw Error();
- if(!confirm('استبدال الأسماء والسجلات والمسودات المحلية بالنسخة المحفوظة؟'))return;
+ if(!await uiConfirm('استبدال الأسماء والسجلات والمسودات المحلية بالنسخة المحفوظة؟'))return;
  for(let d of net.devices)x.seen[id(d)]=db.seen[id(d)];
- memory['net'+net.uid]=JSON.stringify(x);db=x;save();remember();header();alert('تمت الاستعادة')
+ memory['net'+net.uid]=JSON.stringify(x);db=x;save();remember();header();uiAlert('تمت الاستعادة')
  }
  pass.value=''
- }catch{alert('تعذّرت العملية. تأكد من عبارة التشفير والشبكة والملف ومساحة التخزين.')}finally{file.value='';busy=false}
+ }catch{uiAlert('تعذّرت العملية. تأكد من عبارة التشفير والشبكة والملف ومساحة التخزين.')}finally{file.value='';busy=false}
 }
 
 function removed(d){return !d.online&&(db.removed||[]).includes(id(d))}
-function archive(i,undo=false){
- if(busy||stale)return alert('انتظر اكتمال التحديث أولاً');
+async function archive(i,undo=false){
+ if(busy||stale)return uiAlert('انتظر اكتمال التحديث أولاً');
  const rows=(i<0?net.devices:[net.devices[i]]).filter(d=>!d.online&&removed(d)===undo);
- if(!rows.length)return alert('لا توجد أجهزة مطابقة');
- if(!undo&&!confirm('حذف '+(i<0?rows.length+' من الأجهزة غير المتصلة':title(rows[0]))+' من قائمة البرنامج؟ يبقى السجل محفوظاً ويعود الجهاز عند اتصاله. لن تتغير إعدادات الراوتر.'))return;
+ if(!rows.length)return uiAlert('لا توجد أجهزة مطابقة');
+ if(!undo&&!await uiConfirm('حذف '+(i<0?rows.length+' من الأجهزة غير المتصلة':title(rows[0]))+' من قائمة البرنامج؟ يبقى السجل محفوظاً ويعود الجهاز عند اتصاله. لن تتغير إعدادات الراوتر.'))return;
  const keys=new Set(rows.map(id));
  db.removed=undo?(db.removed||[]).filter(k=>!keys.has(k)):[...new Set([...(db.removed||[]),...keys])];
  save();list()
@@ -1265,7 +2061,7 @@ function markOne(i){
 }
 function inbox(){
  const rows=db.logs.map((l,i)=>({l,i})).filter(x=>unread(x.l));
- return '<div class="row spread"><strong>'+rows.length+' غير مقروءة</strong>'+btn('سجل الأحداث',"showTab('logs')")+'</div>'+(rows.map(({l,i})=>'<div class="card row spread"><div><strong>'+esc(l.name)+'</strong><p>'+esc(l.type)+'</p><small>'+when(l.at)+'</small></div>'+btn('تمت القراءة','markOne('+i+')')+'</div>').join('')||'<div class="card">قرأت كل التنبيهات. سيظهر هنا أي نشاط جديد.</div>')
+ return '<div class="row spread"><strong>'+rows.length+' غير مقروءة</strong>'+btn('سجل الأحداث',"showTab('logs')")+'</div>'+(rows.map(({l,i})=>'<div class="card row spread"><div><strong data-no-i18n>'+esc(l.name)+'</strong><p>'+esc(l.type)+'</p><small>'+when(l.at)+'</small></div>'+btn('تمت القراءة','markOne('+i+')')+'</div>').join('')||'<div class="card">قرأت كل التنبيهات. سيظهر هنا أي نشاط جديد.</div>')
 }
 function pickerSearch(){
  const q=$('pickerSearch').value.toLowerCase();
@@ -1275,7 +2071,7 @@ function pickerSearch(){
 }
 function editRule(i){
  const r=db.rules[i];
- if(r.ids.some(k=>!net.devices.some(d=>d.mac===k&&!removed(d))))return alert('بعض الأجهزة غير متاحة في القائمة الحالية. حدّث القائمة أولاً.');
+ if(r.ids.some(k=>!net.devices.some(d=>d.mac===k&&!removed(d))))return uiAlert('بعض الأجهزة غير متاحة في القائمة الحالية. حدّث القائمة أولاً.');
  $('newDomain').value=r.domain;$('newRuleAction').value=r.action;$('newCategory').value=r.cat;$('newSchedule').value=r.time;
  document.querySelector('[name=targetScope][value='+(r.ids.length?'selected':'all')+']').checked=true;
  document.querySelectorAll('#filterDevicePicker input').forEach(x=>x.checked=r.ids.includes(x.value));
@@ -1286,37 +2082,65 @@ function resetRule(){
  editing=null;$('saveRule').textContent='حفظ المسودة';$('cancelRule').hidden=true;$('newDomain').value='';$('pickerSearch').value='';selectGroupDevices('none')
 }
 
+function safeRemote(value){
+ if(!value)return '';
+ try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||!u.hostname)return null;return u.href}catch{return null}
+}
+function updateLoginRemote(){
+ const input=$('loginRemoteUrl');if(input)input.value=known[$('known').value]?.remote||'';
+}
+function loginMode(mode){
+ const link=mode==='link';
+ $('loginLinkPanel').hidden=!link;$('loginIpPanel').hidden=link;
+ $('modeLink').classList.toggle('active',link);$('modeIp').classList.toggle('active',!link);
+ $('modeLink').setAttribute('aria-pressed',String(link));$('modeIp').setAttribute('aria-pressed',String(!link));
+ for(const k of ['ip','user','pass'])$(k).disabled=link;
+ if(link)$('pass').value='';
+ if($('err'))$('err').textContent='';
+}
+function openLoginRemote(){
+ const u=safeRemote($('loginRemoteUrl').value.trim());
+ if(!u){$('err').textContent='أدخل رابط HTTPS دون كلمة مرور أو رمز وصول';return}
+ $('err').textContent='';
+ window.open(u,'_blank','noopener,noreferrer');
+}
+async function editRemote(i){
+ const x=Object.values(known)[i];const v=await uiPrompt('رابط الراوتر الخارجي HTTPS (اتركه فارغاً لإزالته)',x.remote||'');if(v===null)return;
+ const u=safeRemote(v.trim());if(u===null)return uiAlert('أدخل رابط HTTPS دون كلمة مرور أو رمز وصول');
+ x.remote=u;storeNetworks();
+}
 function networkCards(){
- $('networksList').innerHTML=Object.entries(known).map(([k,x],i)=>`<div class="card" style="${k===net.uid?'border-color:var(--gold)':''}"><div class="card-title">${esc(x.name)} ${badge(k===net.uid?'نشطة':x.vpn?'VPN':'محلي',k===net.uid?'online':'gold')}</div><p>${esc(x.model)} · <bdi>${esc(x.ip)}</bdi></p><small>${x.count==null?'بانتظار أول اتصال':x.count+' أجهزة · '+x.rules+' قواعد · '+x.logs+' أحداث'}</small><div class="toolbar">${btn('تعديل الاسم','editNet('+i+')')}${k===net.uid?'':btn('تفعيل الشبكة','activateNet('+i+')','btn-gold')+btn('إزالة','forgetNet('+i+')','btn-danger')}</div></div>`).join('')
+ $('networksList').innerHTML=Object.entries(known).map(([k,x],i)=>`<div class="card" style="${k===net.uid?'border-color:var(--gold)':''}"><div class="card-title"><span data-no-i18n>${esc(x.name)}</span> ${badge(k===net.uid?'نشطة':x.vpn?'VPN':'محلي',k===net.uid?'online':'gold')}</div><p>${esc(x.model)} · <bdi>${esc(x.ip)}</bdi></p><small>${x.count==null?'بانتظار أول اتصال':x.count+' أجهزة · '+x.rules+' قواعد · '+x.logs+' أحداث'}</small><div class="toolbar">${btn('تعديل الاسم','editNet('+i+')')}${btn('تعديل الرابط الخارجي','editRemote('+i+')')}${safeRemote(x.remote)?'<a class="btn" href="'+esc(safeRemote(x.remote))+'" target="_blank" rel="noopener noreferrer">فتح صفحة الراوتر الخارجية ↗</a>':''}${k===net.uid?'':btn('تفعيل الشبكة','activateNet('+i+')','btn-gold')+btn('إزالة','forgetNet('+i+')','btn-danger')}</div></div>`).join('')
 }
 function storeNetworks(){memory.setItem('miroNetworks',JSON.stringify(known));networkCards()}
 function addNetwork(){
+ const remote=safeRemote($('newRemote').value.trim());if(remote===null)return uiAlert('أدخل رابط HTTPS دون كلمة مرور أو رمز وصول');
  const name=$('newNetName').value.trim(),ip=$('newIp').value.trim(),model=$('newNetRouter').value.trim(),vpn=$('newNetConn').selectedIndex===1;
- if(!name||!model||!ip.split('.').every(x=>/^\d{1,3}$/.test(x)&&+x<=255&&String(+x)===x)||ip.split('.').length!==4||! /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip))return alert('أدخل الاسم والموديل وعنوان الراوتر الداخلي الصحيح');
- if(Object.values(known).some(x=>x.name===name))return alert('اختر اسماً مختلفاً للشبكة');
- known['new'+Date.now()]={ip,name,model,vpn};storeNetworks();$('newNetName').value=$('newIp').value=''
+ if(!name||!model||!ip.split('.').every(x=>/^\d{1,3}$/.test(x)&&+x<=255&&String(+x)===x)||ip.split('.').length!==4||! /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(ip))return uiAlert('أدخل الاسم والموديل وعنوان الراوتر الداخلي الصحيح');
+ if(Object.values(known).some(x=>x.name===name))return uiAlert('اختر اسماً مختلفاً للشبكة');
+ known['new'+Date.now()]={ip,name,model,vpn,remote};storeNetworks();$('newNetName').value=$('newIp').value=$('newRemote').value=''
 }
-function activateNet(i){
+async function activateNet(i){
  if(busy)return;
  const [k,x]=Object.entries(known)[i];
- if(window.demo)return alert('تبديل الراوتر متاح بعد تسجيل الدخول في البرنامج');
- if(confirm('إنهاء الجلسة الحالية والاتصال بـ '+x.name+'؟ تأكد من اتصالك بالشبكة أو VPN الخاص بها.')){sessionStorage.nextNetwork=k;logout()}
+ if(window.demo)return uiAlert('تبديل الراوتر متاح بعد تسجيل الدخول في البرنامج');
+ if(await uiConfirm('إنهاء الجلسة الحالية والاتصال بـ '+x.name+'؟ تأكد من اتصالك بالشبكة أو VPN الخاص بها.')){sessionStorage.nextNetwork=k;logout()}
 }
-function editNet(i){
- const [k,x]=Object.entries(known)[i],name=prompt('اسم الشبكة',x.name)?.trim();
+async function editNet(i){
+ const [k,x]=Object.entries(known)[i],name=(await uiPrompt('اسم الشبكة',x.name))?.trim();
  if(!name)return;x.name=name.slice(0,48);
  if(k===net.uid){db.name=x.name;save();header()}
  else if(memory['net'+k]){const data=JSON.parse(memory['net'+k]);data.name=x.name;memory['net'+k]=JSON.stringify(data)}
  storeNetworks()
 }
-function forgetNet(i){
+async function forgetNet(i){
  const k=Object.keys(known)[i];
- if(k!==net.uid&&confirm('إزالة الاختصار فقط؟ تبقى سجلات الشبكة محفوظة.')){delete known[k];storeNetworks()}
+ if(k!==net.uid&&await uiConfirm('إزالة الاختصار فقط؟ تبقى سجلات الشبكة محفوظة.')){delete known[k];storeNetworks()}
 }
 function familyPanel(){
  const pool=net.devices.filter(d=>d.mac&&!removed(d)),kids=pool.filter(d=>db.kids.includes(id(d)));
  $('familyCount').textContent=kids.length===1?'جهاز واحد':kids.length+' أجهزة';
- $('family').innerHTML=`<div class="toolbar"><select id="child" class="select"><option value="">اختر جهازاً لإضافته</option>${pool.filter(d=>!kids.includes(d)).map(d=>`<option value="${net.devices.indexOf(d)}">${esc(title(d))} · ${esc(d.ip||d.mac)}</option>`).join('')}</select>${btn('إضافة إلى العائلة',"if($('child').value)familyToggle(+$('child').value)",'btn-gold')}</div>
+ $('family').innerHTML=`<div class="toolbar"><select id="child" class="select"><option value="">اختر جهازاً لإضافته</option>${pool.filter(d=>!kids.includes(d)).map(d=>`<option data-no-i18n value="${net.devices.indexOf(d)}">${esc(title(d))} · ${esc(d.ip||d.mac)}</option>`).join('')}</select>${btn('إضافة إلى العائلة',"if($('child').value)familyToggle(+$('child').value)",'btn-gold')}</div>
  ${kids.map(d=>{
  const i=net.devices.indexOf(d),flag=['1','true'].includes(d.flag);
  return `<div class="switch-row"><div><strong>${identity(d)}</strong> ${badge(d.online?label(d):'غير متصل',!d.online?'offline':d.wan==='denied'?'blocked':d.wan==='granted'?'online':'amber')}<br><small>${esc(d.ip||d.mac)}</small></div><div class="toolbar">${d.online&&d.flag&&!stale?btn(flag?'رفع الحجب':'حجب الإنترنت','change('+i+','+!flag+')',flag?'btn-success':'btn-danger'):''}${d.online?btn('الوقت والقيود','readBudget('+i+')'):''}${btn('فلتر المواقع','deviceRule('+i+')')}${btn('إزالة','familyToggle('+i+')')}</div></div>`
@@ -1326,7 +2150,7 @@ function familyPanel(){
 }
 function familyToggle(i){let k=id(net.devices[i]);db.kids=db.kids.includes(k)?db.kids.filter(a=>a!==k):db.kids.concat(k);save();familyPanel();if(document.querySelector('.profiles[open]'))schedulePanel()}
 async function readBudget(i){
- if(busy||stale)return alert('حدّث القائمة أولاً');
+ if(busy||stale)return uiAlert('حدّث القائمة أولاً');
  const d=net.devices[i];busy=true;
  try{
  const x=await api('current',{ip:d.ip,mac:d.mac});
@@ -1337,7 +2161,7 @@ async function readBudget(i){
 let scheduleList=[];
 function schedulePanel(){
  $('scheduleTools').innerHTML=routerLink()+' '+btn('تحديث الجداول','fetchSchedules()');
- $('autoDevice').innerHTML='<option value="">الجهاز المتصل</option>'+net.devices.map(d=>db.kids.includes(id(d))&&d.online&&d.ip&&d.mac?`<option value="${esc(d.mac)}">${esc(title(d))} · ${esc(d.ip)}</option>`:'').join('');
+ $('autoDevice').innerHTML='<option value="">الجهاز المتصل</option>'+net.devices.map(d=>db.kids.includes(id(d))&&d.online&&d.ip&&d.mac?`<option data-no-i18n value="${esc(d.mac)}">${esc(title(d))} · ${esc(d.ip)}</option>`:'').join('');
  fetchSchedules()
 }
 async function fetchSchedules(){
@@ -1346,7 +2170,7 @@ async function fetchSchedules(){
  const rows=(await api('profiles')).rows;
  if(box!==$('automationList'))return;
  scheduleList=rows;
- $('autoProfile').innerHTML='<option value="">ملف الوصول</option>'+rows.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join('');
+ $('autoProfile').innerHTML='<option value="">ملف الوصول</option>'+rows.map((x,i)=>`<option data-no-i18n value="${i}">${esc(x.name)}</option>`).join('');
  box.innerHTML=rows.map((x,i)=>`<div class="switch-row"><div><strong>${esc(db.scheduleNames?.[x.pid]||x.name)}</strong><br><small>${esc(x.name)} · ${esc(x.pid)}</small></div><div class="toolbar">${btn('عرض الأوقات','inspectSchedule('+i+')')}${btn('اختيار',"$('autoProfile').value='"+i+"'")}</div></div>`).join('')||'لا توجد ملفات وصول متاحة'
  }catch(e){box.innerHTML=esc(e.message)+'<br>'+routerLink()}
 }
@@ -1359,13 +2183,13 @@ async function inspectSchedule(i){
  }catch(e){popup(esc(e.message))}
 }
 async function addAutomation(){
- if(busy||stale)return alert('حدّث الاتصال أولاً');
+ if(busy||stale)return uiAlert('حدّث الاتصال أولاً');
  const d=net.devices.find(x=>x.mac===$('autoDevice').value&&x.online&&x.mac);
- if(!d||!db.kids.includes(id(d))||!$('autoProfile').value)return alert('اختر الجهاز المتصل والجدول');
+ if(!d||!db.kids.includes(id(d))||!$('autoProfile').value)return uiAlert('اختر الجهاز المتصل والجدول');
  const p=scheduleList[+$('autoProfile').value],alias=$('autoTitle').value.trim(),args={ip:d.ip,mac:d.mac};busy=true;
  try{
  const prev=await api('current',args);
- if(!confirm('تعيين جدول '+p.name+' لجهاز '+title(d)+' · '+d.ip+'؟ سيستبدل كل قيود ملف '+(scheduleList.find(x=>x.pid===prev.pid)?.name||prev.pid)))return;
+ if(!await uiConfirm('تعيين جدول '+p.name+' لجهاز '+title(d)+' · '+d.ip+'؟ سيستبدل كل قيود ملف '+(scheduleList.find(x=>x.pid===prev.pid)?.name||prev.pid)))return;
  const result=await api('assign',{...args,previous:prev.pid,pid:p.pid});
  if(result.confirmed&&alias){db.scheduleNames??={};db.scheduleNames[p.pid]=alias.slice(0,60)}
  const note=result.confirmed?'أكد الراوتر تعيين الجدول '+p.name:'لم يتأكد تعيين الجدول';
@@ -1406,10 +2230,10 @@ function renderLogs(){
  return `<tr><td>${esc(l.name)}</td><td>${kinds[k]}</td><td>${esc(l.type)}</td><td>${when(l.at)}</td><td>${btn('حذف','eraseLog('+i+')','btn-sm btn-danger')}</td></tr>`
  }).join('')||'<tr><td colspan="5">لا توجد أحداث مطابقة</td></tr>'
 }
-function eraseLog(i){if(confirm(i<0?'حذف كل أحداث هذه الشبكة؟':'حذف هذا الحدث؟')){if(i<0)db.logs=[];else db.logs.splice(i,1);save();header();renderLogs()}}
-function applyRetention(){
+async function eraseLog(i){const event=db.logs[i];if((i<0||event)&&await uiConfirm(i<0?'حذف كل أحداث هذه الشبكة؟':'حذف هذا الحدث؟')){if(i<0)db.logs=[];else db.logs=db.logs.filter(x=>x!==event);save();header();renderLogs()}}
+async function applyRetention(){
  const n=+$('autoPruneSelect').value;
- if(n&&!confirm('حذف ما مضى عليه '+n+' يوماً والاستمرار بتنظيف السجل؟')){$('autoPruneSelect').value=db.days||0;return}
+ if(n&&!await uiConfirm('حذف ما مضى عليه '+n+' يوماً والاستمرار بتنظيف السجل؟')){$('autoPruneSelect').value=db.days||0;return}
  db.days=n;save();header();renderLogs()
 }
 function applyColorPreset(g,c,b){
@@ -1484,8 +2308,8 @@ function previewWindow(){
  $('timeBar').innerHTML=Array.from({length:96},(_,i)=>'<i class="'+((a<b?i*15>=a&&i*15<b:i*15>=a||i*15<b)&&n?'sleep':'')+'"></i>').join('')
 }
 function wirelessRow(x){
- let on=['1','true'].includes(x.enabled),off=['0','false'].includes(x.enabled);
- return `<div class="switch-row"><div><strong><bdi>${esc(x.ssid||'بدون اسم')}</bdi></strong><br><small>القناة ${esc(x.channel||'—')} · ${esc(x.security||'—')}</small></div>${badge(on?'تعمل':off?'متوقفة':'غير معروفة',on?'online':off?'offline':'amber')}</div>`
+ let on=['1','true'].includes(x.enabled),off=['0','false'].includes(x.enabled);if(x.error)return '<div class="switch-row"><strong>'+esc(x.service)+'</strong><span class="muted">'+esc(x.error)+'</span>'+badge('غير متاحة','amber')+'</div>';
+ return `<div class="switch-row"><div><strong><bdi>${esc(x.ssid||'بدون اسم')}</bdi></strong><br><small>القناة ${esc(x.channel||'—')} · ${esc(x.security||'—')} · ${x.role==='guest'?'ضيوف':x.role==='normal'?'رئيسية':'نوع غير مؤكد'}</small></div>${badge(on?'تعمل':off?'متوقفة':'غير معروفة',on?'online':off?'offline':'amber')}</div>`
 }
 async function wifiPage(){
  const area=$('wifiBody'),guest=tab==='guest';
@@ -1494,7 +2318,7 @@ async function wifiPage(){
  const {rows,plan}=await api('radios');
  if(area!==$('wifiBody'))return;
  const choices=rows.filter(x=>x.role===(guest?'guest':'normal'));
- if(!choices.length){area.innerHTML='تعذّر تحديد نوع الشبكة من رد الراوتر. لم يتم تغيير أي إعداد.'+rows.map(wirelessRow).join('');return}
+ if(!choices.length){area.innerHTML='<div class="card-title">'+(guest?'شبكة الضيوف غير مؤكدة':'الشبكة الرئيسية غير مؤكدة')+'</div><p>لم يؤكد الراوتر نوع الشبكة، لذلك تم تعطيل التحكم حفاظاً على الاتصال.</p><p class="muted">افتح إعدادات FRITZ!Box ← WLAN ← Gastzugang للتحقق من شبكة الضيوف.</p><details><summary>القراءات المتاحة للتشخيص</summary>'+rows.map(wirelessRow).join('')+'</details>';return}
  area.innerHTML=choices.map(wirelessRow).join('');
  if(guest){
  const g=choices[0],on=['1','true'].includes(g.enabled);
@@ -1512,23 +2336,23 @@ async function wifiPage(){
  previewWindow();
  $('planBtn').onclick=()=>{
  const off=asMinutes($('offTime').value),on=asMinutes($('onTime').value);
- if(!plan&&(!Number.isFinite(off+on)||off===on))return alert('اختر وقتين مختلفين');
+ if(!plan&&(!Number.isFinite(off+on)||off===on))return uiAlert('اختر وقتين مختلفين');
  wifiAction('wifiPlan',plan?{cancel:true}:{off,on},plan?'إلغاء التوقيت وإعادة التشغيل الآن؟':'إيقاف الواي فاي المنزلي يومياً من '+wifiTime(off)+' حتى '+wifiTime(on)+'؟ قد ينقطع اتصال الضيوف أيضاً. يبدأ فوراً إن كنت ضمن الفترة. سيحتفظ البرنامج باتصال الراوتر في الذاكرة حتى الإلغاء أو إنهاء البرنامج.')
  }
  }catch(e){area.textContent=e.message}
 }
 async function wifiAction(op,args,message){
- if(busy||stale)return alert('حدّث الاتصال أولاً');
- if(!confirm(message))return;
+ if(busy||stale)return uiAlert('حدّث الاتصال أولاً');
+ if(!await uiConfirm(message)||busy||stale)return;
  busy=true;
  try{
  await api(op,args);
  if($('wifiBody'))await wifiPage()
- }catch(e){alert(e.message)}finally{busy=false}
+ }catch(e){uiAlert(e.message)}finally{busy=false}
 }
 
 
-document.addEventListener('click',e=>{if(e.target.closest('a')){e.preventDefault();alert('روابط الراوتر متاحة فقط بعد الاتصال')}},true);
+document.addEventListener('click',e=>{if(e.target.closest('a')){e.preventDefault();uiAlert('روابط الراوتر متاحة فقط بعد الاتصال')}},true);
 $('login').hidden=true;$('appFrame').hidden=false;
 const t=Date.now(),devices=['هاتف المكتب','جهاز العمل','شاشة الصالة','جهاز لوحي','حاسوب محمول','هاتف الضيوف','طابعة المكتب','جهاز الألعاب','هاتف قديم'].map((name,i)=>({name,ip:'192.0.2.'+(i+11),mac:'02:00:00:00:00:0'+i,kind:[1,2,6].includes(i)?'LAN':'WLAN',online:i<7,wan:i>=7?'':i===3?'denied':'granted',flag:i===3?'1':'0'}));
 apply({uid:'preview',ip:'192.0.2.1',model:'FRITZ!Box 7590 AX',version:'8.51',latency:8,devices,totals:[]});
@@ -1539,4 +2363,392 @@ samples=[0,19,22,14,18,42,38,51,46,26,34,32,55,68,64,76,45,33,49,61,57,84,92,79,
 for(const [i,d] of devices.entries())if(d.online){d.meter={end:t/1000,step:5,pairs:Array(60).fill(i===3?[0,0]:[12000000/(i+2),220000/(i+1)])};ingest(d)}
 remember();known.office={name:'المكتب',ip:'192.0.2.2',model:'FRITZ!Box',vpn:true};showTab('dashboard');
 document.querySelector('[onclick="logout()"]').textContent=location.protocol==='file:'?'إعادة المعاينة':'رجوع للاتصال';
+
+function renderSettings(p){
+ const sections=[
+ ['notifications','🔔','الإشعارات','مراجعة التنبيهات والأحداث الجديدة'],
+ ['router','📡','إعدادات الراوتر','تفاصيل الاتصال وشبكات Wi-Fi'],
+ ['security','🔐','أمان الجلسة','إدارة قفل الجلسة'],
+ ['backup','💾','النسخ الاحتياطي','حفظ واستعادة إعدادات اللوحة'],
+ ['appearance','🎨','تخصيص المظهر','الألوان ومظهر الواجهة'],
+ ['updates','⬇️','التحديثات','التحقق من إصدار البرنامج']
+ ];
+ p.insertAdjacentHTML('beforeend','<div class="card settings-language"><div><h3>اللغة</h3></div><select class="select language-choice" id="settingsLanguage" aria-label="Language"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option><option value="ku">Kurdî (Kurmancî)</option></select></div><div class="settings-grid">'+sections.map(([key,icon,title,description])=>'<button type="button" class="card settings-link" onclick="showTab(\''+key+'\')"><span class="setting-icon" aria-hidden="true">'+icon+'</span><span class="setting-copy"><strong>'+esc(title)+'</strong><small>'+esc(description)+'</small></span><span class="setting-arrow" aria-hidden="true">‹</span></button>').join('')+'</div>');
+ $('settingsLanguage').value=document.documentElement.lang;
+}
+function renderDiagnostics(p){
+ p.addEventListener('click',openSpeedFromDiagnostics);
+ const devices=net.devices||[], online=devices.filter(x=>x.online).length, measured=devices.filter(x=>x.meter).length;
+ const counters=net.totals?.length===2, latency=Number.isFinite(net.latency)?net.latency+' ms':'—';
+ const status=stale?'تعذّر التحديث':net.missing?'قراءة جزئية':'القراءة متاحة';
+ const metric=(label,value,note)=>'<div class="card diag-card"><div class="stat-label">'+esc(label)+'</div><div class="diag-number"><bdi>'+esc(value)+'</bdi></div><small>'+esc(note)+'</small></div>';
+ p.insertAdjacentHTML('beforeend','<div class="card diag-summary"><div><h3>حالة الاتصال</h3><p class="muted"><bdi>'+esc(net.ip)+'</bdi> · '+esc(net.model)+' · '+esc(when(stamp))+'</p>'+badge(status,stale||net.missing?'amber':'online')+'</div>'+btn('إعادة القياس','refresh()','btn-gold')+'</div><div class="diag-grid">'+metric('أجهزة الراوتر',devices.length,'الأجهزة الظاهرة في آخر قراءة')+metric('الأجهزة المتصلة',online,'متصلة حالياً حسب الراوتر')+metric('أجهزة لديها قياسات',measured,'من أصل '+devices.length+' جهازاً')+metric('زمن استجابة الراوتر المحلي',latency,'زمن طلب TR-064 محلي، ليس Ping الإنترنت')+metric('عدادات الشبكة',counters?'متاحة':'غير متاحة','عدادات رفع وتحميل الشبكة')+metric('إصدار النظام',net.version||'—','FRITZ!OS')+'</div><div class="card diag-speed"><h3>اختبار سرعة الإنترنت</h3><button class="btn btn-gold" id="openSpeed">فتح اختبار السرعة</button></div>'+((net.counterError||net.monitor||net.missing)?'<div class="card diag-note"><h3>تفاصيل التشخيص</h3><p>'+esc(net.monitor||'')+'</p><p>'+esc(net.counterError||'')+'</p>'+(net.missing?'<p>'+esc('سجلات متخطاة: '+net.missing)+'</p>':'')+'</div>':''));
+}
+
+function openSpeedFromDiagnostics(e){if(e.target.id==='openSpeed')showTab('speed')}
+
+
+// Native dashboard speed test, M-Lab NDT7. Only start on explicit consent.
+let speedRun=null;
+function speedEndpoint(raw,kind){
+ const u=new URL(raw);
+ if(u.protocol!=='wss:'||u.port||u.username||u.password||u.hash||!/(^|\.)measurement-lab\.org$/.test(u.hostname)||u.pathname!=='/ndt/v7/'+kind)throw Error('endpoint');
+ return u.href
+}
+function suitability(d,u,r,j){
+ const game=!d||!r||j==null?['بانتظار الاستجابة','يحتاج قياس التأخير وتغيّره',0]:
+ r>100||j>25||d<3||(u!=null&&u<1)?['قد يظهر تأخير','جرّب اتصالاً سلكياً وأوقف التحميلات',1]:
+ [r<=45&&j<=8&&d>=10?'استجابة ممتازة':'استجابة مقبولة','متوسط '+r.toFixed(1)+' ms · تغيّر '+j.toFixed(1)+' ms'+(u==null?' · الرفع غير مؤكد':''),r<=45&&j<=8&&d>=10?3:2];
+ const movie=!d?['بانتظار التنزيل','يعتمد على سرعة التنزيل',0]:d>=15?['مناسب لـ 4K','التنزيل '+d.toFixed(1)+' Mbps · المرجع 15 Mbps',3]:d>=5?['مناسب لـ Full HD','جرّب دقة 1080p',2]:d>=3?['مناسب لـ HD','جرّب دقة 720p',2]:['سرعة محدودة','خفّض دقة العرض لتقليل التقطيع',1];
+ const live=!u?['بانتظار الرفع','أكمل قياس الرفع لتحديد دقة البث',0]:u>=16?['بث 1080p · 60 fps','جرّب 12 Mbps للفيديو مع هامش للرفع',3]:u>=8?['بث 720p · 60 fps','جرّب 6 Mbps للفيديو مع هامش للرفع',2]:u>=5.5?['بث 720p · 30 fps','جرّب 4 Mbps للفيديو',2]:['رفع محدود','خفّض الدقة ومعدل البث',1];
+ return [game,movie,live]
+}
+function showUsage(s){
+ const video=$('videoGrade');if(video)video.textContent=s.down&&s.up?(Math.min(s.down,s.up)>=5?'مناسب غالباً لمكالمات الفيديو عالية الدقة':'قد تحتاج لتقليل الدقة'):'بانتظار قياس التنزيل والرفع';
+ const cards=suitability(s.down,s.up,s.rtts?.length?s.rtts.reduce((a,b)=>a+b,0)/s.rtts.length:null,s.n?s.delta/s.n:null);
+ for(const [k,[label,detail,level]] of cards.entries()){
+  const el=$('use'+k);if(!el)continue;
+  el.className='usage-card level'+level;
+  $('grade'+k).textContent=label;$('reason'+k).textContent=detail
+ }
+}
+function speedView(p){
+ const paths=['M8 6h8c3 0 4 3 5 8s-2 7-5 3l-1-1H9l-1 1c-3 4-6 2-5-3S5 6 8 6ZM6 11h4m-2-2v4m7-2h.1m2 2h.1','M3 4h18v14H3zM8 21h8M10 8l5 3-5 3z','M12 12v9M9 21h6M8 7a6 6 0 0 0 0 9M16 7a6 6 0 0 1 0 9M5 4a10 10 0 0 0 0 15M19 4a10 10 0 0 1 0 15M11 11a1 1 0 1 0 2 0a1 1 0 1 0-2 0'];
+ p.insertAdjacentHTML('beforeend',`<section class="quality">
+ <div class="q-main card">
+ <div class="row spread"><strong id="spStage" role="status">جاهز للاختبار</strong><small id="spTime"></small></div>
+ <div class="q-board"><div class="q-hero"><small id="metricName">سرعة الاتصال</small><div dir="ltr"><strong id="spLive">—</strong> Mbps</div><small id="spServer">M-Lab · NDT7</small></div>
+ <div class="q-curve"><div class="row spread"><span><b class="downDot">↓ التنزيل</b>　<b class="upDot">↑ الرفع</b></span><small>Mbps</small></div><canvas id="spPlot" width="960" height="180" aria-label="سرعة كل مرحلة مع الزمن"></canvas><div class="q-axis" dir="ltr"><span>0s</span><span>2s</span><span>4s</span><span>6s</span><span>8s</span><span>10s</span></div></div></div>
+ <div class="q-metrics">${[['Down','التنزيل','Mbps'],['Up','الرفع','Mbps'],['Rtt','أقل زمن استجابة','ms'],['Var','تغيّر الاستجابة','ms']].map(([id,l,u])=>'<div><small>'+l+'</small><bdi dir="ltr"><b id="sp'+id+'">—</b> '+u+'</bdi></div>').join('')}</div>
+ </div>
+ <div class="row spread"><h3>شو بتكفي سرعتك؟</h3><small>تقدير لاستخدام واحد على اتصال هذا الجهاز</small></div>
+ <div class="q-uses">${['الألعاب أونلاين','الأفلام والمسلسلات','البث المباشر من جهازك'].map((l,k)=>'<article class="usage-card" id="use'+k+'"><div class="q-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'+l+'</div><strong id="grade'+k+'"></strong><small id="reason'+k+'"></small></article>').join('')}</div>
+ <div class="card q-controls"><div><label class="sp-agree"><input id="spConsent" type="checkbox"> أوافق على نشر عنوان IP العام ونتائج الاختبار ضمن بيانات M-Lab البحثية.</label><small>قد يستهلك مئات الميغابايت أو أكثر. اختر الموافقة لتفعيل أزرار القياس.</small></div>
+ <div class="row"><button id="spStart" class="btn btn-gold" disabled>بدء الاختبار</button><button id="spRetry" class="btn" hidden disabled>إعادة الرفع فقط</button><button id="spStop" class="btn btn-danger" hidden>إيقاف</button></div></div></section>`);
+ showUsage({});speedPlot([[],[]]);
+ p.querySelector('.q-controls').insertAdjacentHTML('beforebegin','<div class="card row spread"><label>نوع القياس <select id="spMode" class="select"><option value="quick">قياس أساسي · تنزيل ورفع</option><option value="full">قياس شامل · إعادة محاولة الرفع عند التعذر</option></select></label><small>زمن الاستجابة المتاح من TCP أثناء الاختبار؛ لا يتضمن قياساً مستقلاً لفقد الحزم.</small></div><div class="card"><h3>مكالمات الفيديو</h3><div id="videoGrade">بانتظار القياس</div></div>');
+ p.querySelector('.quality').insertAdjacentHTML('beforeend','<div class="card"><h3>آخر اختبارات هذه الشبكة</h3><div id="speedHistory"></div></div>');renderSpeedHistory();
+ $('spConsent').onchange=()=>$('spStart').disabled=$('spRetry').disabled=!$('spConsent').checked;
+ $('spStart').onclick=()=>runSpeed(false);$('spRetry').onclick=()=>runSpeed(true);$('spStop').onclick=()=>speedRun?.abort();
+ if(window.demo){$('spConsent').disabled=true;$('spStage').textContent='معاينة توضيحية · بيانات افتراضية';showUsage({down:95,up:18,rtts:[31],delta:4,n:1});for(const [k,v] of Object.entries({Down:95,Up:18,Rtt:25,Var:4,Live:95}))$('sp'+k).textContent=v;speedPlot([[12,35,50,62,70,78,86,90,93,95],[5,11,14,16,17,18,18,18,18,18]])}
+}
+function speedPlot(lines){
+ const c=$('spPlot');if(!c)return;
+ const g=c.getContext('2d'),m=Math.max(10,Math.ceil(Math.max(0,...lines.flat())/10)*10);
+ g.clearRect(0,0,960,180);g.font='17px Segoe UI';g.textAlign='left';g.direction='ltr';
+ for(let i=0;i<5;i++){const y=12+i*39;g.fillStyle='#849ab6';g.fillText(String(Math.round(m*(4-i)/4)),4,y+6);g.beginPath();g.strokeStyle='#8296ae38';g.lineWidth=1;g.moveTo(58,y);g.lineTo(960,y);g.stroke()}
+ lines.forEach((line,n)=>{if(!line.length)return;const color=n?'#efba54':'#35d7b1',fill=g.createLinearGradient(0,0,0,180);fill.addColorStop(0,color+'40');fill.addColorStop(1,color+'00');g.beginPath();let x=58;
+ line.forEach((v,i)=>{x=58+902*(i+1)/Math.max(window.demo?10:40,line.length);g.lineTo(x,168-156*v/m)});g.strokeStyle=color;g.lineWidth=3.5;g.stroke();g.lineTo(x,168);g.lineTo(58,168);g.fillStyle=fill;g.fill()})
+}
+
+function speedPhase(url,upload,signal,state){
+ return new Promise((resolve,reject)=>{
+ const ws=new WebSocket(url,'net.measurementlab.ndt.v7');ws.binaryType='arraybuffer';
+ let sent=0,localRate=0,started=0,bytes=0,rate=0,timer,pump,finished=false,last=0;
+ const stop=()=>finish(false);
+ function settle(code){
+  const elapsed=performance.now()-started;
+  if(signal.aborted||!started||elapsed<1000)return stop();
+  if(upload&&!last&&elapsed>=9000&&localRate>0&&[1000,1005].includes(code)){
+   rate=localRate;state.estimate=true;last=elapsed*1000
+  }
+  draw();
+  const valid=upload?last>=1000000:bytes>0;
+  finish(valid&&(code===1000||elapsed>=9000||upload&&last>=8000000))
+ }
+ const deadline=setTimeout(()=>settle(408),16000);
+ function finish(ok){
+  if(finished)return;finished=true;clearTimeout(deadline);clearInterval(timer);clearInterval(pump);
+  signal.removeEventListener('abort',stop);ws.onmessage=ws.onerror=ws.onclose=ws.onopen=null;
+  if(ws.readyState<2)ws.close();
+  if(ok&&rate>0)resolve(rate);else reject(Error('incomplete'))
+ }
+ signal.addEventListener('abort',stop,{once:true});if(signal.aborted)return stop();
+ function draw(){
+  const elapsed=performance.now()-started;
+  if(!upload&&elapsed>0)rate=bytes*8/elapsed/1000;
+  if(upload&&elapsed>500&&ws.readyState===1&&sent>ws.bufferedAmount){
+   localRate=(sent-ws.bufferedAmount)*8/elapsed/1000;
+   if(!last&&$('spLive')){$('spLive').textContent='≈ '+localRate.toFixed(1);$('metricName').textContent='رفع جارٍ · تقدير الجهاز'}
+  }
+  if(!rate||!$('spLive'))return;
+  state.lines[upload?1:0].push(rate);speedPlot(state.lines);
+  $('spLive').textContent=rate.toFixed(1);$(upload?'spUp':'spDown').textContent=rate.toFixed(1);
+ }
+ ws.onopen=()=>{
+  started=performance.now();timer=setInterval(draw,250);
+  if(upload){
+   const buffer=new Uint8Array(8192);crypto.getRandomValues(buffer);
+   pump=setInterval(()=>{if(ws.readyState!==1||performance.now()-started>=10000)return;
+    try{for(let i=0;i<32&&ws.bufferedAmount<262144;i++){ws.send(buffer);sent+=buffer.byteLength}}catch{settle(1006)}
+   },5)
+  }
+ };
+ ws.onmessage=e=>{
+  if(typeof e.data!=='string'){if(!upload)bytes+=e.data.byteLength;return}
+  let info;try{info=JSON.parse(e.data)}catch{return}
+  const tcp=info.TCPInfo,app=info.AppInfo;
+  if(upload&&app?.ElapsedTime>0&&app.NumBytes>0&&Number.isFinite(app.NumBytes/app.ElapsedTime)){
+   rate=8*app.NumBytes/app.ElapsedTime;last=app.ElapsedTime;state.source='تأكيد الخادم'
+  }else if(upload&&tcp?.ElapsedTime>0&&tcp.BytesReceived>0&&Number.isFinite(tcp.BytesReceived/tcp.ElapsedTime)&&state.source!=='تأكيد الخادم'){
+   rate=8*tcp.BytesReceived/tcp.ElapsedTime;last=tcp.ElapsedTime;state.source='عداد TCP لدى الخادم'
+  }
+  if(tcp?.MinRTT>0){state.rtt=Math.min(state.rtt,tcp.MinRTT/1000);$('spRtt').textContent=state.rtt.toFixed(1)}
+  if(tcp?.RTT>0){
+   const r=tcp.RTT/1000;state.rtts.push(r);
+   if(state.prev!=null){state.delta+=Math.abs(r-state.prev);state.n++;$('spVar').textContent=(state.delta/state.n).toFixed(1)}
+   state.prev=r
+  }
+ };
+ ws.onerror=()=>{state.issue=started?'انقطع اتصال الرفع':'لم يفتح اتصال الرفع';settle(1006)};
+ ws.onclose=e=>{state.issue='إغلاق '+e.code+(last?' · عينة قصيرة':' · لم تصل قراءة الرفع');settle(e.code)};
+ })
+}
+let speedPrevious;
+async function runSpeed(onlyUp=false){
+ if(window.demo||speedRun||!$('spConsent')?.checked)return;
+ const controller=new AbortController(),signal=controller.signal;speedRun=controller;
+ const state=onlyUp&&speedPrevious?speedPrevious:{lines:[[],[]],rtt:Infinity,delta:0,n:0,rtts:[]};state.lines[1]=[];state.up=null;state.estimate=false;state.source='';state.issue='';speedPrevious=state;let phase='server';$('spRetry').hidden=true;showUsage(state);
+ for(const id of (onlyUp?['Live','Up']:['Live','Down','Up','Rtt','Var']))$('sp'+id).textContent='—';
+ speedPlot(state.lines);$('spStart').hidden=true;$('spStop').hidden=false;$('spConsent').disabled=true;
+ $('spTime').textContent='';$('spStage').textContent='اختيار خادم قريب…';$('spServer').textContent='M-Lab · NDT7';
+ let timeout=false;const limit=setTimeout(()=>{timeout=true;controller.abort()},10000);
+ try{
+  const res=await fetch('https://locate.measurementlab.net/v2/nearest/ndt/ndt7',{signal,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',cache:'no-store'});
+  if(!res.ok)throw Error('locate');
+  const servers=(await res.json()).results;clearTimeout(limit);
+  const links=(onlyUp&&servers.length>1?servers.find(x=>x.urls?.['wss:///ndt/v7/upload']&&!x.urls['wss:///ndt/v7/upload'].includes(state.host+'/'))||servers[0]:servers[0]).urls;
+  const down=speedEndpoint(links['wss:///ndt/v7/download'],'download');
+  if(signal.aborted)throw Error('cancel');
+  state.host=new URL(down).hostname;$('spServer').textContent=state.host;
+  if(!onlyUp){phase='down';$('metricName').textContent='التنزيل';$('spStage').textContent='قياس التنزيل…';state.down=await speedPhase(down,false,signal,state);showUsage(state)}
+  phase='up';const up=speedEndpoint(links['wss:///ndt/v7/upload'],'upload');$('metricName').textContent='الرفع';
+  state.prev=null;$('spLive').textContent='—';$('spStage').textContent='قياس الرفع…';try{state.up=await speedPhase(up,true,signal,state)}catch(error){
+   if(signal.aborted||$('spMode')?.value!=='full')throw error;
+   const alternate=servers.find(x=>x.urls?.['wss:///ndt/v7/upload']&&new URL(x.urls['wss:///ndt/v7/upload']).hostname!==state.host);
+   if(!alternate)throw error;
+   state.lines[1]=[];state.source='';state.estimate=false;state.prev=null;
+   $('spStage').textContent='إعادة محاولة الرفع من خادم آخر…';
+   const next=speedEndpoint(alternate.urls['wss:///ndt/v7/upload'],'upload');$('spServer').textContent=new URL(next).hostname;state.up=await speedPhase(next,true,signal,state)
+  }showUsage(state);
+  $('metricName').textContent=state.estimate?'الرفع · تقدير محلي':'الرفع';
+  if(state.estimate){$('spUp').textContent='≈ '+state.up.toFixed(1);$('reason2').textContent+=' · تقدير من الجهاز بدون تأكيد الخادم'}
+  $('spStage').textContent=state.estimate?'اكتمل التنزيل · الرفع تقديري':'اكتمل القياس · '+state.source;$('spTime').textContent=when(Date.now())
+ }catch{
+  if($('spStage')){
+   $('spStage').textContent=signal.aborted&&!timeout?'توقف القياس · النتائج جزئية':phase==='up'?'لم يكتمل الرفع · احتفظنا بنتيجة التنزيل':phase==='down'?'تعذّر إكمال التنزيل':'تعذّر الوصول لخادم الاختبار';
+   if(state.down){$('spUp').textContent='—';$('spTime').textContent=state.issue||'أعد الرفع فقط لتجربة خادم آخر';$('spLive').textContent=state.down.toFixed(1);$('metricName').textContent='التنزيل';$('spRetry').hidden=false;$('spRetry').disabled=true}
+   showUsage(state);if(state.down)$('reason2').textContent='فعّل الموافقة ثم اضغط «إعادة الرفع فقط»'
+  }
+ }finally{
+  clearTimeout(limit);speedRun=null;
+  if(state.down&&typeof db!=='undefined'&&!window.demo){
+   const record={at:Date.now(),down:+state.down.toFixed(1),up:state.up?+state.up.toFixed(1):null,estimate:!!state.estimate,rtt:Number.isFinite(state.rtt)?+state.rtt.toFixed(1):null,jitter:state.n?+(state.delta/state.n).toFixed(1):null};
+   db.speedHistory=[record,...(db.speedHistory||[])].slice(0,30);save();if($('speedHistory'))renderSpeedHistory()
+  }
+  if($('spStart')){$('spStart').hidden=false;$('spStart').disabled=true;$('spStop').hidden=true;$('spConsent').checked=false;$('spConsent').disabled=false}
+ }
+}
+
+
+function renderSpeedHistory(){const el=$('speedHistory');if(!el)return;const rows=(typeof db!=='undefined'?db.speedHistory:[])||[];el.innerHTML=rows.length?'<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>التنزيل Mbps</th><th>الرفع Mbps</th><th>أقل RTT ms</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(when(r.at))+'</td><td>'+esc(r.down)+'</td><td>'+esc(r.up==null?'—':(r.estimate?'≈ ':'')+r.up)+'</td><td>'+esc(r.rtt??'—')+'</td></tr>').join('')+'</tbody></table></div>':'<p class="muted">لا توجد اختبارات محفوظة.</p>'}
+
+
+// Review 3 — dashboard, local policy catalogue and event centre.
+const baseDashboard=dashboard,baseRender=render,baseApply=apply,baseRules=rules,baseReset=resetRule,baseEdit=editRule;
+
+const dashNames=['ملخص الشبكة','حركة الإنترنت','مركز التحكم','الأجهزة المتصلة','أعلى استهلاك حالي','آخر الأحداث وحالة الشبكة'];
+const dashDefault=[0,1,2,4,5,3];
+function dashPreference(){
+ const old=db.dashLayout||{},valid=n=>Number.isInteger(n)&&n>=0&&n<dashNames.length;
+ let order=[...new Set((old.order||[]).filter(valid))];
+ if(!order.length)order=[...dashDefault];
+ else for(const i of dashDefault)if(!order.includes(i)){const at=order.indexOf(3);if(i!==3&&at>=0)order.splice(at,0,i);else order.push(i)}
+ return {order,hidden:(old.hidden||[]).filter(valid)}
+}
+function proDashboardLayout(p){
+ const grid=p.children[1],parts=[p.children[0],grid.children[0],grid.children[1],p.children[2]];
+ const pref=dashPreference(),row=document.createElement('div');
+ row.className='row spread pro-title';row.innerHTML='<h2>نظرة عامة على الشبكة</h2>'+btn('تخصيص اللوحة','customDashboard()');p.prepend(row);
+ const panel=parts[2],recent=$('dashRecentLogs'),shortcuts=panel.children[1];
+ panel.querySelector('.card-title').textContent='مركز التحكم';
+ shortcuts.classList.add('pro-shortcuts');
+ shortcuts.insertAdjacentHTML('beforeend',btn('اختبار السرعة',"showTab('speed')")+btn('شبكة الضيوف',"showTab('guest')"));
+ const live=net.devices.filter(x=>x.online&&!removed(x)),rank=live.map(d=>({d,m:meterInfo(d)})).filter(x=>x.m.current>=0).sort((a,b)=>b.m.current-a.m.current).slice(0,5);
+ const blocked=live.filter(d=>d.wan==='denied').length,lastSpeed=db.speedHistory?.[0];
+ recent.innerHTML='<div class="pro-status-grid">'+[['متصلة',live.length],['محجوبة',blocked],['مجموعة الأطفال',db.kids.length]].map(([t,n])=>'<div><small>'+t+'</small><b>'+n+'</b></div>').join('')+'</div>';
+ const rankPanel=document.createElement('div');rankPanel.className='card';rankPanel.innerHTML='<div class="row spread"><h3>أعلى استهلاك حالي</h3>'+btn('كل القياسات',"showTab('stats')")+'</div><small>الأجهزة التي تتوفر لها عينات فقط · Mbps</small>'+
+ (rank.length?rank.map(({d,m})=>'<div class="pro-compact-rank"><strong>'+identity(d)+'</strong><div class="pro-track"><i style="width:'+100*m.current/Math.max(1,rank[0].m.current)+'%"></i></div><bdi>'+ (m.current*8/1e6).toFixed(2)+' Mbps</bdi></div>').join(''):'<div class="pro-empty"><strong>لا توجد قياسات فردية حالياً</strong><p>ستظهر هنا عند توفرها من الراوتر.</p></div>');
+ const activity=document.createElement('div');activity.className='card pro-dash-activity';
+ activity.innerHTML='<div class="row spread"><h3>آخر الأحداث</h3>'+btn('فتح السجل',"showTab('logs')")+'</div>'+ (db.logs.length?logs(db.logs.slice(0,2)):'<div class="pro-empty">لا توجد أحداث مسجلة</div>')+
+ '<div class="row spread pro-dash-status"><div><strong>شبكة الضيوف</strong><small id="dashGuestStatus">'+esc(net.guestStatus||'تحتاج قراءة حالة الراوتر')+'</small></div>'+btn('قراءة الحالة','dashGuest()')+'</div>'+
+ '<div class="row spread pro-dash-status"><div><strong>آخر اختبار للسرعة</strong><small>'+ (lastSpeed?esc(when(lastSpeed.at)):'لم يتم حفظ اختبار بعد')+'</small></div><bdi>'+ (lastSpeed?esc(lastSpeed.down)+' ↓ / '+esc(lastSpeed.up??'—')+' ↑ Mbps':'—')+'</bdi></div>';
+ parts.push(rankPanel,activity);
+ const container=document.createElement('div');container.className='pro-dashboard-grid';grid.before(container);
+ for(const i of pref.order){const node=parts[i];node.classList.add('pro-panel');node.dataset.section=i;node.hidden=pref.hidden.includes(i);container.append(node)}
+ grid.remove();
+}
+dashboard=function(p){baseDashboard(p);proDashboardLayout(p)};
+function customDashboard(){
+ const pref=dashPreference();
+ popup('<h2>تخصيص لوحة التحكم</h2>'+pref.order.map((k,i)=>'<div class="switch-row"><strong>'+dashNames[k]+'</strong><div class="row">'+btn(pref.hidden.includes(k)?'إظهار':'إخفاء','changeDash('+k+',0)')+btn('↑','changeDash('+k+',-1)')+btn('↓','changeDash('+k+',1)')+'</div></div>').join('')+btn('استعادة الترتيب الأصلي','restoreDash()','btn-gold'));
+}
+function changeDash(k,delta){
+ const p=db.dashLayout=dashPreference(),i=p.order.indexOf(k);
+ if(!delta)p.hidden=p.hidden.includes(k)?p.hidden.filter(x=>x!==k):[...p.hidden,k];
+ else if(i+delta>=0&&i+delta<p.order.length)[p.order[i],p.order[i+delta]]=[p.order[i+delta],p.order[i]];
+ save();dashboard($('page'));customDashboard()
+}
+function restoreDash(){delete db.dashLayout;save();dashboard($('page'));customDashboard()}
+
+const eventLabels={connect:'اتصال',disconnect:'انقطاع',block:'حجب الإنترنت',unblock:'رفع الحجب',site_block:'فلترة',error:'خطأ',system:'النظام',router:'الراوتر'};
+function eventKind(l){return l.source==='router'?'router':/تعذّر|تعذر|فشل|لم يتأكد|لم يؤكد/.test(l.type)?'error':/غير متصل|انقطع/.test(l.type)?'disconnect':/متصل|اتصل/.test(l.type)?'connect':/رفع الحجب/.test(l.type)?'unblock':/حجب الإنترنت/.test(l.type)?'block':/ملف|مسودة|جدول|فلترة/.test(l.type)?'site_block':'system'}
+function localDay(t){const d=new Date(t);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function eventRows(){
+ const q=$('logSearch').value.toLowerCase(),f=$('logTypeFilter').value,start=$('logDate').value,end=$('logEnd').value;
+ return db.logs.map((l,i)=>({l,i,k:eventKind(l)})).filter(({l,k})=>{const day=localDay(l.at);return (!start||day>=start)&&(!end||day<=end)&&(f==='all'||f===k)&&(l.name+' '+l.type).toLowerCase().includes(q)})
+}
+function setLogRange(n){
+ const d=new Date(),end=localDay(d);d.setDate(d.getDate()-(n===-1?1:Math.max(0,n-1)));
+ $('logDate').value=n?localDay(d):'';$('logEnd').value=n===-1?localDay(d):n?end:'';renderLogs()
+}
+function setupLogs(){
+ const bar=$('logSearch').parentElement;
+ if($('logEnd'))return;
+ bar.insertAdjacentHTML('beforebegin','<div id="eventSummary" class="pro-event-summary"></div><div class="row pro-log-tools">'+[[-1,'الأمس'],[1,'اليوم'],[7,'7 أيام'],[30,'30 يوماً'],[0,'كل الفترات']].map(([n,t])=>btn(t,'setLogRange('+n+')')).join('')+btn('تصدير النتائج CSV','exportEvents()')+btn('حذف المحدد','deleteSelectedEvents()','btn-danger')+'</div>');
+ $('logDate').insertAdjacentHTML('beforebegin','<label class="pro-date">من التاريخ<input type="date" id="logStartTemp" hidden></label>');
+ const label=$('logStartTemp').parentElement;$('logStartTemp').remove();label.append($('logDate'));
+ label.insertAdjacentHTML('afterend','<label class="pro-date">إلى التاريخ<input type="date" id="logEnd" class="input" onchange="renderLogs()"></label>');
+ $('logTypeFilter').insertAdjacentHTML('beforeend','<option value="error">أخطاء</option><option value="router">سجل الراوتر</option>');
+ const head=$('logsTableBody').parentElement.querySelector('thead tr');head.insertAdjacentHTML('afterbegin','<th><input type="checkbox" aria-label="تحديد نتائج الصفحة" onchange="document.querySelectorAll(\'#logsTableBody input\').forEach(x=>x.checked=this.checked)"></th>');
+ $('logsTableBody').closest('.card').insertAdjacentHTML('beforeend','<p class="muted" id="eventFoot"></p>');
+}
+renderLogs=function(){
+ setupLogs();const rows=eventRows(),end=$('logEnd').value,start=$('logDate').value;
+ $('eventSummary').innerHTML=[['الأحداث المطابقة',rows.length],['اتصال',rows.filter(x=>x.k==='connect').length],['انقطاع',rows.filter(x=>x.k==='disconnect').length],['تنفيذ وأخطاء',rows.filter(x=>['block','unblock','site_block','error'].includes(x.k)).length]].map(([t,v])=>card(t,v)).join('');
+ $('logsTableBody').innerHTML=(start&&end&&start>end)?'<tr><td colspan="6">تاريخ النهاية أسبق من البداية</td></tr>':rows.slice(0,500).map(({l,i,k})=>'<tr><td><input type="checkbox" value="'+i+'" aria-label="تحديد الحدث"></td><td><strong data-no-i18n>'+esc(l.name)+'</strong><br><small>'+esc(l.source==='router'?'الراوتر':l.silent?'رصد أولي':'البرنامج')+'</small></td><td>'+badge(eventLabels[k],k==='error'||k==='block'?'blocked':k==='connect'?'online':'gold')+'</td><td '+(l.source==='router'?'data-no-i18n':'')+'>'+esc(l.type)+'</td><td><bdi>'+esc(when(l.at))+'</bdi></td><td>'+btn('التفاصيل','eventDetail('+i+')')+'</td></tr>').join('')||'<tr><td colspan="6"><div class="pro-empty"><strong>لا توجد أحداث في هذه الفترة</strong><p>غيّر الفلاتر أو انتظر نشاط الشبكة.</p></div></td></tr>';
+ $('eventFoot').textContent='عرض '+Math.min(rows.length,500)+' من '+rows.length+' · '+(net.routerLogStatus==='ok'?'تمت قراءة السجل المتاح من الراوتر':net.routerLogStatus==='failed'?'تعذر قراءة سجل الراوتر':'سجل محلي حتى تتوفر قراءة الراوتر');
+}
+function eventDetail(i){const l=db.logs[i];if(!l)return;popup('<h2 data-no-i18n>'+esc(l.name)+'</h2><p>'+esc(l.type)+'</p><p>'+esc(when(l.at))+'</p>'+btn('حذف الحدث','$(\'detail\').close();eraseLog('+i+')','btn-danger'))}
+async function deleteSelectedEvents(){const selected=new Set([...document.querySelectorAll('#logsTableBody input:checked')].map(x=>db.logs[+x.value]).filter(Boolean));if(selected.size&&await uiConfirm('حذف '+selected.size+' حدثاً من السجل المحلي؟')){db.logs=db.logs.filter(x=>!selected.has(x));save();header();renderLogs()}}
+function csvCell(s){s=String(s??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
+function downloadLocal(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function exportEvents(){downloadLocal('Miro-events-'+localDay(Date.now())+'.csv','\uFEFF'+[['المصدر','نوع الحدث','التفاصيل','التاريخ'],...eventRows().map(({l,k})=>[l.name,eventLabels[k],l.type,new Date(l.at).toISOString()])].map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function importRouterEvents(raw){
+ if(!raw)return;
+ const seen=new Set(db.routerSeen||[]);
+ for(const line of raw.split(/\r?\n/)){
+  const m=line.match(/^\s*(\d{2})\.(\d{2})\.(\d{2}|\d{4})\s+(\d{2}):(\d{2}):(\d{2})\s+(.*)/);
+  if(!m||seen.has(line))continue;
+  const at=new Date(+m[3]+(m[3].length===2?2000:0),+m[2]-1,+m[1],+m[4],+m[5],+m[6]).getTime();
+  if(!Number.isFinite(at))continue;
+  seen.add(line);db.logs.push({at,name:'FRITZ!Box',id:'router',source:'router',type:m[7],silent:true})
+ }
+ db.routerSeen=[...seen].slice(-15000);db.logs.sort((a,b)=>b.at-a.at);db.logs.length=Math.min(5000,db.logs.length)
+}
+apply=function(r){baseApply(r);importRouterEvents(r.routerLog);save();header();if(!window.demo)refreshDueSources()};
+
+// Catalogue remains local until a supported router operation is verified.
+const defaultCategories={'محتوى عام':[],'فيديو وترفيه':['youtube.com','netflix.com','twitch.tv'],'تواصل اجتماعي':['facebook.com','instagram.com','tiktok.com','snapchat.com','x.com'],'ألعاب إلكترونية':['roblox.com','steampowered.com'],'محتوى للبالغين':[],'مقامرة':[]};
+const categoryData=()=>db.catalogue||=Object.fromEntries(Object.entries(defaultCategories).map(([k,v])=>[k,{manual:[...v],fetched:[],excluded:[],hours:0}]));
+function domainList(text){
+ const result=new Set();
+ for(let token of text.split(/[\r\n,;\s]+/)){token=token.trim();if(!token||token.startsWith('#'))continue;
+  try{const u=new URL(token.includes('://')?token:'https://'+token);const d=u.hostname.toLowerCase().replace(/^\*\./,'').replace(/\.$/,'');if(u.username||u.password||!d.includes('.')||d.length>253||!/[a-z]/i.test(d)||!d.split('.').every(x=>/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(x)))continue;result.add(d)}catch{}
+ }
+ return [...result]
+}
+function parseList(text){return domainList(text.split(/\r?\n/).map(x=>x.split('#')[0].trim()).join('\n'))}
+function catDomains(c){return [...new Set([...(c.manual||[]),...(c.fetched||[])])].filter(x=>!(c.excluded||[]).includes(x)).sort()}
+let proFilterTab='sites';
+function filterWorkspace(){
+ const filters=$('filters');if(!$('proFilterNav')){
+  const host=document.createElement('div');host.id='proFilterNav';filters.insertBefore(host,$('filterContent'));
+  host.innerHTML='<div id="filterSummary" class="pro-event-summary"></div><div class="pro-tabs">'+[['sites','المواقع والقواعد'],['categories','التصنيفات'],['devices','الأجهزة والمجموعات'],['schedule','الجدولة'],['exceptions','الاستثناءات'],['history','سجل الحجب'],['sources','مصادر القوائم']].map(([k,t])=>'<button class="btn" data-policy="'+k+'" onclick="filterTab(\''+k+'\')">'+t+'</button>').join('')+'</div><div id="policyPanel"></div>';
+  $('newDomain').outerHTML='<textarea class="input" dir="ltr" id="newDomain" rows="3" placeholder="example.com · موقع بكل سطر"></textarea>';
+  $('newSchedule').insertAdjacentHTML('beforeend','<option value="custom">فترة مخصصة</option>');
+  $('newSchedule').onchange=()=>{$('customPolicyTime').hidden=$('newSchedule').value!=='custom'};
+  $('newSchedule').parentElement.insertAdjacentHTML('afterend','<label>الأولوية<select class="select" id="policyPriority"><option value="0">عادية</option><option value="10">مرتفعة</option><option value="20">عاجلة</option></select></label>');
+  $('newSchedule').closest('.policy').insertAdjacentHTML('afterend','<div id="customPolicyTime" class="row" hidden><label>من <input type="time" class="input" id="policyStart" value="22:00"></label><label>إلى <input type="time" class="input" id="policyEnd" value="06:00"></label>'+['إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت','أحد'].map((d,i)=>'<label><input type="checkbox" name="policyDay" checked value="'+i+'">'+d+'</label>').join('')+'</div>');
+ }
+ updateCategories();filterTab(proFilterTab)
+}
+function updateCategories(){const old=$('newCategory').value;$('newCategory').innerHTML=Object.keys(categoryData()).map(c=>'<option value="'+esc(c)+'" '+(Object.hasOwn(defaultCategories,c)?'':'data-no-i18n')+'>'+esc(c)+'</option>').join('');if(Object.hasOwn(categoryData(),old))$('newCategory').value=old}
+function filterTab(t){proFilterTab=t;$('filterContent').hidden=t!=='sites';$('policyPanel').hidden=t==='sites';document.querySelectorAll('[data-policy]').forEach(x=>x.classList.toggle('active',x.dataset.policy===t));filterSummary();
+ const panel=$('policyPanel'),cats=Object.entries(categoryData());
+ if(t==='categories')panel.innerHTML='<div class="card"><div class="row spread"><h3>مكتبة التصنيفات</h3>'+btn('تصنيف جديد','newCat()','btn-gold')+'</div><div class="pro-cat-grid">'+cats.map(([n,c],i)=>'<div class="pro-mini"><strong '+(Object.hasOwn(defaultCategories,n)?'':'data-no-i18n')+'>'+esc(n)+'</strong><p>'+catDomains(c).length+' موقع</p>'+btn('إدارة المواقع','editCat('+i+')')+btn('إعداد قاعدة','categoryRule('+i+')','btn-gold')+'</div>').join('')+'</div></div>';
+ if(t==='sources')panel.innerHTML='<div class="card"><h3>مصادر القوائم</h3><p class="muted">ملفات TXT من GitHub Raw أو استيراد محلي. التحديث يغيّر المكتبة فقط، ولا يغيّر الراوتر أو القواعد المحفوظة تلقائياً.</p><div class="pro-cat-grid">'+cats.map(([n,c],i)=>'<div class="pro-mini"><strong '+(Object.hasOwn(defaultCategories,n)?'':'data-no-i18n')+'>'+esc(n)+'</strong><small>'+esc(c.url||'لا يوجد مصدر خارجي')+'</small><p>'+esc(c.status||'لم يتم التحديث')+(c.updated?' · '+esc(when(c.updated)):'')+'</p>'+btn('إعداد المصدر','sourceSettings('+i+')')+btn('تحديث الآن','updateSource('+i+')')+'</div>').join('')+'</div></div>';
+ if(t==='devices')panel.innerHTML='<div class="card"><h3>الأجهزة والقواعد المرتبطة</h3>'+net.devices.filter(d=>!removed(d)&&d.mac).map(d=>'<div class="switch-row"><strong>'+identity(d)+'</strong><span>'+db.rules.filter(r=>!r.ids.length||r.ids.includes(id(d))).length+' قاعدة محلية</span>'+btn('إضافة قاعدة','deviceRule('+net.devices.indexOf(d)+')')+'</div>').join('')+'</div>';
+ if(t==='schedule'||t==='exceptions')panel.innerHTML='<div class="card"><h3>'+(t==='schedule'?'جداول القواعد المحلية':'استثناءات المواقع المحلية')+'</h3>'+db.rules.map((r,i)=>({r,i})).filter(({r})=>t==='schedule'?r.time!=='حجب دائم (24/7)':r.action==='allow').map(({r,i})=>'<div class="switch-row"><strong>'+esc(r.domain)+'</strong><span>'+esc(r.time)+'</span>'+btn('تعديل','openRule('+i+')')+'</div>').join('')+'</div>';
+ if(t==='history')panel.innerHTML='<div class="card"><div class="row spread"><h3>أحداث الفلترة المسجلة</h3>'+btn('السجل الكامل',"showTab('logs')")+'</div>'+logs(db.logs.filter(l=>eventKind(l)==='site_block').slice(0,100))+'</div>';
+}
+function filterSummary(){$('filterSummary').innerHTML=[['القواعد المحلية',db.rules.length],['التصنيفات',Object.keys(categoryData()).length],['استثناءات',db.rules.filter(r=>r.action==='allow').length],['تطبيق الحجب مؤكد','غير متاح للتحقق']].map(([k,v])=>card(k,v)).join('')}
+async function newCat(){const n=(await uiPrompt('اسم التصنيف'))?.trim();if(Object.keys(categoryData()).length>=30)return uiAlert('حد التصنيفات 30');if(n===undefined)return;if(!n||n.length>60||Object.hasOwn(categoryData(),n)||['__proto__','constructor','prototype'].includes(n))return uiAlert('أدخل اسم تصنيف جديد وغير مكرر.');categoryData()[n]={manual:[],fetched:[],excluded:[],hours:0};save();updateCategories();filterTab('categories')}
+function catAt(i){return Object.entries(categoryData())[i]}
+function editCat(i){const [n,c]=catAt(i);popup('<h2 '+(Object.hasOwn(defaultCategories,n)?'':'data-no-i18n')+'>'+esc(n)+'</h2><p>'+catDomains(c).length+' موقع · يمكن تعديل القائمة المجمعة محلياً</p><textarea id="catText" class="input" dir="ltr" rows="14" style="width:100%">'+esc(catDomains(c).join('\n'))+'</textarea><div class="row"><input type="file" id="catFile" accept=".txt,.csv" onchange="importCatFile()">'+btn('حفظ القائمة','saveCat('+i+')','btn-gold')+btn('تصدير','exportCat('+i+')')+'</div>')}
+async function importCatFile(){const f=$('catFile').files[0];if(!f||f.size>1000000)return uiAlert('الحد الأقصى للملف 1 MB');$('catText').value+='\n'+(await f.text())}
+function saveCat(i){const [n,c]=catAt(i),list=parseList($('catText').value);if(list.length>10000)return uiAlert('حد التصنيف 10000 موقع');if(Object.values(categoryData()).reduce((a,x)=>a+(x===c?0:catDomains(x).length),0)+list.length>20000)return uiAlert('حد المكتبة 20000 موقع');c.manual=list.filter(x=>!c.fetched.includes(x));c.excluded=c.fetched.filter(x=>!list.includes(x));save();$('detail').close();filterTab('categories')}
+function exportCat(i){downloadLocal('Miro-category.txt',catDomains(catAt(i)[1]).join('\n'),'text/plain')}
+function categoryRule(i){const [n,c]=catAt(i),list=catDomains(c);if(!list.length)return uiAlert('أضف مواقع إلى التصنيف أولاً');if(list.length>100)return uiAlert('اختر حتى 100 موقع في القاعدة الواحدة لتجنب تجاوز سعة التخزين');filterTab('sites');resetRule();$('newCategory').value=n;$('newDomain').value=list.join('\n');$('newDomain').focus()}
+function openRule(i){filterTab('sites');editRule(i)}
+function sourceURL(raw){if(!raw)return '';try{const u=new URL(raw);return u.protocol==='https:'&&u.hostname==='raw.githubusercontent.com'&&!u.port&&!u.username&&!u.password&&!u.search&&!u.hash&&/^\/[\w.-]+\/[\w.-]+\/[\w./-]+\.txt$/.test(u.pathname)?u.href:null}catch{return null}}
+function sourceSettings(i){const [n,c]=catAt(i);popup('<h2>مصدر '+esc(n)+'</h2><p>اختر قائمة نصية مجانية مرخّصة. مصدر جاهز للتواصل الاجتماعي: <a target="_blank" rel="noopener noreferrer" href="https://github.com/hagezi/dns-blocklists">HaGeZi</a>. راجع الترخيص والمحتوى قبل الاستخدام.</p><input class="input" id="sourceURL" dir="ltr" style="width:100%" value="'+esc(c.url||'')+'" placeholder="https://raw.githubusercontent.com/.../list.txt"><button class="btn" onclick="document.getElementById(&quot;sourceURL&quot;).value=&quot;https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/social-onlydomains.txt&quot;">اختيار HaGeZi Social (GPL-3.0)</button><label>التحديث <select class="select" id="sourceHours">'+[0,24,168,720].map(h=>'<option value="'+h+'" '+(h===(c.hours||0)?'selected':'')+'>'+({0:'يدوي',24:'يومي',168:'أسبوعي',720:'شهري'})[h]+'</option>').join('')+'</select></label>'+btn('حفظ المصدر','saveSource('+i+')','btn-gold'))}
+function saveSource(i){const c=catAt(i)[1],u=sourceURL($('sourceURL').value.trim());if(u===null)return uiAlert('أدخل رابط TXT من GitHub Raw عبر HTTPS');if(c.url!==u){c.updated=0;c.status='بانتظار تحديث'}c.url=u;c.hours=+$('sourceHours').value;save();$('detail').close();filterTab('sources')}
+let sourceBusy=false;
+async function updateSource(i,quiet=false){
+ if(window.demo||sourceBusy)return;const [name,c]=catAt(i),u=sourceURL(c.url);if(!u){if(!quiet)uiAlert('اضبط المصدر أولاً');return}
+ const currentDB=db;sourceBusy=true;c.attempt=Date.now();
+ try{const res=await fetch(u,{redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000),cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const reader=res.body.getReader(),dec=new TextDecoder();let size=0,s='';try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>1000000)throw Error('القائمة أكبر من 1 MB');s+=dec.decode(value,{stream:true})}s+=dec.decode()}finally{await reader.cancel().catch(()=>{})}
+ const list=parseList(s);if(!list.length||list.length>10000)throw Error('القائمة فارغة أو تتجاوز 10000 موقع');if(db!==currentDB||c.url!==u)return;if(Object.values(categoryData()).reduce((a,x)=>a+(x===c?0:catDomains(x).length),0)+list.length>20000)throw Error('حد المكتبة 20000 موقع');c.fetched=list;c.updated=Date.now();c.status='تم تحديث المكتبة';}
+ catch(e){c.status='تعذّر التحديث: '+e.message}finally{sourceBusy=false;if(db===currentDB){save();if(tab==='filtering'&&proFilterTab==='sources')filterTab('sources')}}
+}
+function refreshDueSources(){if(sourceBusy)return;const i=Object.values(categoryData()).findIndex(c=>c.url&&c.hours&&Date.now()-Math.max(c.updated||0,c.attempt||0)>=c.hours*3600000);if(i>=0)updateSource(i,true)}
+resetRule=function(){baseReset();if($('policyPriority'))$('policyPriority').value='0';if($('customPolicyTime'))$('customPolicyTime').hidden=true;if($('newSchedule').value==='custom')$('newSchedule').selectedIndex=0};
+editRule=function(i){baseEdit(i);const r=db.rules[i];if($('policyPriority'))$('policyPriority').value=String(r.priority||0);if(r.custom&&$('customPolicyTime')){$('newSchedule').value='custom';$('customPolicyTime').hidden=false;$('policyStart').value=r.custom.start;$('policyEnd').value=r.custom.end;document.querySelectorAll('[name=policyDay]').forEach(x=>x.checked=r.custom.days.includes(+x.value))}};
+addFilterRule=async function(){
+ const domains=domainList($('newDomain').value);if(!domains.length||domains.length>100)return uiAlert('أدخل من 1 إلى 100 اسم موقع صحيح');
+ const all=document.querySelector('[name=targetScope]:checked').value==='all',ids=all?[]:[...document.querySelectorAll('#filterDevicePicker input:checked')].map(x=>x.value);
+ if(!all&&!ids.length)return uiAlert('اختر جهازاً واحداً على الأقل');
+ if(editing&&domains.length!==1)return uiAlert('تعديل قاعدة واحدة يقبل موقعاً واحداً');
+ const action=$('newRuleAction').value,cat=$('newCategory').value,priority=+$('policyPriority').value,custom=$('newSchedule').value==='custom'?{start:$('policyStart').value,end:$('policyEnd').value,days:[...document.querySelectorAll('[name=policyDay]:checked')].map(x=>+x.value)}:null;
+ if(custom&&(!custom.start||!custom.end||custom.start===custom.end||!custom.days.length))return uiAlert('حدد الأيام والوقت بشكل صحيح');
+ const time=custom?custom.start+' – '+custom.end+' · '+custom.days.map(i=>['إثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت','أحد'][i]).join('، '):$('newSchedule').value;
+ const overlaps=r=>r!==editing&&domains.includes(r.domain)&&(!ids.length||!r.ids.length||r.ids.some(k=>ids.includes(k)));
+ if(db.rules.some(r=>overlaps(r)&&r.action===action&&r.time===time))return uiAlert('توجد قاعدة مطابقة، عدّلها أولاً');
+ if(db.rules.some(r=>overlaps(r)&&r.action!==action)&&!await uiConfirm('يوجد تعارض في الحجب والسماح لنفس الموقع والأجهزة. الأولوية محلية ولا يتأكد تطبيقها في الراوتر. حفظ المسودة؟'))return;
+ const entries=domains.map(domain=>({domain,ids,action,cat,time,priority,custom,at:Date.now()}));
+ if(editing)db.rules[db.rules.indexOf(editing)]=entries[0];else db.rules.unshift(...entries);
+ eventLog({name:domains.length===1?domains[0]:cat+' ('+domains.length+')'},'حفظ مسودة موقع');save();header();resetRule();$('ruleQuery').value='';rules()
+};
+rules=function(){
+ const q=$('ruleQuery').value.trim().toLowerCase();
+ $('rulesContainer').innerHTML=db.rules.map((r,i)=>{
+  if(!(r.domain+' '+r.cat+' '+r.time).toLowerCase().includes(q))return '';
+  const targets=r.ids.length?r.ids.map(k=>db.alias[k]||net.devices.find(d=>id(d)===k)?.name||k).join('، '):'كل الأجهزة';
+  return '<div class="rule-item"><div><strong><bdi>'+esc(r.domain)+'</bdi></strong> '+badge(r.action==='block'?'مسودة حجب':'مسودة سماح','amber')+'<p '+(r.ids.length?'data-no-i18n':'')+'>'+esc(targets)+'</p><small>'+esc(r.cat+' · '+r.time)+' · أولوية '+(r.priority||0)+' · '+esc(when(r.at))+'</small>'+(r.profileNote?'<p class="muted">'+esc(r.profileNote)+'</p>':'')+'</div><div class="row">'+btn('تعديل','editRule('+i+')')+btn('ربط بملف الراوتر','linkRule('+i+')')+btn('حذف','removeRule('+i+')','btn-danger')+'</div></div>'
+ }).join('')||'<p class="muted">لا توجد قواعد مطابقة.</p>';
+ if($('filterSummary'))filterSummary()
+};
+const oldDeviceRule=deviceRule;
+deviceRule=function(i){oldDeviceRule(i);if(tab==='filtering')filterTab('sites')};
+render=function(){baseRender();if(tab==='filtering')filterWorkspace()};
+
+async function dashGuest(){
+ if(window.demo||busy)return;busy=true;const original=net;
+ try{const rows=(await api('radios')).rows.filter(x=>x.role==='guest');const r=rows.length===1?rows[0]:null;original.guestStatus=r?(r.ssid+' · '+(['1','true'].includes(r.enabled)?'مفعلة':['0','false'].includes(r.enabled)?'متوقفة':'الحالة غير معروفة')):'لم يحدد الراوتر شبكة الضيوف';}
+ catch{original.guestStatus='تعذر قراءة الحالة'}finally{busy=false;if(net===original&&$('dashGuestStatus'))$('dashGuestStatus').textContent=original.guestStatus}
+}
+
+
+if(window.demo)render();
+
+window.miroLanguageChanged=()=>{
+ try{
+  if(!net||!db)return;header();
+  if(tab==='dashboard'&&!$('detail').open)dashboard($('page'));
+  else if(tab==='logs'&&$('logSearch'))renderLogs();
+  else if(tab==='devices'&&$('q'))list();
+ }catch(e){console.warn('Locale refresh:',e.message)}
+};
+
 </script></body></html>

@@ -1,0 +1,42 @@
+name: Refresh preview screenshots
+on:
+  push:
+    branches: ['dev/1.9']
+    paths:
+      - '.github/workflows/preview-screenshots.yml'
+      - 'scripts/capture-preview.cjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: github.ref == 'refs/heads/dev/1.9'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser for synthetic demo
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Capture current English demo
+        run: node scripts/capture-preview.cjs
+      - name: Upload screenshots for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: miro-1.9-preview-gallery
+          path: docs/preview-*.png
+          if-no-files-found: error
+      - name: Update preview gallery only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/preview-*.png README.md
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Refresh 1.9 English demo screenshots"
+          git push origin HEAD:refs/heads/dev/1.9

@@ -1,74 +1,64 @@
 # Miro Network Pro
 
-**إدارة شبكات المنزل والمكتب بواجهة عربية**
+**Open-source network management for home and office.**
 
-[![Version](https://img.shields.io/badge/version-1.8-234b75)](https://github.com/MiroR007/Miro-Network-Pro/releases)
+[![Preview](https://img.shields.io/badge/preview-1.9.0--dev-d4ad38)](https://github.com/MiroR007/Miro-Network-Pro/tree/dev/1.9)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows-blue)](#التشغيل)
+[![Windows](https://img.shields.io/badge/platform-Windows-blue)](https://github.com/MiroR007/Miro-Network-Pro/releases)
 
-لوحة محلية لإدارة أجهزة الشبكة ومراقبة استهلاك الإنترنت عبر FRITZ!Box. تعمل على الكمبيوتر، وتستخدم واجهات الراوتر المحلية (TR-064). يمكن مراجعة الكود والمساهمة في تطويره.
+A local-first dashboard for supported FRITZ!Box routers using TR-064. Manage devices, monitor available traffic measurements and organize network policies from one interface.
 
-![لوحة التحكم — بيانات تجريبية](docs/dashboard.jpg)
+> **Development preview:** version 1.9 is not a stable release. [Stable releases](https://github.com/MiroR007/Miro-Network-Pro/releases) remain separate.
 
-## المميزات
+## What's new in 1.9
 
-- عرض الأجهزة المتصلة وغير المتصلة مع نوع الجهاز وأيقونته وعناوين IP وMAC.
-- قياسات تنزيل ورفع واستهلاك تقديري لكل جهاز عندما يدعم الراوتر تسجيل القياسات.
-- حجب الإنترنت عن جهاز واستعادة الوصول بعد تأكيد المستخدم.
-- الرقابة الأبوية وإدارة ملفات الوصول الموجودة على الراوتر.
-- شبكة الضيوف والتوقيت اليومي للواي فاي المنزلي.
-- سجل الأحداث والتنبيهات وخريطة الشبكة وحفظ الأسماء المحلية.
-- مسودات فلترة المواقع وربط الأجهزة بملفات الوصول الموجودة.
+- Responsive navy-and-gold dashboard with configurable panels, larger controls and device icons.
+- Arabic, English, German and Kurdish (Kurmanji), with RTL/LTR switching and an expanded 790-entry translation catalog.
+- Website policy drafts, category libraries, device groups, exceptions, schedules and list imports.
+- Improved event log, time filters, retention options and CSV export.
+- Guest network discovery, router diagnostics and locally stored network profiles.
+- Integrated M-Lab speed test with download/upload, latency, variation and estimated suitability for gaming, video and live streaming. Explicit consent is required; incomplete measurements remain marked as incomplete.
+- In-app dialogs instead of browser prompts; update checks in Settings.
 
-## صور من الواجهة
+## Screenshots
 
-جميع الصور مأخوذة من المعاينة باستخدام بيانات تجريبية فقط.
+All preview images use synthetic demonstration data, never household device names or router credentials.
 
-| الأجهزة | حجب المواقع |
-| --- | --- |
-| ![الأجهزة](docs/devices.jpg) | ![حجب المواقع](docs/filtering.jpg) |
-| **الرقابة الأبوية** | **شبكة الضيوف** |
-| ![الرقابة الأبوية](docs/parental.jpg) | ![شبكة الضيوف](docs/guest.jpg) |
-| **توقيت الواي فاي** | |
-| ![توقيت الواي فاي](docs/schedule.jpg) | |
+<!-- PREVIEW_GALLERY_START -->
+The current gallery is being generated from the 1.9 demo. See [the screenshot workflow](https://github.com/MiroR007/Miro-Network-Pro/actions/workflows/preview-screenshots.yml) for its status.
+<!-- PREVIEW_GALLERY_END -->
 
-## التشغيل
+## Run the preview
 
-### من المصدر على Windows
+1. Download or clone the `dev/1.9` branch.
+2. Install Python 3, then run `python -X utf8 network.py --dev-isolated` in the project folder.
+3. Connect only to a router you are authorized to administer. Enable TR-064 on the router as needed.
+4. To explore without a router, open `Miro-Preview.html` in a browser and use the demonstration data.
 
-1. ثبّت Python 3 (تم الاختبار مع 3.13).
-2. نزّل ملفات المستودع ثم شغّل `Start-Miro.cmd`، أو نفّذ `python -X utf8 network.py`.
-3. افتح اللوحة المحلية وأدخل بيانات راوتر تملك صلاحية إدارته.
-4. تأكد من تفعيل الوصول للتطبيقات (TR-064) في الراوتر.
+The Windows preview installer is built by [GitHub Actions](https://github.com/MiroR007/Miro-Network-Pro/actions/workflows/windows-preview.yml). The installer is unsigned and is not a stable release. Do not disable Windows security protections to install it.
 
-يمكن فتح `Miro-Preview.html` في المتصفح لمعاينة التصميم بدون راوتر.
+## Compatibility and limitations
 
-### ملف التنصيب
+- Device reading and some traffic measurements were previously tested with FRITZ!Box 7590 AX / FRITZ!OS 8.51. Capabilities depend on firmware and permissions.
+- Website rules saved locally are drafts; actual blocking depends on router access profiles and configuration. Not every router action is supported or verified.
+- Per-device traffic is only displayed when the router provides measurements. Speed-test ratings are estimates, not application-specific guarantees.
+- Local schedules require the host to remain connected and running; the router's native schedule is preferable for independent operation.
+- External router web links are separate from TR-064 control. Use a securely configured VPN for remote management; do not expose management ports directly.
+- The four-language catalog has automated regression coverage; full visual verification and native-speaker review are still needed.
+- Android standalone builds and automatic installation of updates are not available in this preview.
 
-[الإصدارات والتنزيلات](https://github.com/MiroR007/Miro-Network-Pro/releases) — حزمة MSI الحالية تتطلب MIRA-Runtime (Python) في LocalAppData، وهي نسخة اختبارية غير موقعة. التشغيل من المصدر متاح باستخدام Python عادي.
+## Privacy and security
 
-## التوافق والحدود الحالية
+Router credentials stay in session memory. Local settings and logs reside in the browser. The server binds to loopback. The optional M-Lab test sends measurement data and the public IP to M-Lab only after explicit consent. Never publish real logs, credentials or private device details in issues.
 
-- تم التحقق من قراءة الأجهزة وبعض قياسات الاستهلاك على FRITZ!Box 7590 AX / FRITZ!OS 8.51. قد تختلف الوظائف حسب الموديل والإصدار والصلاحيات.
-- التوقيت المحلي يحتاج الكمبيوتر متصلاً بكابل Ethernet ويظل شغالاً؛ استخدم توقيت الراوتر المدمج إذا أردت عمله بشكل مستقل.
-- الضيوف والتوقيت والإرجاع اختُبرت بالمحاكاة؛ يلزم تحقق على الراوتر الحقيقي.
-- حجب المواقع يعتمد على ملفات الوصول الموجودة في الراوتر. المسودات المحلية لا تفرض حجباً تلقائياً.
-- إصدار Android مستقل، الوصول الخارجي، والتحديث التلقائي قيد التطوير.
+## Development
 
-## الخصوصية والأمان
+Run `node test_locale_review.js`, `node test_pro_review.js`, `node test_speed.js`, `node test_dialog_layout.js`, `python test_wifi18.py` and `python test_update19.py` to exercise key regression checks. See [development notes](DEVELOPMENT-1.9.md).
 
-الخادم يستمع على localhost. بيانات الراوتر تبقى في الذاكرة أثناء الجلسة، وتُحفظ خيارات العرض والسجل في المتصفح محلياً. لا ترفع سجلاً حقيقياً أو كلمات مرور أو بيانات دخول عند الإبلاغ عن مشكلة. لا تعرض منافذ إدارة الراوتر مباشرة للإنترنت.
-
-## التطوير والمساهمة
-
-`python test_wifi18.py` — اختبارات محاكاة لجدولة Wi-Fi والتحكم بالضيوف.
-
-`python build_msi.py` — بناء حزمة Windows عبر Windows Installer وmakecab (من مجلد الكود).
-
-يمكن إرسال اقتراح أو مشكلة من تبويب Issues، وإرسال تعديلات عبر Pull Requests.
+Feedback and contributions are welcome through Issues and Pull Requests.
 
 ## License
 
-GNU General Public License v3.0. See [LICENSE](LICENSE).
+GNU General Public License v3.0 — see [LICENSE](LICENSE).
 
-Miro Network Pro is an independent open-source project and is not affiliated with FRITZ!/AVM.
+Independent open-source project; not affiliated with FRITZ!/AVM or M-Lab.
