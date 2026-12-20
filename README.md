@@ -2,22 +2,22 @@
 
 **Open-source network management for home and office.**
 
-[![Stable](https://img.shields.io/badge/stable-1.8-234b75)](https://github.com/MiroR007/Miro-Network-Pro/releases)
-[![Preview](https://img.shields.io/badge/preview-1.9.0--dev-d4ad38)](https://github.com/MiroR007/Miro-Network-Pro/tree/dev/1.9)
+[![Release](https://img.shields.io/badge/release-1.9.0-234b75)](https://github.com/MiroR007/Miro-Network-Pro/releases/tag/v1.9.0)
+[![Source](https://img.shields.io/badge/source-1.9-d4ad38)](https://github.com/MiroR007/Miro-Network-Pro/tree/dev/1.9)
 [![License](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-blue)](#getting-started)
 
 Miro Network Pro brings device management, network monitoring and router controls into one local-first interface for supported FRITZ!Box routers using TR-064.
 
-## Latest development preview — 1.9
+## Latest release — 1.9.0
 
-The new preview introduces a redesigned dashboard, improved website-policy editor, event-log filters, diagnostics, speed testing and an expanded multilingual interface in Arabic, English, German and Kurdish (Kurmanji).
+The new release introduces a redesigned dashboard, improved website-policy editor, event-log filters, diagnostics, speed testing and an expanded multilingual interface in Arabic, English, German and Kurdish (Kurmanji).
 
 **[Explore 1.9, its changelog and current screenshot gallery →](https://github.com/MiroR007/Miro-Network-Pro/tree/dev/1.9)**
 
 [Windows preview build status](https://github.com/MiroR007/Miro-Network-Pro/actions/workflows/windows-preview.yml) · [Screenshot generation status](https://github.com/MiroR007/Miro-Network-Pro/actions/workflows/preview-screenshots.yml)
 
-The preview is still being validated and does not replace the stable 1.8 release.
+Version 1.9.0 is available through the program's Settings → Updates screen. **[Download the Windows installer](https://github.com/MiroR007/Miro-Network-Pro/releases/download/v1.9.0/Miro-Network-Pro-Setup-1.9.0.exe)** or [view release notes and SHA-256 checksum](https://github.com/MiroR007/Miro-Network-Pro/releases/tag/v1.9.0). The default `main` branch retains the older 1.8 source; the 1.9 source is available through the release tag. The new installer updates the existing 1.9 Preview installation; 1.8 may remain separate. Router-dependent functions still need validation.
 
 ## Features
 
@@ -28,9 +28,9 @@ The preview is still being validated and does not replace the stable 1.8 release
 - Review events, notifications and the network map.
 - Organize website-filter drafts and device assignments.
 
-## 1.9 preview screenshots
+## 1.9 interface screenshots
 
-Captured directly from the demonstration interface using synthetic data. The screenshots illustrate the development preview, not the stable 1.8 release.
+Captured directly from the demonstration interface using synthetic data. The screenshots illustrate the 1.9 development preview used for the current release.
 
 ![Network overview](https://raw.githubusercontent.com/MiroR007/Miro-Network-Pro/refs/heads/dev/1.9/docs/preview-dashboard.png)
 
@@ -51,7 +51,7 @@ Captured directly from the demonstration interface using synthetic data. The scr
 ### Run from source on Windows
 
 1. Install Python 3 (tested with Python 3.13).
-2. Download or clone the repository.
+2. Download or clone the repository (`v1.9.0` tag for the current source, or `main` for the older 1.8 source).
 3. Run `Start-Miro.cmd` or `python -X utf8 network.py`.
 4. Connect to a router you are authorized to manage, with TR-064 access enabled.
 
